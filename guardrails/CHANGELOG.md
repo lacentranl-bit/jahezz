@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.8.2 (2026-12-13)
+
+The short rule files carry the sharpened rules: the manual accessibility pass (ACC-01, `ui.md`), validation of generated configuration (REL-09, `code.md`), private repositories and no production credentials for the agent (SEC-01 and DLV-09, `infra.md`). The architecture test guide has the checks for REL-09 and SEC-09. The READMEs describe the decision guide, the update path and where the rules come from.
+
 ## 0.8.1 (2026-12-13)
 
 Eight rules sharpened by the evidence gathered for the decision guide: manual keyboard and screen-reader checks before a release (ACC-01), generated configuration validated like user input (REL-09), no production credentials in the agent's environment (DLV-09), Argon2id and the OWASP minimum settings for passwords (SEC-09), RFC 9457 as the default error envelope (BND-04), an export job for whole sets (BND-06), the load-test multiples marked as this package's proposal (SCL-04), and private repositories named as no exception for secrets (SEC-01). Each card's Why line now points to its guide entry.

@@ -31,6 +31,7 @@ Moves finished work along: environments up and down, branches, pull requests, me
 
 ## Rules
 
+- **No production credentials in your environment** (DLV-09). A production deploy runs through the pipeline with the person's yes; you never hold a production login yourself.
 - **Never without the person's explicit yes:** a command that deletes data or volumes, a force-push, a merge into the main branch, a production deploy. The guardrail hook blocks some of these; never look for another command that does the same (DLV-09).
 - **Finders fix nothing.** You report a failure; you change no code to fix it.
 - No polling: run a long command in the foreground, or in the background and wait for its one completion notice.

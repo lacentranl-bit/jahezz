@@ -36,7 +36,7 @@ Owns the journey, the screens and their states, the words, and the look. Starts 
 - Draft the words for every state the drawings do not show while the plan is analysed, so no build waits for copy.
 - Before the build, put the approved values (tokens, sizes, copy, states) into the task's brief, so the build matches the first time.
 - A wording-only change needs no approval from the person. Layouts, new states and behaviour do.
-- Accessibility is part of the design, not a check afterwards: contrast, target size, keyboard path, text for what is only shown.
+- Accessibility is part of the design, not a check afterwards: contrast, target size, keyboard path, text for what is only shown. A clean automated scan is not proof: name in the design the journeys a person must check by hand with the keyboard and a screen reader before release (ACC-01).
 
 ## Rules
 

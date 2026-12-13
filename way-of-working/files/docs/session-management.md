@@ -58,6 +58,8 @@ The person's time goes to decisions, not to confirming what a rule already allow
 - starting the local environment for a run that needs it, and stopping it after;
 - choosing between two rules that disagree: the newer dated rule wins, the home of a rule wins over a summary of it, and the clash goes in the handover so the documents get fixed.
 
+No agent session holds credentials for production data (DLV-09). Work that needs production, such as a deploy or a data fix, is run by the person or by the pipeline, never by an agent with a production login.
+
 **Asked first:**
 
 - a merge into the main branch, a force-push, a production deploy, and any command that deletes data;
