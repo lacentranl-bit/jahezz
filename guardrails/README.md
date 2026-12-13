@@ -12,7 +12,7 @@ As a Claude Code plugin: `/plugin install guardrails --marketplace lacentranl-bi
 |---|---|
 | `docs/guardrails/01` to `13` | The rule cards |
 | `docs/guardrails/project-profile.md` | Scale, assurance, flags, targets, size limits, module map. Project-owned once installed |
-| `docs/guardrails/guides/` | The decision guide: when to use what, with sources, and the benchmark for small, medium and large |
+| `docs/guardrails/guides/` | The decision guide: when to use what, with sources, the benchmark for small, medium and large, and what each rule rests on |
 | `docs/guardrails/worked-example.md` | One imaginary product reasoned through |
 | `docs/decisions/` | Decision record template and rules for exceptions |
 | `scripts/guardrails.mjs` | `build`, `check`, `list`, `report`, `ratchet` |
