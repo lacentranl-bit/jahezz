@@ -7,7 +7,8 @@ Rules for designing and building software that stays secure, reliable and afford
 | Piece | What it is | Who reads it |
 |---|---|---|
 | `project-profile.md` | Scale tier (S, M or L), assurance (standard or high), five yes/no flags, the targets and the module map | Set once by `/project-setup` |
-| Cards `01` to `12` | All rules, with tiers, check and reasoning | People, and an agent only for the area it is working in |
+| Cards `01` to `13` | All rules, with tiers, check and reasoning | People, and an agent only for the area it is working in |
+| `guides/` | The decision guide: the signs of a situation, the options and when each fits, with published sources; and what each rule rests on | Whoever chooses a pattern, a component or a data store, one entry at a time |
 | `active.md` | Generated index of the rules that apply to this project | Agents, at the start of design and review |
 | `node scripts/guardrails.mjs list` | The active rules filtered by stage and area | Agents, for the task in hand |
 | `worked-example.md` | One imaginary product reasoned through, as an illustration | Whoever designs, at design time only |
@@ -97,4 +98,8 @@ The script reads the cards, so keep this exact shape.
 
 ## Where the rules come from
 
-Area 13 and several sharper checks (scoped tenant handle, negative access test, ratchet, breaking-change gate) come from Lacentra's own service-desk project. The reasoning in areas 01 to 04, 06, 07 and 09 draws on the System Designer fundamentals lessons linked at the top of each card (https://www.systemdesigner.net/fundamentals). Areas 05, 08 and 10 to 12 are standard engineering practice, with related lessons linked as further reading. The tiers, thresholds and checks are this pack's own and are meant to be adjusted.
+Area 13 and several sharper checks (scoped tenant handle, negative access test, ratchet, breaking-change gate) come from Lacentra's own service-desk project. The first version of areas 01 to 04, 06, 07 and 09 drew on the System Designer fundamentals lessons linked at the top of each card (https://www.systemdesigner.net/fundamentals).
+
+Since version 0.8.0 every rule is named by an entry in the decision guide, and each entry cites its sources in `guides/sources.md`: company case studies, published incidents, laws and rulings, studies, standards and tool defaults, reference guidance, and course lessons for the list of options. `node scripts/guardrails.mjs guide --coverage` shows which rules rest on published sources, which on course material only, and which are this package's own proposal. Where a card's Why line names an incident, it points to the guide entry that tells the story.
+
+The tiers, thresholds and checks remain choices and are meant to be adjusted. A rule named by a sourced entry shows that the situation is real, not that its exact wording is the only right one.

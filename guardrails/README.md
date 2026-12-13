@@ -1,10 +1,10 @@
 # Guardrails package
 
-What must be true of the product, whoever writes the code. 153 rules in thirteen areas, a profile that decides which apply, a script that lists and checks them, and a hook that blocks the violations that must never happen.
+What must be true of the product, whoever writes the code. 153 rules in thirteen areas, a profile that decides which apply, a decision guide that says when each option fits and what each rule rests on, a script that lists and checks them, and a hook that blocks the violations that must never happen.
 
 The full guide is `files/docs/guardrails/README.md`, which is installed into every project.
 
-As a Claude Code plugin: `/plugin install guardrails --marketplace lacentranl-bit/jahezz`, then `/guardrails:sync` and `/guardrails:project-setup` in the project. As local copies: `node install.mjs <project folder> --only guardrails` from the repository root. Both ways are described in the repository's README.
+As a Claude Code plugin: `/plugin marketplace add lacentranl-bit/jahezz` and `/plugin install guardrails@jahezz`, then `/guardrails:sync` and `/guardrails:project-setup` in the project. After a plugin update, run `/guardrails:sync` again and then `node scripts/guardrails.mjs build`: the cards and the guide live in the project and only change when you sync. As local copies: `node install.mjs <project folder> --only guardrails` from the repository root. Both ways are described in the repository's README.
 
 ## Contents
 
@@ -15,7 +15,7 @@ As a Claude Code plugin: `/plugin install guardrails --marketplace lacentranl-bi
 | `docs/guardrails/guides/` | The decision guide: when to use what, with sources, the benchmark for small, medium and large, and what each rule rests on |
 | `docs/guardrails/worked-example.md` | One imaginary product reasoned through |
 | `docs/decisions/` | Decision record template and rules for exceptions |
-| `scripts/guardrails.mjs` | `build`, `check`, `list`, `report`, `ratchet` |
+| `scripts/guardrails.mjs` | `build`, `check`, `list`, `guide` (with `--rule` and `--coverage`), `report`, `ratchet` |
 | `dot-claude/hooks/` | The guard and its configuration |
 | `dot-claude/rules/` | Eight path-scoped summaries of the rules |
 | `dot-claude/skills/` | `/project-setup`, `/decision` |
@@ -33,6 +33,9 @@ Outside `files/`, for use as a Claude Code plugin and for installing:
 | `settings.fragment.json`, `claude-md.fragment.md`, `gitignore.fragment` | What is merged into the project's settings, `CLAUDE.md` and `.gitignore` |
 
 ## Rules for changing this package
+
+- Every rule is named by at least one entry in the decision guide, on its `Rules` line, and on its `Own proposal` line when no source supports it. `check` fails otherwise.
+- A claim in the guide carries a source key from `guides/sources.md`. Course material gives options, never proof of what a company did.
 
 - It names no persona, no model and no step of a workflow. Those belong to the way-of-working package.
 - A rule enters only if it makes sense for at least two quite different products. Otherwise it is a decision of one project.

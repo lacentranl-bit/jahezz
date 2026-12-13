@@ -27,9 +27,10 @@ Tests that check the structure of the system, not a feature. They turn guardrail
 | BND-05 | Sends the same request twice with one idempotency key and expects one record | API test |
 | DAT-08 | Runs the main paths with marker values in personal fields and asserts they are absent from the logs | Integration test capturing log output |
 | OBS-01 | Asserts one correlation ID on every log line of a request, including the job it queued | Integration test capturing log output |
-| REL-09 | Starts the application without a required setting and expects a failed start naming the key | Startup test |
+| REL-09 | Starts the application without a required setting and expects a failed start naming the key; loads an oversized or malformed generated file and expects it rejected while the last good version stays active | Startup test, and a test on the loader |
+| SEC-09 | Reads a stored password record and checks the algorithm and its parameters against the card | Integration test against a real database |
 
-Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Mention the rule ID in a comment on the stage.
+Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Mention the rule ID in a comment on the stage. ACC-01 also needs a manual keyboard and screen-reader pass before a release, recorded with the release; no pipeline stage replaces it.
 
 ## Code quality limits (COD-01 to COD-03)
 

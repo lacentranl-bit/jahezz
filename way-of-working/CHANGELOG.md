@@ -1,5 +1,9 @@
 # Changelog: way of working
 
+## 0.5.1 (2026-12-13)
+
+The workflow's accept stage includes a person's keyboard and screen-reader pass when screens changed (ACC-01). The session rules, the release and operations persona and the UX designer reflect that agents hold no production credentials (DLV-09) and that a clean automated accessibility scan is not proof. The README describes the plugin commands and the decision guide.
+
 ## 0.5.0 (2026-12-13)
 
 - The Architect consults the guardrails' decision guide before choosing a pattern, a component or a data store, and may take an option on any tier when the project shows the signs for it.

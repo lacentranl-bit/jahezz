@@ -76,7 +76,7 @@ Triggers that make a change significant:
 | 7. Review | Lead Developer, plus the reviewers the task's class calls for | Findings and the fix plan | No blocking finding left open (the fix ladder below) |
 | 8. Verify | QA, once per change | Verification report | Everything ran, and everything is green |
 | 9. Merge | Release and operations opens the pull request; the person merges into the main branch | Merged change | The person's yes |
-| 10. Accept | Product owner's assistant prepares the demo script; the person tries it | Accepted item | The person accepts against the acceptance criteria |
+| 10. Accept | Product owner's assistant prepares the demo script; the person tries it. When screens changed, a person also goes through the main journeys with the keyboard alone and with a screen reader (ACC-01) | Accepted item, with the manual accessibility pass recorded | The person accepts against the acceptance criteria |
 
 **Stage 5, one analysis.** A fresh agent that wrote neither the design nor the plan checks the spec, the design and the plan against each other, against the guardrails, and against the real code. It looks for a decision with no task, scope nobody asked for, steps that cannot work against the code, and terms named differently in different files. The analyst is the Architect when the plan's header says `Crosses modules: yes`, otherwise the Lead Developer. The findings and the person's answers are then applied in one pass. There is no second analysis round.
 

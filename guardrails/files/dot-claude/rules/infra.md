@@ -11,7 +11,8 @@ paths:
 # Infrastructure and pipeline code
 
 - Stay under the tier's architecture ceiling. New infrastructure components need a decision record (SCL-03, CST-06).
-- No secrets in files. Reference the secret store or environment (SEC-01).
+- No secrets in files, private repositories included. Reference the secret store or environment (SEC-01).
+- The agent's environment holds no production credentials (DLV-09).
 - Personal data stays in the regions in the profile (DAT-10).
 - TLS on every connection. Encrypt storage that holds personal data. Hash passwords with Argon2id at OWASP's minimum settings (SEC-09).
 - The application is reached only through its entry point. Expose no application port to the internet (SEC-15).
