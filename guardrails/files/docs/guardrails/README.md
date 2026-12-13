@@ -13,7 +13,15 @@ Rules for designing and building software that stays secure, reliable and afford
 | `worked-example.md` | One imaginary product reasoned through, as an illustration | Whoever designs, at design time only |
 | `node scripts/guardrails.mjs report` | Guardrail health as numbers: rules active, checks in place, exceptions, baselines | People, at each release |
 
-A rule is active when the project's scale tier is in its `Tiers` line, or when the rule is marked `Assurance: high` and the project's assurance is high. If the rule has an `Applies-if` flag, that flag must also be `yes` in the profile.
+A rule is active when one of three switches turns it on: the project's scale tier is in its `Tiers` line; or the rule is marked `Assurance: high` and the project's assurance is high; or the rule has a `Component` line and the project runs that component. If the rule has an `Applies-if` flag, that flag must also be `yes` in the profile.
+
+The scale tier is therefore a default and not a limit. A small project that needs a message broker takes one by decision record, and from that moment the rules written for a broker apply to it. What it needs first is a reason, and that is what the decision guide is for.
+
+## Deciding: the decision guide
+
+`docs/guardrails/guides/` answers the question the rules do not: when is this the right thing to do? Each entry gives the signs of a situation, what to try first, the options with the case each one fits, when not to, the usual answer per scale, and the rules that then apply. Every entry rests on published case studies, incidents, sizing guides or reference guidance, listed with links in `guides/sources.md`, and says how strong that evidence is. `guides/00-application-size.md` holds the benchmark for what small, medium and large mean.
+
+Ask for one entry at a time: `node scripts/guardrails.mjs guide` lists them, and `guide <name>` prints one with its sources. `guide --rule <ID>` shows what a rule rests on (published sources, course material only, or this package's own proposal), and `guide --coverage` shows that for every rule.
 
 Scale and assurance are separate on purpose. A product with little load and a lot at stake keeps a simple architecture and still gets the strict security, privacy, AI and testing rules.
 
@@ -71,6 +79,7 @@ The script reads the cards, so keep this exact shape.
 ### ABC-01 Short imperative title
 - Tiers: S M L              (scale tiers where the rule is active)
 - Assurance: high           (optional: also active on any tier when assurance is high)
+- Component: cache          (optional: also active on any tier when the project runs this component)
 - Applies-if: ui            (optional: ui, ai, multi-tenant, personal-data, entitlements)
 - Stage: design, code       (design, code, review, release)
 - Type: hard (test)         (hard or soft, then hook, test, pipeline or review)

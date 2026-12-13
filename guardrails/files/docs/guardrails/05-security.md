@@ -139,6 +139,7 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 
 ### SEC-17 Outbound traffic leaves through one controlled exit
 - Tiers: L
+- Component: outbound-gateway
 - Assurance: high
 - Stage: design, release
 - Type: soft (review)

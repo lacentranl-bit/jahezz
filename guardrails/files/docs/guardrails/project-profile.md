@@ -18,6 +18,7 @@ Two dials and five flags decide which rules are active:
 - multi-tenant: ?
 - personal-data: ?
 - entitlements: ?
+- components: none
 - regions: ?
 - languages: ?
 - stack: ?
@@ -49,7 +50,7 @@ Start from the defaults below and change a number only with a reason. A target t
 
 ## Code size limits
 
-Defaults for every project, whatever its scale tier (COD-01). Change a number only with a reason, for example a more verbose language.
+Defaults for every project, whatever its scale tier (COD-01). Change a number only with a reason, for example a more verbose language. Where the numbers come from, and which of them are this package's own proposal: `node scripts/guardrails.mjs guide size-limits`.
 
 - max-function-lines: 50
 - max-complexity: 10
@@ -106,19 +107,45 @@ For `data-access`, record the tool (a full mapper, a query builder or plain quer
 
 ## Choosing the scale tier
 
-Use the load expected in the next twelve months, not the long-term ambition. Pick the lowest tier that fits.
+Use the load expected in the next twelve months, not the long-term ambition. Take the highest tier that any one row puts the project in.
 
-| Question | S | M | L |
+| Measure | S | M | L |
 |---|---|---|---|
-| Users at peak, at the same time | Under 100 | Under 5,000 | 5,000 or more |
-| Team running it | 1 to 3 people | One or two teams | Several teams with on-call |
-| Deployables that are justified by measurement | One | One, plus workers | Several |
+| Users | Up to about 2,000 | About 2,000 to 10,000 | More than about 10,000 |
+| Requests per second at peak | Up to about 40 | About 40 to 200 | More than about 200 |
+| Largest table | Fits in the database server's memory | Larger than that memory | Hundreds of gigabytes, or billions of rows |
+| What an outage needs | A backup and a tried restore | Redundancy for every component | Redundancy across zones |
 
-The number of domains does not raise the tier. A product with many modules and little load stays on S and gets its structure from the module map.
+There is no industry standard for these words. The numbers come from two published sizing guides (GitLab and Jira) and from case studies, and are an order of magnitude, not a line. The sources, and what each says, are in `guides/00-application-size.md` (`node scripts/guardrails.mjs guide size`).
+
+The number of domains, features or engineers does not raise the tier. A product with many modules and little load stays on S and gets its structure from the module map.
+
+The tier is the default, not a limit. When a project shows the signs of a situation in the decision guide, it takes that option whatever its tier, by decision record, and lists the component below.
+
+## Choosing the components
+
+`components` lists what this project runs beyond the basics. Each one switches on the rules written for it, on any scale. A component enters the list through an accepted decision record with a `Component` line, so the profile itself rarely needs editing; write here only what already exists at setup.
+
+| Component | Means | Decision guide entry |
+|---|---|---|
+| `cache` | A shared cache | `caching`, `cache-strategy` |
+| `replica` | A copy of the database that is read from, or a standby | `read-replica`, `availability-setup` |
+| `partition` | A partitioned table, or tables moved to their own database | `partitioning` |
+| `shard` | Data split across database servers | `sharding` |
+| `multi-writer` | More than one copy that accepts writes | none yet |
+| `cdn` | A content delivery network, or code at the edge | `cdn` |
+| `autoscaling` | The number of instances changes by itself | `autoscaling` |
+| `multi-instance` | More than one instance of the application runs | `scheduled-jobs` |
+| `broker` | A message broker or a streaming platform | `messaging-shape` |
+| `events` | Events that other modules or services consume | `event-driven` |
+| `event-sourcing` | Events stored as the record | `event-sourcing` |
+| `gateway` | An API gateway in front of the product's APIs | `inbound-gateway` |
+| `outbound-gateway` | One place for calls to outside services | `outbound-gateway` |
+| `file-storage` | Files that users upload or the product generates | `file-uploads` |
 
 ## Choosing assurance
 
-One "high" answer makes the project high.
+One "high" answer makes the project high. This follows the OWASP verification levels: standard is for an application that handles no sensitive data, and high is the level OWASP recommends for most applications (`node scripts/guardrails.mjs guide assurance`).
 
 | Question | Standard | High |
 |---|---|---|

@@ -20,7 +20,7 @@ Ask only what you cannot see in the repository. Offer choices where you can. Exp
 
 Round 1, the product and its load:
 - What is the product, in one sentence, and who uses it?
-- How many people use it at the same time at peak: in the next twelve months, and as the longer-term target? If the person only knows users per year, work out a rough peak with them.
+- How many users will it have in the next twelve months, and how many requests per second at peak? If the person only knows users, work out a rough peak with them. Compare the answers with the table in "Choosing the scale tier" in the profile, and show the person the published benchmarks behind it (`node scripts/guardrails.mjs guide size`).
 - What events would mean the product has outgrown this setup (a second customer organisation, a concurrency number, a second team)? This becomes the growth trigger.
 
 Round 2, what is at stake and what kind of product it is:
@@ -38,6 +38,7 @@ Round 4, the structure and the technology:
 - Which domains or modules does the product have, which of them are optional, and which depends on which? This becomes the module map. Propose one from what you have heard and let the person correct it.
 - Architecture style. Propose the default for the tier (a modular monolith on S and M) with the trade-off in two sentences, and let the person choose. Their choice is recorded as a decision.
 - Layers and tiers. Walk through the three questions in "Choosing layers and tiers" in the profile: logical or physical, strict or relaxed, and which layers. Propose the defaults and name the condition that would change each.
+- What does the product already run beyond one application and one database: a shared cache, a message broker, a delivery network, an API gateway, stored files, more than one instance? These become the `components` line, from the list in "Choosing the components".
 - Is this a new code base or an existing one? For an existing one, the hard rules that cannot pass yet start from a recorded baseline that may only fall (GOV-09).
 - Stack: language, framework, datastore, data access tool, hosting. Propose a default from what is in the repository, or the simplest mainstream choice for the tier if the repository is empty.
 - The three to five user journeys that must always work.
@@ -50,7 +51,7 @@ Propose the scale tier from load alone, and assurance from what is at stake. Kee
 
 After confirmation:
 
-1. Fill in every `?` in `docs/guardrails/project-profile.md`. Keep the `- key: value` form. Flags are `yes` or `no`, assurance is `standard` or `high`, codebase is `new` or `existing`. Confirm the code size limits, and change one only with the person's reason. Write the growth trigger, the critical paths and the module map. List provisional targets with their revisit date.
+1. Fill in every `?` in `docs/guardrails/project-profile.md`. Keep the `- key: value` form. Flags are `yes` or `no`, assurance is `standard` or `high`, codebase is `new` or `existing`, components is `none` or a comma-separated list. Confirm the code size limits, and change one only with the person's reason. Write the growth trigger, the critical paths and the module map. List provisional targets with their revisit date.
 2. Replace the block between `<!-- profile:start -->` and `<!-- profile:end -->` in `CLAUDE.md` with three lines: the product sentence, the scale tier and assurance with the flags, and the architecture ceiling for that tier. Keep the markers.
 3. Replace the block between `<!-- commands:start -->` and `<!-- commands:end -->` in `CLAUDE.md` with the real build, test and lint commands for the stack, keeping the guardrail check line.
 4. Adjust the `paths` in `.claude/rules/*.md` to the folder layout and file types of this stack. Delete a rules file that cannot apply (`ui.md` when there is no user interface, `ai.md` when the product uses no AI model).

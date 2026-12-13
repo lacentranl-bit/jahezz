@@ -1,6 +1,6 @@
 # Guardrails package
 
-What must be true of the product, whoever writes the code. 151 rules in thirteen areas, a profile that decides which apply, a script that lists and checks them, and a hook that blocks the violations that must never happen.
+What must be true of the product, whoever writes the code. 153 rules in thirteen areas, a profile that decides which apply, a script that lists and checks them, and a hook that blocks the violations that must never happen.
 
 The full guide is `files/docs/guardrails/README.md`, which is installed into every project.
 
@@ -12,6 +12,7 @@ As a Claude Code plugin: `/plugin install guardrails --marketplace lacentranl-bi
 |---|---|
 | `docs/guardrails/01` to `13` | The rule cards |
 | `docs/guardrails/project-profile.md` | Scale, assurance, flags, targets, size limits, module map. Project-owned once installed |
+| `docs/guardrails/guides/` | The decision guide: when to use what, with sources, and the benchmark for small, medium and large |
 | `docs/guardrails/worked-example.md` | One imaginary product reasoned through |
 | `docs/decisions/` | Decision record template and rules for exceptions |
 | `scripts/guardrails.mjs` | `build`, `check`, `list`, `report`, `ratchet` |
@@ -42,14 +43,18 @@ Outside `files/`, for use as a Claude Code plugin and for installing:
 
 ## Measured
 
-Active rules out of 151, with assurance and flags as shown:
+Active rules out of 153, with assurance and flags as shown and no extra components:
 
 | Profile | Active |
 |---|---|
 | S, standard, no flags | 70 |
 | S, standard, all flags | 96 |
 | S, high, all flags | 123 |
-| M, standard, all flags | 146 |
-| L, all flags | 149 |
+| M, standard, all flags | 147 |
+| L, all flags | 151 |
+
+A component in use adds its own rules on any scale: a small project that takes on a broker, events, a cache and both gateways goes from 70 to 77.
+
+The decision guide is about 31,000 tokens in total, so nobody loads it whole. Its list of 93 decisions is about 3,800 tokens, `guide --area <PREFIX>` narrows that to one area, and one entry with its sources is 500 to 1,300.
 
 All thirteen cards together are about 22,900 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.

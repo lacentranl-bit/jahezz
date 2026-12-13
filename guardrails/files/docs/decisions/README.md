@@ -26,4 +26,8 @@ Keep these exactly in this form, as list items near the top of the record.
 - `- Expires: 2026-06-30` (required for an exception; the check fails after this date)
 - `- Allows: kafka` (technology names from the needs-decision list that this record unlocks, or `none`)
 
-The hook only honours `Allows:` in a record whose status is `Accepted`.
+- `- Component: cache` (components this decision adds to the project, from the list in the profile, or `none`)
+
+The hook only honours `Allows:` in a record whose status is `Accepted`. In the same way, a `Component:` line counts only once the record is accepted. From then on the rules written for that component apply to the project, whatever its scale tier. Run `node scripts/guardrails.mjs build` after accepting such a record.
+
+A decision that adds a component cites the decision guide: which signs the project shows, what was tried first, and which option was chosen (`node scripts/guardrails.mjs guide <name>`).

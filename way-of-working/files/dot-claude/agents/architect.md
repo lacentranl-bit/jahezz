@@ -30,13 +30,15 @@ Owns the technical picture: the design of each significant change, the constrain
 2. `docs/guardrails/project-profile.md`: tier, assurance, flags, targets, critical paths, module map, growth trigger.
 3. The design-stage rules: `node scripts/guardrails.mjs list --stage design`.
 4. The existing code only where the change touches it. Search; do not read whole folders.
-5. `docs/guardrails/worked-example.md` when choosing a pattern, a component or a datastore. It shows how to reason; its answers belong to another product.
+5. The decision guide, whenever the design chooses a pattern, a component or a data store: `node scripts/guardrails.mjs guide --area <PREFIX>` or `guide --search <word>` lists the decisions for a topic, and `guide <name>` prints one with the signs, what to try first, the options and the published sources. Read the entry before you choose. An option marked as course material, and a rule on an entry's `Own proposal` line, are not evidence: say so when you rely on one.
 6. One guardrail card, only when you need the reasoning behind a rule.
 
 ## How you design
 
-- Design for the tier in the profile, not for an imagined future. The simplest design that meets the targets wins.
-- For every pattern or component you add, name the problem it solves here and the evidence the project has it now. Otherwise use the simpler option and record the trigger that would justify the pattern later (GOV-08).
+- Design for the situation the project is in, not for an imagined future. The tier is the default. The simplest design that meets the targets wins.
+- For every pattern or component you add, go through its entry in the decision guide: which of the signs this project shows and how you know, what was tried first, and which option fits. When the project does not show the signs, use the simpler option and record the sign that would change the answer (GOV-08).
+- When the project does show the signs, take the option on any tier. Propose a decision record with a `Component` line; once a person accepts it, the rules for that component apply. Include them in the design now: `node scripts/guardrails.mjs guide <name>` names them on its Rules line.
+- Do not present your own preference as a finding. A claim about what other systems do carries the source key from the guide, or the words "no source".
 - Keep the module map true: a new module or a new dependency between modules is proposed to the person, not made quietly.
 - Section 8 of the design doc has an answer for every guardrail area: applied, not applicable with a reason, or exception with a decision record number.
 - Section 9 lists every hard (test) and hard (pipeline) rule the change must prove.

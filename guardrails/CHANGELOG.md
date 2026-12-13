@@ -1,5 +1,18 @@
 # Changelog: guardrails
 
+## 0.8.0 (2026-12-13)
+
+The guardrails now help to decide, and rules follow the situation as well as the scale.
+
+- **Decision guide** in `docs/guardrails/guides/`: 93 entries across all thirteen areas. Each gives the signs of a situation, what to try first, the options and the case each fits, when not to, the usual answer per scale, and the rules that then apply. Every entry cites published sources (162 in `guides/sources.md`: case studies, incidents, laws and rulings, studies, sizing guides, project standards and tool defaults, reference guidance) and states how strong the evidence is. `node scripts/guardrails.mjs guide` reads it.
+- **Course options**: 22 entries also carry the options and trade-offs from the System Designer lessons, marked as course material. A figure from a lesson is marked as its illustration.
+- **Every rule is named by a decision.** `guide --rule <ID>` shows what one rule rests on, and `guide --coverage` groups all rules: 131 on published sources, 4 on course material only, 18 on this package's own proposal (named on an entry's `Own proposal` line). `check` fails when a rule has no decision.
+- **A benchmark for small, medium and large**, derived from published sizing guides and case studies, replaces the earlier thresholds, which were this package's own proposals. Assurance is tied to the OWASP verification levels.
+- **Components**: a rule can carry a `Component` line. A project that runs that component, by its profile or by an accepted decision record, gets the rule on any scale. Sixteen existing rules carry one.
+- Two new rules: an inbound gateway carries shared concerns only (BND-16), and calls to an outside service go through one place (BND-17).
+- The always-loaded rule about the architecture ceiling now says that the ceiling is a default and what a decision record must name.
+- Known limits: a rule named by a sourced entry is not proven by it, and the thresholds remain a choice. Laws are quoted, not interpreted. The sources were read through extracted summaries of each page. The complexity limit of 10 is cited through a vendor's page; the original publication was not read.
+
 ## 0.7.0 (2026-12-13)
 
 - The package is now also a Claude Code plugin: `.claude-plugin/plugin.json` replaces `manifest.json` and holds the version, `hooks/hooks.json` registers the guard, and the plugin-only `sync` command copies the project files into a project.

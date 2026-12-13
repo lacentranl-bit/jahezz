@@ -6,6 +6,7 @@
 - Exception-to: none
 - Expires: none
 - Allows: none
+- Component: none
 - Supersedes: none
 
 ## Context

@@ -1,5 +1,10 @@
 # Changelog: way of working
 
+## 0.5.0 (2026-12-13)
+
+- The Architect consults the guardrails' decision guide before choosing a pattern, a component or a data store, and may take an option on any tier when the project shows the signs for it.
+- The design template records, per added component, the signs the project shows, what was tried first, the option chosen and the source keys.
+
 ## 0.4.0 (2026-12-13)
 
 - The package is now also a Claude Code plugin: `.claude-plugin/plugin.json` replaces `manifest.json`, lists the nine persona files and depends on the guardrails plugin. The plugin-only `sync` command copies the project files into a project.
