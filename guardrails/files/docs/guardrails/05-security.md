@@ -7,9 +7,9 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Tiers: S M L
 - Stage: code
 - Type: hard (hook)
-- Rule: Secrets live in the environment or a secret store. They are never written to source files, test fixtures, logs or chat. The agent does not read or write `.env` files, key files or the `secrets` folder.
+- Rule: Secrets live in the environment or a secret store. They are never written to source files, test fixtures, logs or chat, and a private repository counts as no exception. The agent does not read or write `.env` files, key files or the `secrets` folder.
 - Check: Permission rules and the pre-tool hook block access to secret paths. A secret scan in the pipeline is the backstop.
-- Why: A leaked credential is the cheapest attack there is, and git history keeps it forever.
+- Why: A leaked credential is the cheapest attack there is, and git history keeps it forever. One breach began with a key in a private repository reached through reused passwords, and internal repositories are about six times more likely than public ones to hold a secret (guide: secrets).
 
 ### SEC-02 Deny by default
 - Tiers: S M L
@@ -74,9 +74,9 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Tiers: S M L
 - Stage: design, release
 - Type: hard (pipeline)
-- Rule: TLS on every connection, including internal ones and the database. Personal and sensitive data is encrypted at rest. Passwords are hashed with a current password-hashing algorithm, never encrypted or stored plain.
-- Check: Infrastructure configuration check in the pipeline rejects plain-text listeners and unencrypted storage.
-- Why: Baseline expectation of every customer and regulator.
+- Rule: TLS on every connection, including internal ones and the database. Personal and sensitive data is encrypted at rest. Passwords are hashed, never encrypted or stored plain: Argon2id first (at least 19 MiB memory, 2 iterations, parallelism 1), scrypt where Argon2id is not available, bcrypt only in legacy systems (work factor at least 10), PBKDF2 with HMAC-SHA-256 and at least 600,000 iterations where FIPS-140 is required. Each password has its own salt.
+- Check: Infrastructure configuration check in the pipeline rejects plain-text listeners and unencrypted storage. A test reads a stored password record and checks the algorithm and its parameters.
+- Why: Baseline expectation of every customer and regulator. The minimum settings are OWASP's and change over time (guide: encryption-and-passwords).
 
 ### SEC-10 Browser protections are on
 - Tiers: S M L

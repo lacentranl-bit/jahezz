@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.8.1 (2026-12-13)
+
+Eight rules sharpened by the evidence gathered for the decision guide: manual keyboard and screen-reader checks before a release (ACC-01), generated configuration validated like user input (REL-09), no production credentials in the agent's environment (DLV-09), Argon2id and the OWASP minimum settings for passwords (SEC-09), RFC 9457 as the default error envelope (BND-04), an export job for whole sets (BND-06), the load-test multiples marked as this package's proposal (SCL-04), and private repositories named as no exception for secrets (SEC-01). Each card's Why line now points to its guide entry.
+
 ## 0.8.0 (2026-12-13)
 
 The guardrails now help to decide, and rules follow the situation as well as the scale.

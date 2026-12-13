@@ -8,9 +8,9 @@ Further reading: https://www.systemdesigner.net/fundamentals/human-centric-archi
 - Applies-if: ui
 - Stage: design, code
 - Type: hard (pipeline)
-- Rule: User interfaces meet WCAG 2.2 level AA. An automated accessibility scan runs on the main screens on every change.
-- Check: Accessibility scan stage in the pipeline with no serious or critical findings.
-- Why: Automated scans catch only part of the problems, but they catch them every time and for free.
+- Rule: User interfaces meet WCAG 2.2 level AA. An automated accessibility scan runs on the main screens on every change. Before a release, the main journeys are also checked by hand with the keyboard alone and with a screen reader, because a clean scan does not mean the screens are accessible.
+- Check: Accessibility scan stage in the pipeline with no serious or critical findings. The release record names who did the manual pass and what it found.
+- Why: Automated scans catch the most common failures every time and for free, but in a government test ten tools found only 17 to 41% of the known barriers on a page, and 29% were found by none (guide: accessibility-testing).
 
 ### ACC-02 Everything works with a keyboard
 - Tiers: S M L

@@ -28,7 +28,7 @@ Nothing in either package names a product, a technology stack or an operating sy
 | Thirteen rule cards | 153 rules in a fixed format: the rule, how it is checked, and why it exists |
 | Decision guide | 93 decisions: the signs of a situation, what to try first, which option fits which case, and when not to. Each one cites published sources (case studies, incidents, laws, studies, standards, reference guidance), 162 in all, and says how strong the evidence is. Every rule is named by a decision, and one command shows which rules rest on sources, on course material only, or on the package's own proposal |
 | Project profile | Filled in once per project. Three switches decide which rules apply: scale (S, M or L), assurance (standard or high), and the components the project actually runs, such as a cache, a broker or a gateway. Five flags (user interface, AI, multi-tenant, personal data, entitlements) refine that. It also holds the targets, the code size limits and the module map |
-| The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
+| The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, shows what a rule rests on, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
 | The guard | A hook that runs before Claude Code edits a file or runs a command. It blocks secrets in files, force pushes, destructive commands, technology above the project's architecture ceiling, and changes to the guardrails themselves |
 | Short rule files | Eight one-page summaries that load only when a matching kind of file is being edited |
 | Decision records | The one way to make an exception: written down, with a reason and an expiry date, accepted by a person |
@@ -38,7 +38,7 @@ Nothing in either package names a product, a technology stack or an operating sy
 
 - A small internal tool carries 70 rules, a large product 151. Nobody argues about whether a rule is "for us".
 - Scale is a default, not a limit. A small product that shows the signs for a message broker or a gateway takes one by decision, and the rules for that component then apply to it.
-- A choice of pattern or component starts from evidence: what real systems hit, at what size, and what they changed. Where no evidence was found, the guide says so.
+- A choice of pattern or component starts from evidence: what real systems hit, at what size, and what they changed. Every rule says what it rests on: 131 of the 153 on published sources, 4 on course material only, and 18 on this package's own proposal, each named so a team can keep, change or drop it (`node scripts/guardrails.mjs guide --coverage`).
 - An agent reads about a thousand tokens of rules for the task in hand, not twenty-three thousand for all of them.
 - The rules that must never be broken are blocked by the guard, so they do not depend on the model remembering them.
 - An exception is visible, dated and owned, not a quiet workaround.
@@ -83,7 +83,7 @@ Each package folder is both an installable set of files and a Claude Code plugin
 | **Update** | Pull this repository, run the installer with `--update` | Update the plugin, run `sync` again |
 | **Choose it when** | You want everything visible in the project, or the project is used without Claude Code plugins | Several projects and people should stay on the same version with little effort |
 
-In both ways the rule cards, the script and the documents live in the project. That is deliberate: the build pipeline runs the script, reviewers read the cards, and a colleague without the plugin sees the same rules.
+In both ways the rule cards, the decision guide, the script and the documents live in the project. That is deliberate: the build pipeline runs the script, reviewers read the cards, and a colleague without the plugin sees the same rules. It also means that a new version of a rule reaches a plugin project only when two things happen: the plugin is updated, and `sync` is run, which copies the new cards and guide into the project. Until then the project keeps the rules it has, which is what you want while a team reviews the change.
 
 ### Way 1: clone and install
 
@@ -137,7 +137,7 @@ As a plugin, the commands and personas carry the package name: `/way-of-working:
 | Clone and install | Raises the version, pushes | `git pull` in the clone, then `node jahezz/install.mjs <project folder> --update`, and review the difference before committing |
 | Plugin | Raises the version, pushes | `/plugin marketplace update jahezz`, then both `sync` commands. Automatic update is off by default and each person can turn it on for this marketplace under `/plugin` |
 
-A plugin user only receives a change when the version in the package's `plugin.json` has changed.
+A plugin user only receives a change when the version in the package's `plugin.json` has changed. After `sync`, run `node scripts/guardrails.mjs build` to regenerate the active rule list, and review the difference in the cards before committing it.
 
 ### Changing the models
 
@@ -155,7 +155,7 @@ docs/agent-management.md      The coordinating session, model classes, briefs, p
 docs/session-management.md    Exit points, the handover, what needs a person.
 docs/token-management.md      Thresholds and token rules.
 docs/templates/               Spec, design, plan, handover.
-scripts/guardrails.mjs        build, check, list, guide, report, ratchet.
+scripts/guardrails.mjs        build, check, list, guide (also --rule and --coverage), report, ratchet.
 .claude/rules/                Eight short rule files, loaded only for matching files.
 .claude/model-classes.json    The model behind each class.
 .claude/settings.json         Permissions; with a local install also the guard's registration.
@@ -188,7 +188,7 @@ Releasing a change:
 2. Raise `version` in the package's `.claude-plugin/plugin.json` and add an entry to its `CHANGELOG.md`.
 3. Run `node tools/check-repo.mjs` and `claude plugin validate .`. Both must pass.
 4. Merge through a pull request. One person owns each package and approves changes to it.
-5. Tag the release, for example `guardrails--v0.7.0`.
+5. Tag the release, for example `guardrails--v0.8.1`.
 
 A new rule enters the guardrails only if it makes sense for at least two quite different products. Otherwise it is a decision of one project and belongs in that project's decision records.
 
@@ -199,4 +199,5 @@ To try a change before pushing, add your working copy as a marketplace: `/plugin
 - The installer, the script, the guard and the repository check are tested, and `claude plugin validate` passes for the marketplace and both plugins. Both plugins install from a folder with the Claude Code command line.
 - The packages have not yet been used in a live Claude Code session on a real project. The first project that adopts them should confirm that the guard blocks, that the short rule files load, and that a persona stops when its task does not match.
 - Rules marked hard (test) or hard (pipeline) count only once a project has written the check. `node scripts/guardrails.mjs report` lists the ones still missing.
-- The tier defaults and token thresholds are starting proposals.
+- The decision guide has 93 entries and 162 sources. A rule named by a sourced entry shows that the situation is real, not that its exact wording and thresholds are the only right ones. Laws are quoted, not interpreted. The sources were read through extracted summaries; open a link before relying on a figure.
+- The tier defaults, the load-test multiples and the token thresholds are starting proposals.

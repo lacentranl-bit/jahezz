@@ -32,9 +32,9 @@ Background: https://www.systemdesigner.net/fundamentals/monolith-to-microservice
 - Tiers: S M L
 - Stage: code, review
 - Type: soft (review)
-- Rule: All endpoints share one error envelope with a stable machine-readable code, one field naming style, one timestamp format (ISO 8601, UTC) and one pagination vocabulary. Errors never leak stack traces or personal data.
+- Rule: All endpoints share one error envelope with a stable machine-readable code, one field naming style, one timestamp format (ISO 8601, UTC) and one pagination vocabulary. The default envelope for HTTP APIs is RFC 9457 problem details (type, title, status, detail, instance), extended with the stable code; another shape needs a decision record. Errors never leak stack traces or personal data.
 - Check: Reviewer compares new endpoints against an existing one.
-- Why: Clients can handle a class of failures once instead of learning every handler.
+- Why: Clients can handle a class of failures once instead of learning every handler. A published standard spares the team from designing one (guide: api-style).
 
 ### BND-05 Retriable writes are idempotent
 - Tiers: S M L
@@ -48,9 +48,9 @@ Background: https://www.systemdesigner.net/fundamentals/monolith-to-microservice
 - Tiers: S M L
 - Stage: code
 - Type: hard (test)
-- Rule: Every list endpoint and every list query has a maximum page size enforced by the server and a deterministic order with a tie-breaker. Collections that change while being read use cursor pagination.
+- Rule: Every list endpoint and every list query has a maximum page size enforced by the server and a deterministic order with a tie-breaker. Collections that change while being read use cursor pagination. A client that needs the whole set gets an export job that produces a file, not a walk through every page.
 - Check: Test requests a page larger than the maximum and expects the capped size.
-- Why: An unbounded list works in development and takes the database down in production.
+- Why: An unbounded list works in development and takes the database down in production. Large offsets are slow and skip or repeat items while data changes (guide: pagination).
 
 ### BND-07 Breaking changes are versioned and announced
 - Tiers: M L

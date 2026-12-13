@@ -34,7 +34,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 - Type: hard (pipeline)
 - Rule: Before the first production release and before any known peak, run a load test at the multiple of expected peak set in the profile, with a realistic request mix. Test against today's expected peak, not the long-term target. Tier L adds a spike test.
 - Check: Pipeline stage runs the load test and fails on budget breach or error rate above the profile's limit.
-- Why: Capacity that has not been tested is a guess.
+- Why: Capacity that has not been tested is a guess. The multiples in the profile (2 x for M, 3 x for L) are this package's proposal: the only published figure found is one company's drills at 150% of its previous peak (guide: load-testing).
 
 ### SCL-05 Database connections are pooled and bounded
 - Tiers: S M L
