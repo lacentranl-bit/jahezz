@@ -6,7 +6,7 @@ Project profile: NOT SET. Do no design or code work yet. Ask the user to run `/p
 
 Rules that always hold:
 
-1. Stay under the tier's architecture ceiling. No new service, broker, datastore, paid service or technology outside the approved list without an accepted decision record (`/decision`).
+1. The tier's architecture ceiling is the default. A new service, broker, datastore, paid service or technology outside the approved list needs an accepted decision record (`/decision`) that names the signs from the decision guide.
 2. Never read, print, log or commit secrets. Never put personal data in logs, errors or prompts.
 3. Every remote call has a timeout. Every list is paginated. Every write a client may retry is idempotent.
 4. A handler never talks to the database. The acting user and tenant come from the session, never from the request.
@@ -18,7 +18,8 @@ Read only what the task needs:
 | When | Read |
 |---|---|
 | Any change | `node scripts/guardrails.mjs list --stage <design or code> --area <PREFIX,...>` |
-| Designing | `docs/guardrails/project-profile.md`, and `docs/guardrails/worked-example.md` when choosing a pattern |
+| Designing | `docs/guardrails/project-profile.md` |
+| Choosing a pattern, a component or a data store | `node scripts/guardrails.mjs guide` for the list, then `guide <name>`: the signs, what to try first, which option fits, with sources |
 | A rule is unclear | The one card for that prefix in `docs/guardrails/` |
 | Choosing technology or deviating | `docs/decisions/README.md` |
 

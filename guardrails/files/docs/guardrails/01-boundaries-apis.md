@@ -112,6 +112,7 @@ Background: https://www.systemdesigner.net/fundamentals/monolith-to-microservice
 
 ### BND-14 An event other modules consume is a contract
 - Tiers: M L
+- Component: events
 - Stage: design, code
 - Type: soft (review)
 - Rule: An event that crosses a module boundary has a name in the past tense, a written schema and a version. It carries an event ID, the time it happened and the tenant. It changes like an API: add before you remove (BND-07). Consumers ignore fields they do not know. It carries no more personal data than its consumers need (DAT-07).
@@ -120,8 +121,27 @@ Background: https://www.systemdesigner.net/fundamentals/monolith-to-microservice
 
 ### BND-15 Choose the messaging shape before the product
 - Tiers: M L
+- Component: broker
 - Stage: design
 - Type: soft (review)
 - Rule: A design that sends messages says which shape it needs: a work queue (each job is done once, by one worker), publish and subscribe (every subscriber gets its own copy), or an event stream (an ordered, kept log that consumers can replay). It states the delivery guarantee and the ordering the feature relies on, and the key that order is kept by. The product follows from the shape and the tier: a job table in the database serves a work queue (BND-08), and a broker or a streaming platform is a tier L component or a decision record.
 - Check: Reviewer finds the shape, the delivery guarantee and the ordering key in the design.
 - Why: A streaming platform used as a job queue, or a job queue expected to replay history, is a product chosen before the problem was named.
+
+### BND-16 An inbound gateway carries shared concerns only
+- Tiers: L
+- Component: gateway
+- Stage: design, code
+- Type: soft (review)
+- Rule: A gateway in front of the product's APIs does what is the same for every request: encryption, checking that the caller is who it claims to be, limits per caller, routing, logging with the correlation ID, and combining calls for a client. It holds no business rule and makes no decision about a specific record. The application still checks permissions itself (SEC-02) and does not trust a request only because it came through the gateway. The gateway runs as more than one instance (REL-08), and its routes are in the repository (DLV-07).
+- Check: Reviewer reads the gateway's configuration and finds no business rule in it, and finds the application's own permission check behind each route.
+- Why: A gateway that knows the business becomes the place every change must pass through, and the published guidance on gateways repeats one caution above all: never move business logic into it.
+
+### BND-17 Calls to an outside service go through one place
+- Tiers: M L
+- Component: outbound-gateway
+- Stage: design, code
+- Type: soft (review)
+- Rule: Each outside service is called through one adapter, which owns its credentials, deadline, retries, limits and logging, and translates the outside service's terms into the product's own. It holds no business rule. When several applications or languages need the same adapter, it becomes a shared library, or a proxy beside the application when a library cannot serve them all. An address that a user supplies is checked before it is called (SEC-16).
+- Check: Reviewer searches for the outside service's address or client and finds it in one place.
+- Why: Credentials, retries and limits repeated in every caller drift apart, and an outside service's own vocabulary spreads through the code until the service cannot be replaced.

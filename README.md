@@ -9,7 +9,7 @@ AI writes code quickly. What it does not bring by itself is your organisation's 
 | | Guardrails | Way of working |
 |---|---|---|
 | **Answers** | What must be true of the product | How the work gets done |
-| **In one sentence** | 151 engineering rules, of which a project gets only the ones that fit its size and what is at stake | Nine personas, the stages a change passes through, and rules for managing agents, sessions and tokens |
+| **In one sentence** | 153 engineering rules, of which a project gets only the ones that fit its size, what is at stake and what it actually runs, plus a decision guide built on published case studies | Nine personas, the stages a change passes through, and rules for managing agents, sessions and tokens |
 | **Changes when** | Engineering standards change | Tools, models or the team change |
 | **Works without the other** | Yes, also for a team that uses no AI | No, it calls the guardrails |
 
@@ -25,9 +25,10 @@ Nothing in either package names a product, a technology stack or an operating sy
 
 | Part | What it does |
 |---|---|
-| Thirteen rule cards | 151 rules in a fixed format: the rule, how it is checked, and why it exists |
-| Project profile | Filled in once per project. Two dials (scale S, M or L, and assurance standard or high) and five flags (user interface, AI, multi-tenant, personal data, entitlements) decide which rules apply. It also holds the targets, the code size limits and the module map |
-| The script | Lists the rules for one stage and one area, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
+| Thirteen rule cards | 153 rules in a fixed format: the rule, how it is checked, and why it exists |
+| Decision guide | 47 decisions: the signs of a situation, what to try first, which option fits which case, and when not to. Each one cites published case studies, incidents, sizing guides or reference guidance, 75 sources in all, and says how strong the evidence is. It includes the benchmark for what small, medium and large mean |
+| Project profile | Filled in once per project. Three switches decide which rules apply: scale (S, M or L), assurance (standard or high), and the components the project actually runs, such as a cache, a broker or a gateway. Five flags (user interface, AI, multi-tenant, personal data, entitlements) refine that. It also holds the targets, the code size limits and the module map |
+| The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
 | The guard | A hook that runs before Claude Code edits a file or runs a command. It blocks secrets in files, force pushes, destructive commands, technology above the project's architecture ceiling, and changes to the guardrails themselves |
 | Short rule files | Eight one-page summaries that load only when a matching kind of file is being edited |
 | Decision records | The one way to make an exception: written down, with a reason and an expiry date, accepted by a person |
@@ -35,7 +36,9 @@ Nothing in either package names a product, a technology stack or an operating sy
 
 **How it helps.**
 
-- A small internal tool carries 70 rules, a large product 149. Nobody argues about whether a rule is "for us".
+- A small internal tool carries 70 rules, a large product 151. Nobody argues about whether a rule is "for us".
+- Scale is a default, not a limit. A small product that shows the signs for a message broker or a gateway takes one by decision, and the rules for that component then apply to it.
+- A choice of pattern or component starts from evidence: what real systems hit, at what size, and what they changed. Where no evidence was found, the guide says so.
 - An agent reads about a thousand tokens of rules for the task in hand, not twenty-three thousand for all of them.
 - The rules that must never be broken are blocked by the guard, so they do not depend on the model remembering them.
 - An exception is visible, dated and owned, not a quiet workaround.
@@ -145,13 +148,14 @@ Edit `.claude/model-classes.json` in the project. With a local install, run the 
 ```
 CLAUDE.md                     One section per package, about 900 tokens together.
 docs/guardrails/              Profile, thirteen cards, worked example, generated active list.
+docs/guardrails/guides/       The decision guide and its sources.
 docs/decisions/               Decision records and exceptions.
 docs/workflow.md              Change classes, stages, review classes, the fix ladder.
 docs/agent-management.md      The coordinating session, model classes, briefs, parallel work.
 docs/session-management.md    Exit points, the handover, what needs a person.
 docs/token-management.md      Thresholds and token rules.
 docs/templates/               Spec, design, plan, handover.
-scripts/guardrails.mjs        build, check, list, report, ratchet.
+scripts/guardrails.mjs        build, check, list, guide, report, ratchet.
 .claude/rules/                Eight short rule files, loaded only for matching files.
 .claude/model-classes.json    The model behind each class.
 .claude/settings.json         Permissions; with a local install also the guard's registration.

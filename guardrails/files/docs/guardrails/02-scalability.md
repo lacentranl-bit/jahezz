@@ -54,6 +54,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-07 Caches have an expiry and an invalidation rule
 - Tiers: M L
+- Component: cache
 - Stage: design, code
 - Type: soft (review)
 - Rule: Every cache entry has a time to live with jitter, a stated invalidation rule, and a stated behaviour when the cache is empty or down. The database must survive a cold cache. A write is confirmed to the user only after it is in the database: a cache is never the only copy of data that matters.
@@ -62,6 +63,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-08 A read from a copy says how stale it may be
 - Tiers: M L
+- Component: replica
 - Stage: design, code
 - Type: soft (review)
 - Rule: A design that reads from a replica, or from any other copy of the data (a cache, a search index, a read model), lists which reads may lag and by how much. A read that follows the user's own write, and a read that guards a decision (a permission, a balance, a stock level, an entitlement), goes to the primary. Writes go to one primary.
@@ -70,6 +72,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-09 A table is partitioned on a measurement, by a key every query carries
 - Tiers: M L
+- Component: partition
 - Stage: design
 - Type: soft (review)
 - Rule: A table is partitioned only when a measurement shows the need: queries or maintenance on it miss their budget, or old data must be dropped or archived in bulk. Indexing and archiving old rows are tried first (SCL-06). The partition key comes from the access pattern, usually time or tenant, and every query on a critical path includes it.
@@ -78,6 +81,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-10 Sharding is a last step, with its key and its costs written down
 - Tiers: L
+- Component: shard
 - Stage: design
 - Type: soft (review)
 - Rule: Data is split across database servers only after indexing, caching, a larger server, read replicas and partitioning have been measured and found short. The decision record names the shard key, shows that the critical paths need no query and no transaction across shards, and says how a shard is split or moved, how identifiers stay unique, and how one tenant is still exported, restored and deleted alone (DAT-12). Below tier L this is above the architecture ceiling (SCL-03).
@@ -86,6 +90,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-11 One writer, unless the conflicts are designed
 - Tiers: L
+- Component: multi-writer
 - Stage: design
 - Type: soft (review)
 - Rule: Each piece of data has one place that accepts writes. More than one writable copy (multi-master, or active in several regions at once) needs a decision record that names the need it meets: writes must survive the loss of a region, or users far apart need local write speed. For each kind of record it says what happens when two copies change it at the same time, and which database invariants no longer hold across copies (DAT-01). Below tier L this is above the architecture ceiling (SCL-03).
@@ -102,6 +107,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-13 Content served from the edge is versioned and can be purged
 - Tiers: M L
+- Component: cdn
 - Stage: design, release
 - Type: soft (review)
 - Rule: Static files are published under names that change when their content changes, so they can be cached for a long time, and the document that refers to them is cached briefly or not at all. There is a way to purge a cached item, and it has been tried. Speeding up dynamic responses through the delivery network is a capacity component and cites its measurement (SCL-01). Edge locations that store or log personal data lie in the profile's regions (DAT-10).
@@ -110,6 +116,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-14 Code at the edge is a deployable, and the origin still decides
 - Tiers: M L
+- Component: cdn
 - Stage: design
 - Type: soft (review)
 - Rule: Logic that runs in the delivery network (rewriting requests, redirects, token checks, personalisation) counts as a deployable of its own: it is in the repository, tested, and released through the pipeline (DLV-07). It keeps no data of record and holds only the secrets it needs. A check it makes (authentication, a permission, a rate limit) is made again at the origin, which never trusts a request only because it came through the edge.
@@ -118,6 +125,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-15 A scheduled job runs once, however many instances are running
 - Tiers: M L
+- Component: multi-instance
 - Stage: design, code
 - Type: soft (review)
 - Rule: Work that runs on a timer is started from exactly one place: the platform's scheduler, or a lock that only one instance can hold at a time, taken in the database or another shared store. The lock expires by itself when its holder dies. The job is still safe to run twice (BND-09), because a lock can be lost halfway.
@@ -134,6 +142,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 
 ### SCL-17 Automatic scaling has a floor, a ceiling and a real signal
 - Tiers: M L
+- Component: autoscaling
 - Stage: design, release
 - Type: soft (review)
 - Rule: Where the number of instances changes by itself, the configuration has a minimum, a maximum that fits the environment's cost ceiling (CST-01), and a signal that reflects load on the resource that is actually constrained. The maximum stays inside what the dependencies can take: instances multiplied by pool size stays below the database's connection limit (SCL-05). Reaching the maximum raises an alert. A new instance takes traffic only when it reports ready (OBS-04).

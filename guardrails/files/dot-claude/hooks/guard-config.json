@@ -17,6 +17,7 @@
   ],
   "protectedPaths": [
     "docs/guardrails/??-*.md",
+    "docs/guardrails/guides/**",
     "docs/guardrails/README.md",
     "docs/guardrails/active.md",
     "docs/guardrails/worked-example.md",

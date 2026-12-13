@@ -31,6 +31,7 @@ Note: these rules make privacy obligations enforceable. They do not decide what 
 
 ### DAT-04 State and event commit together
 - Tiers: M L
+- Component: events
 - Assurance: high
 - Stage: design, code
 - Type: soft (review)
@@ -137,6 +138,7 @@ Note: these rules make privacy obligations enforceable. They do not decide what 
 
 ### DAT-16 Every stored file has a record that owns it
 - Tiers: M L
+- Component: file-storage
 - Assurance: high
 - Stage: design, code
 - Type: soft (review)
@@ -146,6 +148,7 @@ Note: these rules make privacy obligations enforceable. They do not decide what 
 
 ### DAT-17 Events are the source of truth only by decision, one module at a time
 - Tiers: M L
+- Component: event-sourcing
 - Stage: design
 - Type: soft (review)
 - Rule: Storing events as the record and deriving the current state from them is chosen for one module, not for the system, and needs a decision record naming what requires it: a complete history by construction, or the state as it was at a past moment. An audit table is tried first (OBS-07). The record says how stored events are read after their shape changes, how the derived views are rebuilt, and how a person's data is deleted from a log that is never edited: kept out of the events, or held by reference.

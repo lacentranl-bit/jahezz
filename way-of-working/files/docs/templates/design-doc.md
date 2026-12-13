@@ -22,13 +22,13 @@ Estimated load for the next twelve months, from the profile's targets (SCL-16, t
 
 Modules touched or added, and who owns which data. A small diagram or a list is enough. Name the one write owner for each new fact (BND-02). List any new dependency between modules and confirm it follows the module map in the profile (BND-10). Say where the design departs from the layering style declared in the profile, if anywhere (BND-12, BND-13).
 
-For each pattern or component this design adds:
+For each pattern or component this design adds, from its entry in the decision guide (`node scripts/guardrails.mjs guide <name>`):
 
-| Pattern or component | Problem it solves here | Evidence we have that problem now | Simpler option considered |
-|---|---|---|---|
-| | | | |
+| Decision (guide entry) | Signs this project shows, and how we know | Tried first | Option chosen, and why it fits | Source keys |
+|---|---|---|---|---|
+| | | | | |
 
-Not added now, with the trigger that would justify it later:
+Considered and not added now, with the sign that would change the answer:
 
 Existing pieces this design reuses, with their paths (COD-09):
 

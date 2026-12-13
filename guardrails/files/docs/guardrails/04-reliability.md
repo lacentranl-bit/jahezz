@@ -86,6 +86,7 @@ Background: https://www.systemdesigner.net/fundamentals/reliability-availability
 
 ### REL-11 Failover to a standby has been tried
 - Tiers: M L
+- Component: replica
 - Stage: design, release
 - Type: soft (review)
 - Rule: Where the design relies on a replica or a standby to take over (a database, an instance, a region), the switch is rehearsed at the restore drill's interval and the result is recorded: how long it took, and how much of what was written just before the switch was missing. Both fit the profile's recovery time and recovery point. The application reconnects by itself.
