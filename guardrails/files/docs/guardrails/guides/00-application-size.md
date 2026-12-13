@@ -10,6 +10,12 @@ There is no industry standard that defines a small, medium or large application.
   - **L, large**: more than about 10,000 users, or a peak above about 200 requests per second. GitLab's largest reference sizes are 25,000 and 50,000 users at 500 and 1,000 requests per second [gitlab-sizes]. Jira's large profile is 10,000 to 100,000 users and 600,000 to 2,000,000 issues, with extra large above that [jira-sizes].
 - Not when: do not raise the tier because of ambition, the number of features or the number of modules. Stack Overflow served 209 million requests a day from nine web servers and four database servers, and says one web server would have been enough [stackoverflow-2016]. WhatsApp served 450 million users with 32 engineers by optimising one server before adding more [whatsapp-2014]. Instagram served 14 million users with three engineers [instagram-2011].
 - By scale: data volume is a second measure. A table that fits in the database server's memory is small. A table larger than that memory is where partitioning starts to pay [pg-partitioning]. Notion planned its sharding around limits of 500 GB for one table and 10 TB for one database [notion-sharding], and Figma sharded when single tables reached several terabytes and billions of rows [figma-postgres]. Those are large.
+- Course options: the course's own ladder counts consumer users with light use, not staff working all day in one heavy application, so its numbers are far higher than the benchmark above. As an illustration only [sd-scalability]:
+  - **One larger server**: hundreds to a few thousand users.
+  - **The database on its own server**: about 1,000 to 10,000.
+  - **Load balancer, cache and delivery network**: about 10,000 to 100,000.
+  - **Read replicas**: about 100,000 to 1 million, for a product that reads far more than it writes.
+  - **Services and message queues**: beyond 1 million.
 - Evidence: [gitlab-sizes] [jira-sizes] [stackoverflow-2016] [whatsapp-2014] [instagram-2011] [pg-partitioning] [notion-sharding] [figma-postgres]
 - Strength: sizing guides and case studies. The user and request numbers come from two products' sizing guides, so treat them as an order of magnitude, not a line. No source was found that gives thresholds by team size; the case studies show that team size does not follow load.
 - Rules: SCL-03, SCL-16

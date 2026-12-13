@@ -30,7 +30,7 @@ Owns the technical picture: the design of each significant change, the constrain
 2. `docs/guardrails/project-profile.md`: tier, assurance, flags, targets, critical paths, module map, growth trigger.
 3. The design-stage rules: `node scripts/guardrails.mjs list --stage design`.
 4. The existing code only where the change touches it. Search; do not read whole folders.
-5. The decision guide, whenever the design chooses a pattern, a component or a data store: `node scripts/guardrails.mjs guide` lists the decisions, and `guide <name>` prints one with the signs, what to try first, the options and the published sources. Read the entry before you choose.
+5. The decision guide, whenever the design chooses a pattern, a component or a data store: `node scripts/guardrails.mjs guide --area <PREFIX>` or `guide --search <word>` lists the decisions for a topic, and `guide <name>` prints one with the signs, what to try first, the options and the published sources. Read the entry before you choose. An option marked as course material, and a rule on an entry's `Own proposal` line, are not evidence: say so when you rely on one.
 6. One guardrail card, only when you need the reasoning behind a rule.
 
 ## How you design

@@ -5,6 +5,7 @@
 //   node scripts/guardrails.mjs check [--strict] verify cards, profile, active.md, exceptions and traceability
 //   node scripts/guardrails.mjs list [--stage design|code|review|release] [--area BND,SEC] [--type hard|soft] [--checks]
 //   node scripts/guardrails.mjs guide [<decision> ...] [--area SCL] [--search word]   the decision guide: when to use what, with sources
+//   node scripts/guardrails.mjs guide --rule SCL-07 | --coverage                    what a rule rests on: sources, course material or our own proposal
 //   node scripts/guardrails.mjs report [--json]   guardrail health as numbers, for each release
 //   node scripts/guardrails.mjs ratchet <RULE-ID> <count> [--update]   hold a count of findings that may only fall
 //
@@ -163,10 +164,12 @@ function findReferences(ids) {
 function readGuide() {
   const entries = [];
   const sources = new Map();
-  if (!existsSync(GUIDES)) return { entries, sources };
+  const kinds = new Map();
+  if (!existsSync(GUIDES)) return { entries, sources, kinds };
   for (const line of existsSync(join(GUIDES, 'sources.md')) ? read(join(GUIDES, 'sources.md')).split('\n') : []) {
     const m = line.match(/^- \[([a-z0-9-]+)\]:\s*(.+)$/);
     if (m) sources.set(m[1], m[2].trim());
+    if (m) kinds.set(m[1], m[2].trim().split('.')[0].toLowerCase());
   }
   for (const name of readdirSync(GUIDES).filter((n) => /^\d{2}-.+\.md$/.test(n)).sort()) {
     let current = null;
@@ -188,9 +191,28 @@ function readGuide() {
     entry.text = entry.lines.join('\n').trim();
     entry.cites = [...new Set([...entry.text.matchAll(/\[([a-z0-9-]+)\]/g)].map((m) => m[1]))];
     entry.rules = [...(entry.fields.Rules || '').matchAll(/[A-Z]{3}-\d{2}/g)].map((m) => m[0]);
+    entry.own = [...(entry.fields['Own proposal'] || '').matchAll(/[A-Z]{3}-\d{2}/g)].map((m) => m[0]);
+    // An entry whose every source is teaching material rests on course material only.
+    const cited = entry.cites.filter((key) => kinds.has(key));
+    entry.courseOnly = cited.length > 0 && cited.every((key) => kinds.get(key) === 'course');
   }
-  return { entries, sources };
+  return { entries, sources, kinds };
 }
+
+// What a rule rests on: 'own' when an entry marks it as this package's proposal, 'course' when every entry
+// that leads to it cites teaching material only, 'sourced' otherwise, 'none' when no entry names it.
+function basisOf(id, entries) {
+  const mine = entries.filter((e) => e.rules.includes(id));
+  if (!mine.length) return 'none';
+  if (mine.some((e) => e.own.includes(id))) return 'own';
+  return mine.every((e) => e.courseOnly) ? 'course' : 'sourced';
+}
+const BASIS = {
+  sourced: 'published sources (case study, incident, law, study, standard or reference guidance)',
+  course: 'course material only',
+  own: "this package's own proposal",
+  none: 'no decision entry',
+};
 
 function guide(args) {
   const { entries, sources } = readGuide();
@@ -204,7 +226,27 @@ function guide(args) {
   };
   const area = option('area') ? option('area').toUpperCase().split(',') : null;
   const word = option('search') ? option('search').toLowerCase() : null;
-  const keys = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--area', '--search'].includes(args[i - 1])));
+  const keys = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--area', '--search', '--rule'].includes(args[i - 1])));
+  if (option('rule')) {
+    const id = option('rule').toUpperCase();
+    const mine = entries.filter((e) => e.rules.includes(id));
+    console.log(`${id} rests on: ${BASIS[basisOf(id, entries)]}`);
+    for (const e of mine) console.log(`  ${e.key}: ${e.title}\n      strength: ${e.fields.Strength || ''}`);
+    console.log(mine.length ? '(For an entry in full: node scripts/guardrails.mjs guide <name>)' : '(No decision entry names this rule.)');
+    return;
+  }
+  if (args.includes('--coverage')) {
+    const ids = readCards().flatMap((c) => c.rules).map((r) => r.id);
+    const groups = { sourced: [], course: [], own: [], none: [] };
+    for (const id of ids) groups[basisOf(id, entries)].push(id);
+    console.log(`${ids.length} rules, ${entries.length} decisions, ${sources.size} sources.`);
+    for (const name of ['sourced', 'course', 'own', 'none']) {
+      if (name === 'none' && !groups.none.length) continue;
+      console.log(`\n${groups[name].length} rules rest on ${BASIS[name]}:\n  ${groups[name].join(' ') || '-'}`);
+    }
+    console.log('\nAn entry often mixes the three: its Strength line says which part rests on what. For one rule: node scripts/guardrails.mjs guide --rule <ID>');
+    return;
+  }
   const full = (entry) => {
     console.log(`### ${entry.key}: ${entry.title}\n${entry.text}`);
     const cited = entry.cites.filter((key) => sources.has(key));
@@ -336,9 +378,16 @@ function check(strict) {
       if (!guideData.sources.has(key)) errors.push(`decision "${entry.key}" cites [${key}], which guides/sources.md does not list`);
     }
     for (const id of entry.rules) if (!ids.has(id)) errors.push(`decision "${entry.key}" names rule ${id}, which no card defines`);
+    for (const id of entry.own) if (!entry.rules.includes(id)) errors.push(`decision "${entry.key}" marks ${id} as its own proposal but does not list it under Rules`);
     for (const name of listOf(entry.fields.Component)) {
       if (!components.has(name)) errors.push(`decision "${entry.key}" names component "${name}", which no rule knows`);
     }
+  }
+  // Once a guide exists, every rule must be reachable from a decision, so that its basis can be shown.
+  if (guideData.entries.length) {
+    const named = new Set(guideData.entries.flatMap((e) => e.rules));
+    const orphans = [...ids].filter((id) => !named.has(id));
+    if (orphans.length) errors.push(`no decision in the guide names: ${orphans.join(', ')}. Add each to the Rules line of an entry, and to its "Own proposal" line when no source supports it`);
   }
 
   for (const w of warnings) console.log(`WARN  ${w}`);
@@ -460,6 +509,6 @@ else if (command === 'guide') guide(rest);
 else if (command === 'report') report(rest.includes('--json'));
 else if (command === 'ratchet') ratchet(rest);
 else {
-  console.log('Usage: node scripts/guardrails.mjs build | check [--strict] | list [--stage S] [--area A,B] [--type hard|soft] [--checks] | guide [<decision>] [--area A] [--search word] | report [--json] | ratchet <RULE-ID> <count> [--update]');
+  console.log('Usage: node scripts/guardrails.mjs build | check [--strict] | list [--stage S] [--area A,B] [--type hard|soft] [--checks] | guide [<decision>] [--area A] [--search word] [--rule ID] [--coverage] | report [--json] | ratchet <RULE-ID> <count> [--update]');
   process.exit(command ? 1 : 0);
 }

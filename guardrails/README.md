@@ -55,6 +55,6 @@ Active rules out of 153, with assurance and flags as shown and no extra componen
 
 A component in use adds its own rules on any scale: a small project that takes on a broker, events, a cache and both gateways goes from 70 to 77.
 
-The decision guide is about 19,300 tokens in total. Its list of 47 decisions is about 2,200 tokens, and one entry with its sources is 500 to 1,100.
+The decision guide is about 31,000 tokens in total, so nobody loads it whole. Its list of 93 decisions is about 3,800 tokens, `guide --area <PREFIX>` narrows that to one area, and one entry with its sources is 500 to 1,300.
 
 All thirteen cards together are about 22,900 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.

@@ -33,6 +33,12 @@
   - **A standby database**: replicated synchronously for failover, separate from any read replica [aws-replicas].
 - Not when: redundancy is no substitute for backups. A replica copies a mistaken deletion at once [gitlab-outage].
 - By scale: S backups and a tried restore. M redundancy for the application and a standby database. L redundancy across zones.
+- Course options:
+  - **What a target allows in a year**: 99% is about 3.7 days of downtime, 99.9% about 8.8 hours, 99.99% about 52 minutes, 99.999% about 5.3 minutes [sd-reliability]. This is arithmetic, not an estimate.
+  - **Relative cost**, as the course's illustration: one zone 1.0, several zones about 1.8, several regions about 3.2 [sd-reliability].
+  - **Primary with replicas**: on failover the old primary must be fenced off so that it cannot accept writes [sd-advanced-scaling].
+  - **Load balancer in front of several instances**: round robin fits similar instances and similar requests; least active requests fits requests of varying length; consistent hashing fits cache locality but lets one hot key overload a target. A recovered instance should return gradually, and removal of unhealthy instances must be capped so that the survivors are not overloaded [sd-proxies].
+  - **Failure experiments**: deliberately removing an instance, slowing a dependency or filling a disk, first outside production, then on a small bounded share with a stop condition and a person able to stop it [sd-chaos].
 - Evidence: [gitlab-sizes] [aws-replicas] [gitlab-outage]
 - Strength: a sizing guide, vendor documentation and an incident.
 - Rules: REL-01, REL-08, REL-11
@@ -45,6 +51,7 @@
   - **Backups out of reach of the production account**: Code Spaces had backups, but an attacker who got into its cloud console deleted the data and the backups together, and the company ceased trading [codespaces].
 - Not when: never skip either.
 - By scale: every scale.
+- Course options: replication of stored files adds a serving location and is not a backup, because a deletion or a corrupt overwrite is replicated too. Versioning and immutable retention are the options that protect against it [sd-object-storage].
 - Evidence: [gitlab-outage] [codespaces]
 - Strength: two published incidents.
 - Rules: REL-05, REL-12
@@ -69,6 +76,19 @@
   - **Move it aside after the limit**: "the system should prevent these messages from returning to the queue indefinitely"; queue products do this automatically after a set number of deliveries [azure-competing-consumers].
 - Not when: never drop it silently.
 - By scale: every scale that runs background jobs.
+- Course options: a dead-letter queue for messages that have used up their retries, and a delayed redrive that feeds them back after the fault is fixed [sd-message-queues].
 - Evidence: [azure-competing-consumers] [slack-jobqueue]
 - Strength: reference guidance. Slack's outage shows the related failure: a queue that could neither take new jobs nor release old ones once it was full [slack-jobqueue].
 - Rules: REL-10, REL-02
+
+### configuration-validation: Trusting configuration and generated data
+- Signs: the application reads configuration, rules or feature data at startup or while running, including files that another internal system generates.
+- Try first: validate every required value at startup and refuse to start with a clear message.
+- Options:
+  - **Configuration in the environment**: everything that varies between deployments lives outside the code [twelve-factor-config].
+  - **Generated configuration treated like user input**: at Cloudflare a permission change doubled the size of an internally generated file. The proxy had a fixed limit, failed on the file, and served errors for hours. The file was regenerated every five minutes, so the service recovered and failed in cycles, which made the cause hard to see. The follow-up was to validate such files like user input and to add switches that turn a feature off globally [cloudflare-2025].
+- Not when: a value is checked only when it is first used, hours after the deployment.
+- By scale: every scale validates at startup. M and L also validate configuration that is distributed while running, and roll it out in stages.
+- Evidence: [cloudflare-2025] [twelve-factor-config]
+- Strength: one detailed incident and reference guidance.
+- Rules: REL-09, REL-07

@@ -19,7 +19,7 @@ Read only what the task needs:
 |---|---|
 | Any change | `node scripts/guardrails.mjs list --stage <design or code> --area <PREFIX,...>` |
 | Designing | `docs/guardrails/project-profile.md` |
-| Choosing a pattern, a component or a data store | `node scripts/guardrails.mjs guide` for the list, then `guide <name>`: the signs, what to try first, which option fits, with sources |
+| Choosing a pattern, a component or a data store | `node scripts/guardrails.mjs guide --area <PREFIX>` or `guide --search <word>` for the decisions, then `guide <name>`: the signs, what to try first, which option fits, with sources. `guide --rule <ID>` says what a rule rests on |
 | A rule is unclear | The one card for that prefix in `docs/guardrails/` |
 | Choosing technology or deviating | `docs/decisions/README.md` |
 

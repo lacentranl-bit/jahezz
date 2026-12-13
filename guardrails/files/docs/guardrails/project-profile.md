@@ -50,7 +50,7 @@ Start from the defaults below and change a number only with a reason. A target t
 
 ## Code size limits
 
-Defaults for every project, whatever its scale tier (COD-01). Change a number only with a reason, for example a more verbose language.
+Defaults for every project, whatever its scale tier (COD-01). Change a number only with a reason, for example a more verbose language. Where the numbers come from, and which of them are this package's own proposal: `node scripts/guardrails.mjs guide size-limits`.
 
 - max-function-lines: 50
 - max-complexity: 10

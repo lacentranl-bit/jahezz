@@ -4,9 +4,20 @@ The rule cards say what must hold. This guide helps to decide: for a situation, 
 
 ## Evidence, not opinion
 
-Every entry rests on published sources, listed in `sources.md` with a link and a note on what each contributes. The kinds of source are case studies by the companies themselves, published incidents, sizing guides, and reference guidance from vendors, standard bodies and recognised authors. Course material is used as a checklist of topics, never for a number.
+Every entry rests on published sources, listed in `sources.md` with a link, a kind, and a note on what each contributes. The kinds, from strongest to weakest for our purpose:
 
-Each entry ends with a **Strength** line that says how good the evidence is. Where a source did not say something, the entry says so. A sentence without a source key is this package's own conclusion and should be read as such.
+| Kind | What it is | Used for |
+|---|---|---|
+| case | A company describing what it hit and what it changed, or its own published practice | When a situation really occurs, and what worked |
+| incident | A published failure | Why a rule exists |
+| law | A legal text, a ruling, or a regulator's or law firm's account of one | What is required, not merely advisable |
+| study | A measured study, a survey or a research programme | Numbers |
+| sizing | A published sizing guide | The size benchmark |
+| default | A project's published standard or a widely used tool's default | Numbers where no study was found |
+| guidance | Reference guidance from a vendor, a standard body or a recognised author | The options and when each fits |
+| course | Teaching material | The list of options and the trade-off of each. Never proof that a company did something, and a figure from a course is marked as its illustration |
+
+Each entry ends with a **Strength** line that says how good the evidence is. Where a source did not say something, the entry says so. A sentence without a source key is this package's own conclusion. A rule that no source supports is named on the entry's **Own proposal** line.
 
 ## How to use it
 
@@ -15,6 +26,8 @@ node scripts/guardrails.mjs guide                    list every decision with it
 node scripts/guardrails.mjs guide caching            one decision, with its sources
 node scripts/guardrails.mjs guide --area SCL         the decisions that lead to rules of one area
 node scripts/guardrails.mjs guide --search latency   decisions whose text mentions a word
+node scripts/guardrails.mjs guide --rule SCL-07      what one rule rests on, and the decisions that lead to it
+node scripts/guardrails.mjs guide --coverage         every rule, grouped by what it rests on
 ```
 
 Read an entry before choosing a pattern, a component or a data store. Then record the choice in the design, and when it adds a component, in a decision record.
@@ -26,9 +39,11 @@ Read an entry before choosing a pattern, a component or a data store. Then recor
 | Signs | What you can observe or measure when you are in this situation |
 | Try first | The cheaper step that often removes the need |
 | Options | Each option, and the case it fits |
+| Course options | Further options and their trade-offs, taken from course material and marked as such |
 | Not when | The cases where the sources advise against it |
 | By scale | The usual answer on S, M and L. A project that shows the signs takes the option, whatever its scale |
 | Evidence, Strength | Source keys, and how strong they are |
+| Own proposal | The rules under this entry that no source supports. They are this package's proposal and yours to change |
 | Component | The component this decision adds. Once a project has it, the rules for that component apply on any scale |
 | Rules | The rules that then govern how it is done |
 
@@ -36,13 +51,12 @@ Read an entry before choosing a pattern, a component or a data store. Then recor
 
 The scale tier says what a project needs by default. It does not forbid anything. A small project that shows the signs of an entry takes the option, records it, and from then on follows that component's rules. `00-application-size.md` gives the benchmark for the tiers and for assurance.
 
-## Not yet covered by evidence
+## What rests on what
 
-These decisions have rules but no researched entry yet. Until they have one, treat the rule as this package's proposal:
+Every rule is named by at least one decision, and `guide --coverage` groups all rules by their basis: published sources, course material only, or this package's own proposal. Three limits are worth knowing:
 
-- how users sign in (sessions or tokens), and the model for permissions
-- more than one writable copy of the data
-- the style of an API, and how it is versioned and paged
-- the accessibility level to aim for
-- the limits on function and file size: the usual source for a complexity limit of 10 is a NIST publication by McCabe, but the page that could be read for this guide did not state the number
-- retention periods and deletion
+- **A rule named by a sourced entry is not proven by it.** The entry shows that the situation is real and which options exist. The exact wording and the thresholds of a rule are still a choice; the Strength line says where.
+- **Some entries rest on course material only**: more than one writable copy, isolation levels and guarded writes, browser protections, health checks, the index behind retrieval, and the records kept about AI outcomes. No case study or incident was researched for them.
+- **Laws are quoted, not interpreted.** The entries on personal data, erasure, accessibility and AI disclosure quote the text or a regulator's or law firm's account. Whether and how a law applies to a product is for a qualified person to decide.
+
+The sources were read through extracted summaries of each page, not line by line. Before relying on a figure, open its link.

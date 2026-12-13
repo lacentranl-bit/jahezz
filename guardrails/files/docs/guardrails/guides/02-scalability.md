@@ -61,6 +61,10 @@
   - **Standby for availability**: replicated synchronously and not used for reads. A different purpose from a read replica [aws-replicas].
 - Not when: the reads must see the latest write. And a replica is not a backup: in the GitLab outage the secondary had fallen behind and could not catch up, and was never meant as a backup [gitlab-outage].
 - By scale: S none. M one, when measured. L several.
+- Course options:
+  - **Asynchronous or synchronous copy**: with an asynchronous copy the lag is also the amount of data lost if the primary fails; a synchronous copy loses nothing but makes every write wait [sd-replication].
+  - **Say per operation how fresh a read must be** [sd-advanced-scaling]: strong (the latest write or an error; a balance check), bounded staleness (at most a stated age; a dashboard), session (a user sees their own writes; editing a profile and viewing it), eventual (copies converge; a view count).
+  - A replica can break the expectation that a user reads back what they just wrote [sd-latency].
 - Evidence: [aws-replicas] [azure-sharding] [figma-postgres] [gitlab-outage]
 - Strength: reference guidance, one case study, one incident.
 - Component: replica
@@ -88,6 +92,11 @@
   - **By hash**: spreads load evenly, but rebalancing is difficult [azure-sharding].
 - Not when: "your bottleneck is read volume, not write volume or storage capacity" [azure-sharding]. Sharding "introduces substantial and permanent complexity", and queries across shards add latency and cost [azure-sharding].
 - By scale: S and M never, but keep the likely key (the tenant) on every row from the start. L when the signs appear. Notion's main regret was waiting too long, while it also warns that sharding too early constrains the product [notion-sharding].
+- Course options: what each choice of key is good for, and what goes wrong [sd-advanced-scaling]:
+  - **Hash by tenant**: keeps a tenant's reads and writes together, but one very large tenant stays an indivisible hot spot.
+  - **Hash by entity, such as the order**: spreads single writes well, but a tenant's history must be gathered from every shard.
+  - **Range by time**: makes scans over a period direct, but all current writes land in the newest range.
+  - **Directory**: lets one hot tenant be moved alone, but the directory becomes a component every request depends on.
 - Evidence: [azure-sharding] [notion-sharding] [figma-postgres]
 - Strength: case studies and reference guidance.
 - Component: shard
@@ -141,3 +150,32 @@
 - Evidence: [pg-connections] [figma-postgres] [instagram-2011]
 - Strength: vendor guidance and case studies.
 - Rules: SCL-05, PRF-05
+
+### multi-writer: More than one copy that accepts writes
+- Signs: writes must survive the loss of a whole region, or writers far apart need local write speed.
+- Try first: one writer with a standby and a tried failover.
+- Options:
+  - **Single leader**: one copy accepts writes and the others follow [sd-replication].
+  - **Several leaders**: only when latency or availability justifies it, and it needs a model for conflicting writes [sd-advanced-scaling].
+  - **Leaderless with a quorum**: a write and a read each need enough copies to overlap (readers plus writers greater than the number of copies) [sd-advanced-scaling].
+- Not when: there is no designed answer to two conflicting writes to the same record.
+- By scale: S and M never. L by decision record.
+- Evidence: [sd-replication] [sd-advanced-scaling]
+- Strength: course material only. No case study was researched, so treat the rule as this package's proposal supported by teaching material.
+- Component: multi-writer
+- Rules: SCL-11
+
+### load-testing: Proving the capacity before it is needed
+- Signs: a first production release, or a known peak such as a campaign, a season or a launch.
+- Try first: a test at today's expected peak with a realistic mix of requests.
+- Options:
+  - **Kinds of test**: load (the expected peak), stress (beyond it, to find the limit), spike (a sudden jump), endurance (hours, to find leaks), volume (large data) [sd-scalability].
+  - **Regular tests in production**: Shopify ran five scale tests between April and October, the last above its forecast peak, and drills at 150% of the previous year's peak. The tests exposed queue backlogs, an unplanned failover, partition and timeout settings and a rate-limit bottleneck before the real event [shopify-bfcm].
+  - **Game days**: faults injected on the critical journeys, such as added network latency and a lost cache [shopify-bfcm].
+  - **A performance test in the pipeline**: each critical path against a known workload, failing the build over its budget. This is this package's proposal.
+- Not when: testing a long-term target nobody expects this year.
+- By scale: S a smoke test before launch. M before each known peak. L regularly, in production, with injected faults.
+- Evidence: [shopify-bfcm] [sd-scalability]
+- Strength: one case study at very large scale and course material. Shopify's 150% is the only published multiple found; the multiples in the profile are this package's proposal.
+- Own proposal: PRF-02
+- Rules: SCL-04, PRF-02, SCL-16

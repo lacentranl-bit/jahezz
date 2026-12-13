@@ -21,7 +21,7 @@ The scale tier is therefore a default and not a limit. A small project that need
 
 `docs/guardrails/guides/` answers the question the rules do not: when is this the right thing to do? Each entry gives the signs of a situation, what to try first, the options with the case each one fits, when not to, the usual answer per scale, and the rules that then apply. Every entry rests on published case studies, incidents, sizing guides or reference guidance, listed with links in `guides/sources.md`, and says how strong that evidence is. `guides/00-application-size.md` holds the benchmark for what small, medium and large mean.
 
-Ask for one entry at a time: `node scripts/guardrails.mjs guide` lists them, and `guide <name>` prints one with its sources.
+Ask for one entry at a time: `node scripts/guardrails.mjs guide` lists them, and `guide <name>` prints one with its sources. `guide --rule <ID>` shows what a rule rests on (published sources, course material only, or this package's own proposal), and `guide --coverage` shows that for every rule.
 
 Scale and assurance are separate on purpose. A product with little load and a lot at stake keeps a simple architecture and still gets the strict security, privacy, AI and testing rules.
 
