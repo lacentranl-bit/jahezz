@@ -15,8 +15,8 @@ paths:
 - Ask the one entitlement function before serving a gated feature. Hiding it in the UI is not a check (SEC-14).
 - Every public endpoint is rate limited, and sensitive or expensive ones more strictly (SEC-13).
 - Validate every input against a schema where it enters (SEC-04).
-- Use the shared error envelope with a stable error code. No stack traces or personal data in responses (BND-04).
-- Every list has a server-enforced maximum page size and a deterministic order (BND-06).
+- Use the shared error envelope (RFC 9457 problem details unless a decision record says otherwise) with a stable error code. No stack traces or personal data in responses (BND-04).
+- Every list has a server-enforced maximum page size and a deterministic order. A client that needs everything gets an export job (BND-06).
 - A write the client may retry accepts an idempotency key (BND-05).
 - Tier M and L, or assurance high: change the contract file in the same change as the handler (BND-03).
 - Keep slow and third-party work off the request path. Queue it (BND-08).

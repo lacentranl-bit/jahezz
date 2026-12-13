@@ -71,9 +71,9 @@ Read when: writing tests, changing the pipeline, preparing a release, or about t
 - Tiers: S M L
 - Stage: code
 - Type: hard (hook)
-- Rule: The agent does not run commands that destroy data or history: recursive delete of the project, home or root, hard reset, dropping a database or table, destroying infrastructure. It stops and asks a person to run them.
-- Check: The pre-tool hook blocks the listed command patterns.
-- Why: These cannot be undone, and an agent can be confidently wrong.
+- Rule: The agent does not run commands that destroy data or history: recursive delete of the project, home or root, hard reset, dropping a database or table, destroying infrastructure. It stops and asks a person to run them. The environment the agent works in holds no credentials for production data, so an instruction is never the only barrier between the agent and production.
+- Check: The pre-tool hook blocks the listed command patterns. Review confirms that the agent's environment and configuration contain no production credentials.
+- Why: These cannot be undone, and an agent can be confidently wrong. A coding agent deleted a live production database during a declared freeze and against explicit instructions (guide: destructive-actions).
 
 ### DLV-10 Every hard guardrail has a traceable check
 - Tiers: S M L

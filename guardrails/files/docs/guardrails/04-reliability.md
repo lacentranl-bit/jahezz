@@ -72,9 +72,9 @@ Background: https://www.systemdesigner.net/fundamentals/reliability-availability
 - Tiers: S M L
 - Stage: code
 - Type: hard (test)
-- Rule: The application validates all required configuration when it starts and refuses to start with a clear message if anything is missing or malformed.
-- Check: Test starts the application with a missing required value and expects a failed start with a named key.
-- Why: A configuration typo should stop a deploy, not surface as failed requests an hour later.
+- Rule: The application validates all required configuration when it starts and refuses to start with a clear message if anything is missing or malformed. Configuration, rules or feature data that another system produces, internal ones included, are validated like user input before use (schema, size, value ranges), and a file that fails keeps the last good version in use.
+- Check: Test starts the application with a missing required value and expects a failed start with a named key. Test loads an oversized or malformed generated file and expects it rejected while the last good version stays active.
+- Why: A configuration typo should stop a deploy, not surface as failed requests an hour later. An internally generated file that doubled in size took a large network provider's proxy down for hours (guide: configuration-validation).
 
 ### REL-10 A job that keeps failing is parked where someone sees it
 - Tiers: S M L

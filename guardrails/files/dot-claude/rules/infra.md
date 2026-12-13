@@ -13,7 +13,7 @@ paths:
 - Stay under the tier's architecture ceiling. New infrastructure components need a decision record (SCL-03, CST-06).
 - No secrets in files. Reference the secret store or environment (SEC-01).
 - Personal data stays in the regions in the profile (DAT-10).
-- TLS on every connection. Encrypt storage that holds personal data (SEC-09).
+- TLS on every connection. Encrypt storage that holds personal data. Hash passwords with Argon2id at OWASP's minimum settings (SEC-09).
 - The application is reached only through its entry point. Expose no application port to the internet (SEC-15).
 - File storage is private: no public listing, no address that works without a check (SEC-18).
 - A delivery network caches only the paths the design lists, never a response behind the login (SCL-12).
