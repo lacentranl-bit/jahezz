@@ -1,0 +1,67 @@
+# Architecture tests
+
+Tests that check the structure of the system, not a feature. They turn guardrails marked hard (test) into something the pipeline enforces.
+
+`node scripts/guardrails.mjs check` lists the active hard rules that have no test or pipeline step yet. A rule counts as covered when a source or pipeline file mentions its ID, so put the ID in the test name or in a comment.
+
+## Start with these
+
+| Rule | What the test does | Typical tool |
+|---|---|---|
+| BND-02 | Fails when a module imports another module's data-access code | dependency-cruiser or ESLint boundaries (JS/TS), ArchUnit (Java), NetArchTest (.NET), import-linter (Python) |
+| BND-12 | Fails when domain code imports framework, database or client libraries, or a lower layer imports a higher one | The same architecture test tools, with layers configured |
+| BND-13 | Fails when presentation code imports anything but the application layer (strict), or the database library (both styles) | The same tools |
+| DAT-15 | Fails when code outside the data access layer imports the database library | The same tools, or a lint rule on imports |
+| AIG-10 | Asks a question whose answer is only in another tenant's documents and asserts nothing of theirs is retrieved | Integration test against the real index |
+| AIG-13 | Gives the agent a task needing a tool outside the allowlist, and one exceeding the step limit | Integration test with a stubbed model |
+| BND-10 | Fails on a dependency that is not in the module map, and on any cycle | The same tools, with the allowed directions configured |
+| BND-11 | Runs the core journeys with each optional module disabled in turn | Test suite run with a configuration matrix |
+| SEC-12 | Sends another owner's identifier in body, path and query and expects refusal | API test |
+| SEC-13 | Exceeds the rate limit on a normal and a sensitive endpoint and expects "too many requests" | API test |
+| SEC-14 | Calls each gated endpoint with the entitlement off, then on | API test generated from the list of entitlements |
+| DAT-12 | Exports and deletes one tenant and asserts a second tenant is unchanged | Integration test against a real database |
+| SEC-02 | Lists every route and fails on one without an explicit access declaration | A test over the framework's route table |
+| SEC-03 | Creates two tenants and proves neither can read, search or export the other's data | Integration test against a real database |
+| PRF-03 | Fails on an HTTP or database client created without a timeout | Lint rule, or a test over the client factory |
+| BND-06 | Requests a page larger than the maximum and expects the capped size | API test |
+| BND-05 | Sends the same request twice with one idempotency key and expects one record | API test |
+| DAT-08 | Runs the main paths with marker values in personal fields and asserts they are absent from the logs | Integration test capturing log output |
+| OBS-01 | Asserts one correlation ID on every log line of a request, including the job it queued | Integration test capturing log output |
+| REL-09 | Starts the application without a required setting and expects a failed start naming the key | Startup test |
+
+Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Mention the rule ID in a comment on the stage.
+
+## Code quality limits (COD-01 to COD-03)
+
+These are lint configuration, per language. For JavaScript and TypeScript the size limits are core ESLint rules. Take the numbers from the project profile, and mention the rule ID in a comment so the report counts the check:
+
+```js
+// COD-01 size limits, from docs/guardrails/project-profile.md
+rules: {
+  'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
+  complexity: ['error', 10],
+  'max-depth': ['error', 3],
+  'max-params': ['error', 3],
+  'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+  'no-empty': ['error', { allowEmptyCatch: false }], // COD-03, plus a rule for do-nothing handlers
+}
+```
+
+On an existing code base, start these as warnings, count them, and hold the count with the ratchet (GOV-09):
+
+```
+node scripts/guardrails.mjs ratchet COD-01 <number of findings>
+```
+
+Then turn the rules into errors one clean area at a time.
+
+## Example shape
+
+```
+// BND-02 One write owner per fact
+test('modules do not import each other\'s repositories', () => {
+  // use the architecture test tool for this stack
+});
+```
+
+Which tests apply depends on the tier and the flags in the profile. Run `node scripts/guardrails.mjs list --type hard --checks` for this project's list.

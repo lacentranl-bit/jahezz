@@ -1,0 +1,51 @@
+# Changelog: guardrails
+
+## 0.7.0 (2026-12-13)
+
+- The package is now also a Claude Code plugin: `.claude-plugin/plugin.json` replaces `manifest.json` and holds the version, `hooks/hooks.json` registers the guard, and the plugin-only `sync` command copies the project files into a project.
+- `tools/install.mjs` installs this one package and is the same file in every package. `--plugin` copies only the project's own files, and `--repo` writes the marketplace and the plugin into the project's settings.
+- The guard also protects the plugin's own files when it runs from a plugin.
+- `/project-setup` says what to do when the project files are not there yet.
+
+## 0.6.0 (2026-12-13)
+
+Five rules and three sharpened ones, from a coverage check against a sixteen-part system design course.
+
+- Every tier: a backup survives whatever destroys the original (REL-12): separate location, locked against deletion, encrypted, stored files included.
+- Tier M and L: a scheduled job runs once across instances (SCL-15), a design states its numbers (SCL-16), automatic scaling has a floor, a ceiling and a real signal (SCL-17). An operation across several systems says how it ends (DAT-18) also applies with assurance high.
+- Sharpened: an index is added for a query that exists (SCL-06), a cache is never the only copy (SCL-07), a job is marked done only after its work is committed (BND-09).
+- Left out on purpose: product internals, consensus algorithms, storage hardware, big-data tools.
+
+## 0.5.0 (2026-12-13)
+
+Seventeen rules from a coverage check against database scaling, proxies, content delivery, file storage, message brokers and event-driven design. Each is set to the tiers where it earns its place.
+
+- Every tier: a shared cache never holds a private response (SCL-12), a failing job is parked where someone sees it (REL-10), one entry point and no trust in forged caller headers (SEC-15), a destination check before the server fetches a supplied address (SEC-16), private file storage and server-side upload checks (SEC-18).
+- Tier M and L: stale reads from a copy are listed (SCL-08), partitioning on a measurement (SCL-09), versioned and purgeable edge content (SCL-13), code at the edge is a deployable (SCL-14), rehearsed failover (REL-11), events as contracts (BND-14), the messaging shape before the product (BND-15), event sourcing by decision (DAT-17). A record that owns every stored file (DAT-16) also applies with assurance high.
+- Tier L: sharding as a last step (SCL-10), one writer unless conflicts are designed (SCL-11). One controlled exit for outbound traffic (SEC-17) also applies with assurance high.
+- The profile's tier table has rows for scaling the database, content delivery and outbound calls. The worked example has five more questions. The short rule files carry the new code-stage rules. The hook asks for a decision before sharding middleware on tier S and M.
+
+## 0.4.1 (2026-12-12)
+
+- `/project-setup` no longer writes to a progress file. That file belonged to the way of working, which this package never refers to.
+
+## 0.4.0 (2026-12-12)
+
+- Split from the way of working. This package no longer contains personas, workflow or model rules. The rule on capping agent runs moved to the way-of-working package.
+- New area 13, code quality (COD-01 to COD-11): size limits as hard lint with numbers in the profile, exceptions with a written reason, no silent catch, and the review principles (one job, one rule in one place, the plain way, nothing before it is needed, search before you write).
+- Existing code bases: a ratchet (GOV-09, `ratchet` command) holds a count of findings that may only fall.
+- `report` command: rules active, checks in place, exceptions, decisions waiting, baselines.
+- `check` now fails on a rule ID that no card defines.
+- Sharpened from Lacentra's service-desk project: scoped tenant handle and two barriers (SEC-03), access declared in the contract and a negative access test (SEC-02), one permission list for API and interface (SEC-14), breaking-change gate in the pipeline (BND-07, now hard), test inventory (DLV-01), tests on guard configuration (GOV-05), gateways for outside systems (DAT-15).
+
+## 0.3.0 (2026-12-12)
+
+- Layers and tiers (BND-12, BND-13, DAT-15), retrieval and agent rules (AIG-10 to AIG-14), corrected AIG-04.
+
+## 0.2.0 (2026-12-12)
+
+- Two dials (scale and assurance), fifth flag (entitlements), ten rules from the first gap check, worked example.
+
+## 0.1.0 (2026-12-12)
+
+- First version: twelve areas, one tier, hook, script.

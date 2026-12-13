@@ -1,0 +1,91 @@
+# Guardrails
+
+Rules for designing and building software that stays secure, reliable and affordable as it grows. They are written for a team that builds with AI agents, so each rule is short, says when it applies, and names the check behind it.
+
+## How it fits together
+
+| Piece | What it is | Who reads it |
+|---|---|---|
+| `project-profile.md` | Scale tier (S, M or L), assurance (standard or high), five yes/no flags, the targets and the module map | Set once by `/project-setup` |
+| Cards `01` to `12` | All rules, with tiers, check and reasoning | People, and an agent only for the area it is working in |
+| `active.md` | Generated index of the rules that apply to this project | Agents, at the start of design and review |
+| `node scripts/guardrails.mjs list` | The active rules filtered by stage and area | Agents, for the task in hand |
+| `worked-example.md` | One imaginary product reasoned through, as an illustration | Whoever designs, at design time only |
+| `node scripts/guardrails.mjs report` | Guardrail health as numbers: rules active, checks in place, exceptions, baselines | People, at each release |
+
+A rule is active when the project's scale tier is in its `Tiers` line, or when the rule is marked `Assurance: high` and the project's assurance is high. If the rule has an `Applies-if` flag, that flag must also be `yes` in the profile.
+
+Scale and assurance are separate on purpose. A product with little load and a lot at stake keeps a simple architecture and still gets the strict security, privacy, AI and testing rules.
+
+## Hard and soft
+
+- **hard (hook)**: blocked before it happens by `.claude/hooks/guard.mjs`. Works from day one.
+- **hard (test)** and **hard (pipeline)**: enforced by a test or a pipeline step that the project has to write. Until that check exists the rule is not yet enforced. `node scripts/guardrails.mjs check` lists the ones still missing.
+- **soft (review)**: a question the reviewer answers in writing. Used where judgment is needed.
+
+Anything that would really hurt if ignored should be hard. Promote a soft rule to hard as soon as a machine can check it.
+
+## The areas
+
+| File | Prefix | Read when |
+|---|---|---|
+| `01-boundaries-apis.md` | BND | Designing a module, an endpoint or a call between components |
+| `02-scalability.md` | SCL | Adding a cache, replica, queue, datastore or any capacity component |
+| `03-performance.md` | PRF | Designing a user-facing path or adding a remote call |
+| `04-reliability.md` | REL | Depending on another service, a database, a third party or a deploy step |
+| `05-security.md` | SEC | Touching login, permissions, input, secrets, tenants, uploads, dependencies |
+| `06-data-privacy.md` | DAT | Adding or changing a table, field, transaction, migration or personal data |
+| `07-observability.md` | OBS | Adding a critical path, a job, an integration or an auditable action |
+| `08-delivery.md` | DLV | Writing tests, changing the pipeline, releasing, running risky commands |
+| `09-cost.md` | CST | Adding a paid service, an environment, a larger resource or an agent run |
+| `10-governance.md` | GOV | Choosing technology, deviating from a rule, changing the way of working |
+| `11-accessibility.md` | ACC | Anything a person sees or interacts with |
+| `12-ai-governance.md` | AIG | The product uses an AI model, or deciding how AI-written code is checked |
+| `13-code-quality.md` | COD | Writing, splitting or reviewing any code |
+
+## Keeping the cost down
+
+An agent does not read all thirteen cards. The loading order is:
+
+1. `CLAUDE.md`: a handful of non-negotiables, always in context.
+2. `.claude/rules/*.md`: a few lines per kind of file, loaded only when a matching file is touched.
+3. `node scripts/guardrails.mjs list --stage <stage> --area <PREFIX,...>`: the rules for this task.
+4. One card, only when a rule's reasoning or check needs to be understood.
+
+The hook costs no tokens at all. It runs outside the model.
+
+## Existing code and trends
+
+- **Ratchet (GOV-09).** A project that already has code records the current number of findings for a hard rule it cannot meet yet: `node scripts/guardrails.mjs ratchet <RULE-ID> <count>`. The pipeline runs the same command on every change. It fails when the count rises, and when it falls without the baseline being lowered in the same change (`--update`).
+- **Report.** `node scripts/guardrails.mjs report` prints the numbers worth watching over time: rules active, hard rules with and without a check, open and expiring exceptions, decisions waiting for a person, and the baselines. A guardrail is pass or fail. The report shows whether the guardrails are holding or being worked around.
+
+## What this package is, and is not
+
+This package says what must be true of the product, and it applies the same way whether a person or an AI writes the code. It names no persona and no model. How the work is organised (who designs, who reviews, on which model, how sessions hand over) belongs to the way-of-working package, which may call this one. This one never depends on it.
+
+## Rule format
+
+The script reads the cards, so keep this exact shape.
+
+```
+### ABC-01 Short imperative title
+- Tiers: S M L              (scale tiers where the rule is active)
+- Assurance: high           (optional: also active on any tier when assurance is high)
+- Applies-if: ui            (optional: ui, ai, multi-tenant, personal-data, entitlements)
+- Stage: design, code       (design, code, review, release)
+- Type: hard (test)         (hard or soft, then hook, test, pipeline or review)
+- Rule: What must be true, in one to three sentences.
+- Check: How a machine or a reviewer verifies it.
+- Why: The failure this prevents.
+```
+
+## Changing the guardrails
+
+- A rule is wrong for one project: record an exception with `/decision` (rule GOV-03). It needs a reason, a compensating measure and an expiry date.
+- A rule is wrong in general: a person changes the card through review, then runs `node scripts/guardrails.mjs build`. Agents cannot edit the cards (rule GOV-05).
+- A project changes tier or assurance, or its growth trigger fires: a person edits the profile and records the reason as a decision.
+- Adding a rule to the shared pack: it must make sense for at least two quite different products. If it only fits one product, it is a decision of that project and belongs in its decision records.
+
+## Where the rules come from
+
+Area 13 and several sharper checks (scoped tenant handle, negative access test, ratchet, breaking-change gate) come from Lacentra's own service-desk project. The reasoning in areas 01 to 04, 06, 07 and 09 draws on the System Designer fundamentals lessons linked at the top of each card (https://www.systemdesigner.net/fundamentals). Areas 05, 08 and 10 to 12 are standard engineering practice, with related lessons linked as further reading. The tiers, thresholds and checks are this pack's own and are meant to be adjusted.

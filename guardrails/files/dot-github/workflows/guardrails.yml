@@ -1,0 +1,20 @@
+# Runs the mechanical guardrail check on every pull request.
+# Enforces GOV-03 (exceptions are valid and not expired) and DLV-10 (hard rules have a traceable check).
+# Add --strict to the command once the project has written its architecture tests.
+name: guardrails
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Guardrail check (GOV-03, DLV-10)
+        run: node scripts/guardrails.mjs check

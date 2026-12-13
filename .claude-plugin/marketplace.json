@@ -1,0 +1,21 @@
+{
+  "name": "jahezz",
+  "owner": {
+    "name": "Lacentra"
+  },
+  "description": "Engineering guardrails and a way of working for building software with Claude Code.",
+  "plugins": [
+    {
+      "name": "guardrails",
+      "source": "./guardrails",
+      "description": "What must be true of the product: 151 rules by scale and assurance, a script that lists and checks them, and a guard that blocks what must never happen.",
+      "category": "engineering"
+    },
+    {
+      "name": "way-of-working",
+      "source": "./way-of-working",
+      "description": "How the work gets done: nine personas, the stages of a change, and the management of agents, sessions and tokens. Needs guardrails.",
+      "category": "engineering"
+    }
+  ]
+}

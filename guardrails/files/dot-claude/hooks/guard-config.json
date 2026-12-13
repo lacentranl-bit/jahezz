@@ -1,0 +1,163 @@
+{
+  "secretPaths": [
+    "**/.env",
+    "**/.env.*",
+    "secrets/**",
+    "**/secrets/**",
+    "**/*.pem",
+    "**/*.key",
+    "**/*.pfx",
+    "**/id_rsa*",
+    "**/credentials.json"
+  ],
+  "secretPathsAllow": [
+    "**/.env.example",
+    "**/.env.sample",
+    "**/.env.template"
+  ],
+  "protectedPaths": [
+    "docs/guardrails/??-*.md",
+    "docs/guardrails/README.md",
+    "docs/guardrails/active.md",
+    "docs/guardrails/worked-example.md",
+    "docs/guardrails/baseline.json",
+    ".claude/hooks/**",
+    ".claude/settings.json",
+    "scripts/guardrails.mjs",
+    ".github/workflows/guardrails.yml"
+  ],
+  "bashDeny": [
+    {
+      "pattern": "\\bgit\\s+push\\b[^;&|]*\\s(--force(?!-with-lease)|-f|-[a-zA-Z]*f[a-zA-Z]*)(\\s|$)",
+      "rule": "DLV-04",
+      "message": "Force push rewrites shared history. Use a new commit, or ask a person to run it."
+    },
+    {
+      "pattern": "\\bgit\\s+push\\b[^;&|]*--force-with-lease[^;&|]*\\b(main|master)\\b",
+      "rule": "DLV-04",
+      "message": "History on main is never rewritten."
+    },
+    {
+      "pattern": "\\bgit\\s+push\\b[^;&|]*\\s\\+(main|master)\\b",
+      "rule": "DLV-04",
+      "message": "History on main is never rewritten."
+    },
+    {
+      "pattern": "\\bgit\\s+(commit|push|merge)\\b[^;&|]*--no-verify\\b",
+      "rule": "DLV-01",
+      "message": "Checks are not skipped. Fix the failing check, or record an exception with /decision."
+    },
+    {
+      "pattern": "\\brm\\s+(-[a-zA-Z]*\\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\\s+(-[a-zA-Z]*\\s+)*(/|~|\\$HOME|\\.|\\.\\.|\\*|\\./\\*|/\\*|~/\\*)(\\s|$)",
+      "rule": "DLV-09",
+      "message": "Recursive delete of the root, home or project folder needs a person."
+    },
+    {
+      "pattern": "\\bgit\\s+reset\\s+[^;&|]*--hard\\b",
+      "rule": "DLV-09",
+      "message": "A hard reset discards work. Ask a person to run it."
+    },
+    {
+      "pattern": "\\bgit\\s+clean\\s+[^;&|]*-[a-zA-Z]*f",
+      "rule": "DLV-09",
+      "message": "git clean deletes untracked files. Ask a person to run it."
+    },
+    {
+      "pattern": "\\bdrop\\s+(database|schema|table)\\b",
+      "rule": "DLV-09",
+      "message": "Dropping a database, schema or table from the command line needs a person. Use a reviewed migration."
+    },
+    {
+      "pattern": "\\b(terraform|tofu)\\s+destroy\\b|\\bpulumi\\s+destroy\\b|\\bkubectl\\s+delete\\s+(ns|namespace)\\b",
+      "rule": "DLV-09",
+      "message": "Destroying infrastructure needs a person."
+    }
+  ],
+  "installCommand": "\\b(npm|pnpm|yarn|bun)\\s+(i|install|add)\\b|\\bpip3?\\s+install\\b|\\bpoetry\\s+add\\b|\\buv\\s+(add|pip\\s+install)\\b|\\bdotnet\\s+add\\b|\\bgo\\s+get\\b|\\bcargo\\s+add\\b|\\bcomposer\\s+require\\b|\\bgem\\s+install\\b|\\bhelm\\s+(install|upgrade)\\b|\\bdocker\\s+(run|pull)\\b|\\bkubectl\\s+(apply|create)\\b",
+  "manifestFiles": [
+    "**/package.json",
+    "**/requirements*.txt",
+    "**/pyproject.toml",
+    "**/Pipfile",
+    "**/pom.xml",
+    "**/build.gradle*",
+    "**/*.csproj",
+    "**/Directory.Packages.props",
+    "**/go.mod",
+    "**/Cargo.toml",
+    "**/composer.json",
+    "**/Gemfile",
+    "**/docker-compose*.yml",
+    "**/docker-compose*.yaml",
+    "**/compose*.yml",
+    "**/compose*.yaml",
+    "**/Dockerfile*",
+    "**/*.tf",
+    "**/Chart.yaml"
+  ],
+  "needsDecision": {
+    "S": [
+      "kafka",
+      "kafkajs",
+      "rdkafka",
+      "rabbitmq",
+      "amqp",
+      "amqplib",
+      "pulsar",
+      "nats",
+      "activemq",
+      "kubernetes",
+      "kubectl",
+      "k8s",
+      "helm",
+      "istio",
+      "linkerd",
+      "microservices",
+      "elasticsearch",
+      "opensearch",
+      "cassandra",
+      "redis",
+      "ioredis",
+      "memcached",
+      "mongo",
+      "mongodb",
+      "mongoose",
+      "pymongo",
+      "dynamodb",
+      "neo4j",
+      "clickhouse",
+      "kong",
+      "apigee",
+      "krakend",
+      "apisix",
+      "pinecone",
+      "weaviate",
+      "qdrant",
+      "milvus",
+      "pymilvus",
+      "chroma",
+      "chromadb",
+      "vitess",
+      "citus"
+    ],
+    "M": [
+      "kafka",
+      "kafkajs",
+      "rdkafka",
+      "pulsar",
+      "istio",
+      "linkerd",
+      "cassandra",
+      "pinecone",
+      "weaviate",
+      "qdrant",
+      "milvus",
+      "pymilvus",
+      "chroma",
+      "chromadb",
+      "vitess",
+      "citus"
+    ],
+    "L": []
+  }
+}

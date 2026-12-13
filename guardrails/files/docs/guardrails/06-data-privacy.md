@@ -1,0 +1,162 @@
+# 06 Data and privacy (DAT)
+
+Read when: the change adds or alters a table, a field, a transaction, a migration, a stored file, an event log, or anything that stores or moves data about a person.
+Background: https://www.systemdesigner.net/fundamentals/acid-properties · https://www.systemdesigner.net/fundamentals/data-modeling · https://www.systemdesigner.net/fundamentals/privacy-engineering-architecture · https://www.systemdesigner.net/fundamentals/sovereign-cloud-systems
+
+Note: these rules make privacy obligations enforceable. They do not decide what the law requires. Confirm legal obligations with the responsible legal or privacy owner.
+
+### DAT-01 Each invariant is one sentence, enforced in the database
+- Tiers: S M L
+- Stage: design, code
+- Type: soft (review)
+- Rule: The design states every business invariant in one sentence ("available stock never goes below zero"). Where the database can enforce it (not null, unique, foreign key, check constraint), it does.
+- Check: Reviewer finds the invariant sentences and the matching constraints in the migration.
+- Why: Application code changes and has bugs. A constraint holds whatever the code does.
+
+### DAT-02 Smallest transaction, no remote calls inside
+- Tiers: S M L
+- Stage: code
+- Type: soft (review)
+- Rule: A transaction contains only the reads and writes needed for one invariant. No HTTP call, no message send and no user wait happens while it is open.
+- Check: Reviewer looks for network calls inside transaction scopes.
+- Why: A transaction held open across a slow call blocks other work and turns one slow dependency into a database problem.
+
+### DAT-03 Contended rows use guarded writes
+- Tiers: S M L
+- Stage: code
+- Type: hard (test)
+- Rule: Where two requests can compete for the same row (stock, balance, seat, quota), the condition and the change happen in one statement or under a row lock. Never read, decide in application code, then write.
+- Check: Concurrency test runs competing requests and proves the invariant holds.
+- Why: Read-then-write passes every single-user test and oversells under load.
+
+### DAT-04 State and event commit together
+- Tiers: M L
+- Assurance: high
+- Stage: design, code
+- Type: soft (review)
+- Rule: When a state change must also publish an event or trigger a job, the event is written to an outbox table in the same transaction and delivered afterwards.
+- Check: Reviewer checks that no event is published before or outside the transaction that changes the state.
+- Why: Otherwise the system can announce something that never happened, or change something and never announce it.
+
+### DAT-05 Migrations are versioned and never edited after merge
+- Tiers: S M L
+- Stage: code, release
+- Type: hard (pipeline)
+- Rule: Every schema change is a versioned migration file in the repository, applied the same way in every environment. A merged migration is never edited. A fix is a new migration.
+- Check: Pipeline applies all migrations to an empty database and fails on error or on a changed checksum.
+- Why: Environments that drift apart cannot be reasoned about or restored.
+
+### DAT-06 Every personal-data field is registered
+- Tiers: S M L
+- Applies-if: personal-data
+- Stage: design
+- Type: soft (review)
+- Rule: Each field that describes a person has an entry in the data register: purpose, owner, retention period and deletion path. A new personal field without an entry does not get merged.
+- Check: Reviewer compares schema changes with the data register.
+- Why: Data without a stated purpose and an expiry is a liability that only grows.
+
+### DAT-07 Collect only what the purpose needs
+- Tiers: S M L
+- Applies-if: personal-data
+- Stage: design
+- Type: soft (review)
+- Rule: A field is collected only if a named purpose needs it now. "Might be useful later" and "for analytics" are not purposes.
+- Check: Reviewer challenges each new personal field against its stated purpose.
+- Why: Data that was never collected cannot leak and needs no deletion path.
+
+### DAT-08 No personal data in logs, traces or errors
+- Tiers: S M L
+- Applies-if: personal-data
+- Stage: code
+- Type: hard (test)
+- Rule: Logs, traces, error messages, analytics events and support bundles contain identifiers, never names, emails, addresses, document contents or free text typed by users.
+- Check: Test exercises the main paths with marker values in personal fields and asserts the markers do not appear in log output.
+- Why: Logs are copied widely, kept for a long time and rarely covered by deletion.
+
+### DAT-09 Deletion and export reach every copy
+- Tiers: M L
+- Assurance: high
+- Applies-if: personal-data
+- Stage: design, code
+- Type: hard (test)
+- Rule: A deletion or export request reaches the primary record and every derived copy: search index, embeddings and vector index, cache, analytics table, prompt and trace logs, file export, third-party processor. Backups follow a documented expiry and a deletion is reapplied after any restore.
+- Check: Test deletes a subject and asserts the data is gone from each store listed in the data register.
+- Why: Deleting the main row while the search index still serves it is not deletion.
+
+### DAT-10 Data stays in the regions in the profile
+- Tiers: S M L
+- Applies-if: personal-data
+- Stage: design, release
+- Type: hard (pipeline)
+- Rule: Storage, backups, logs and third-party processors for personal data are located in the regions listed in the profile. A processor outside those regions needs a decision record.
+- Check: Infrastructure configuration check rejects resources outside the allowed regions.
+- Why: Residency is a contractual and regulatory commitment, and it is easy to break by accident with one managed service.
+
+### DAT-11 Consent is versioned and checked at use
+- Tiers: M L
+- Assurance: high
+- Applies-if: personal-data
+- Stage: design, code
+- Type: soft (review)
+- Rule: Where processing relies on consent, the system stores which notice version was accepted and checks the current state when the data is used. Withdrawal stops new processing and reaches downstream consumers.
+- Check: Reviewer finds the consent check on the processing path, not only in the preference screen.
+- Why: A cached "yes" that outlives a withdrawal is unlawful processing.
+
+### DAT-12 One tenant can be exported, archived, restored and deleted alone
+- Tiers: S M L
+- Applies-if: multi-tenant
+- Stage: design, code
+- Type: hard (test)
+- Rule: Every record carries its owning tenant, and a single user is treated as a tenant of one. The design says how one tenant's data is exported, archived, deleted, and restored from backup to an earlier point in time, without touching any other tenant.
+- Check: Test exports and then deletes one tenant and asserts a second tenant is unchanged. The restore drill of REL-05 includes bringing back one tenant from a backup restored on the side.
+- Why: Customers leave, make mistakes and ask for their data. In a shared database none of that is possible unless it was designed in.
+
+### DAT-13 Deletion by users is reversible for a set period
+- Tiers: S M L
+- Stage: design, code
+- Type: soft (review)
+- Rule: Records a user can delete are marked as deleted and kept for the retention window in the profile, then purged by a scheduled job. Deleted records are hidden from every normal query. An erasure request under DAT-09 purges at once.
+- Check: Reviewer finds the deleted marker, the purge job and the window for each user-deletable record type.
+- Why: Most data loss is someone deleting the wrong thing. A waiting period makes that a click to undo, not a restore from backup.
+
+### DAT-14 One datastore, normalised first
+- Tiers: S M
+- Stage: design
+- Type: soft (review)
+- Rule: The product has one primary datastore, chosen from its consistency needs and access patterns. Document-style, search and similarity needs are met inside it first. A second datastore needs a decision record naming the access pattern the first cannot serve. Start with a normalised model, and duplicate data for speed only on a measurement.
+- Check: Reviewer finds one datastore in the design, or the decision record for each additional one.
+- Why: Every extra datastore is another thing to back up, secure, keep consistent and restore per tenant.
+
+### DAT-15 Data access is one layer with one job
+- Tiers: S M L
+- Stage: design, code
+- Type: hard (test)
+- Rule: The data access layer is the only code in a module that talks to the database, and it touches only its own module's tables. The layers above ask in business terms and never write a query. Its functions return the module's own types, never the database library's, and apply tenant scoping, the deleted marker and audit fields once, for every query. Outside systems (mail, file storage, queues, third parties) sit behind gateways in the same layer, and a gateway holds no query. The layer holds no business rules and decides no permissions.
+- Check: Architecture test fails when code outside the data access layer imports the database library or query builder.
+- Why: Scoping and audit applied in one place cannot be forgotten in the hundredth query. Queries scattered through handlers can.
+
+### DAT-16 Every stored file has a record that owns it
+- Tiers: M L
+- Assurance: high
+- Stage: design, code
+- Type: soft (review)
+- Rule: Files live in object storage, not in database rows and not on an instance's disk (SCL-02). Each file has a row in the database that says who owns it, what it is for and how long it is kept. That row is the truth: deletion, export and the per-tenant lifecycle work from it and reach the file itself (DAT-09, DAT-12). Files without a row, and files past their retention, are removed by a scheduled job. Storage that holds personal data is encrypted and lies in the profile's regions (SEC-09, DAT-10).
+- Check: Reviewer finds the file record in the data model and the clean-up job, and a deletion test that asserts the file itself is gone.
+- Why: Files outlive the rows that pointed to them. Without an owning record nobody can say whose a file is, or when it may be deleted.
+
+### DAT-17 Events are the source of truth only by decision, one module at a time
+- Tiers: M L
+- Stage: design
+- Type: soft (review)
+- Rule: Storing events as the record and deriving the current state from them is chosen for one module, not for the system, and needs a decision record naming what requires it: a complete history by construction, or the state as it was at a past moment. An audit table is tried first (OBS-07). The record says how stored events are read after their shape changes, how the derived views are rebuilt, and how a person's data is deleted from a log that is never edited: kept out of the events, or held by reference.
+- Check: Reviewer finds the decision record with those three answers.
+- Why: A log that is never edited and a person's right to have their data deleted pull in opposite directions. That has to be solved before the first event is written.
+
+### DAT-18 An operation across several systems says how it ends
+- Tiers: M L
+- Assurance: high
+- Stage: design, code
+- Type: soft (review)
+- Rule: An operation that changes more than one system (two modules with their own data, the database and a payment provider, the database and a mail or file service) is a sequence of steps that each commit on their own. For each step the design says what happens when a later step fails: the later step is retried until it succeeds, so it must be safe to repeat (BND-05), or the earlier steps are undone by a compensating action. The progress of the operation is stored, so that it can be resumed or found after a crash. No transaction is held open across systems (DAT-02), and there is no two-phase commit across services.
+- Check: Reviewer finds, for each such operation, what happens when each step fails. A test fails a later step and asserts the retry or the compensation.
+- Why: Money taken with no order saved is not an edge case. It is what happens every time the second step fails, unless the design says otherwise.

@@ -1,0 +1,11 @@
+{
+  "note": "The only place that names a model. A person changes this file, then runs the installer again, which writes the model line of every persona file. Rules: docs/agent-management.md.",
+  "active": "claude",
+  "sources": {
+    "claude": {
+      "judgement": "opus",
+      "build": "sonnet",
+      "routine": "haiku"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+# Changelog: way of working
+
+## 0.4.0 (2026-12-13)
+
+- The package is now also a Claude Code plugin: `.claude-plugin/plugin.json` replaces `manifest.json`, lists the nine persona files and depends on the guardrails plugin. The plugin-only `sync` command copies the project files into a project.
+- `tools/install.mjs` installs this one package and is the same file in every package.
+- `docs/agent-management.md` says how personas and commands are named when they come from a plugin.
+
+## 0.3.1 (2026-12-13)
+
+- The design doc template's section 2 has a line for the load estimate that guardrail SCL-16 asks for.
+
+## 0.3.0 (2026-12-13)
+
+- The model behind each class (judgement, build, routine) now lives in one project-owned file, `.claude/model-classes.json`, with one entry per source and an active source. The installer writes the `model:` line of every persona file from it, without `--update`.
+- `docs/agent-management.md` no longer names a model. The Coordinator reads the file at the start of a session.
+
+## 0.2.0 (2026-12-12)
+
+- Nine personas, written product-neutral: architect, lead-developer, developer and qa as the core; business-analyst, ux-designer, security-specialist, release-ops and po-assistant as optional parts chosen at install time (`--with`).
+- `reviewer` is replaced by `lead-developer`, which plans, analyses and reviews. Each review still runs in a fresh agent that did not write what it reviews.
+- `qa` now verifies and reports and writes no tests; the Developer writes every test, test-first. "Finders fix nothing" applies to every reviewing persona.
+- New: `docs/agent-management.md` (the Coordinator, model per task in three classes, the brief, fresh agents, parallel lanes), `docs/session-management.md` (exit points, the handover, what needs the person, unattended runs) and `docs/token-management.md` (thresholds and twelve rules).
+- `docs/workflow.md` rewritten: ten stages with a plan and one analysis, review classes (S-High, S-Med, A-High, A-Med, UX), the review ledger, the three-attempt fix ladder, test runs.
+- The handover is now `HANDOVER.md` in the project root: overwritten, under 60 lines, written only by the Coordinator, ignored by git. `docs/progress.md` is no longer part of the package. Agent reports go to `.work/<change>/`.
+- New commands `/start-session` and `/handover`. `/design` now ends with the plan and its analysis.
+- New templates: plan, handover. The design doc's section 10 is now an outline the plan is written from.
+
+## 0.1.0 (2026-12-12)
+
+- Separated from the guardrails package. Contains the four personas, the workflow, three commands, the templates and the progress file as they were.
+- Took over the rule on capping automated agent runs and choosing the smallest adequate model.

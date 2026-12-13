@@ -1,0 +1,122 @@
+# Agent management
+
+How the personas are run: who dispatches them, on which model, with what brief, and how several work at once without getting in each other's way. The stages they work in are in `docs/workflow.md`.
+
+## The Coordinator
+
+The Coordinator is the main session, the one the person talks to. It has no agent file. It:
+
+- classifies the change and picks the next work when a lane is free;
+- dispatches a persona for each task, with the task and the model class on the first lines of the brief;
+- waits for each agent to finish, and checks the result before accepting it;
+- routes results: review, UX, security and failed-check findings to the Lead Developer's fix plan; decisions to the person;
+- keeps the progress ledger in `.work/<change>/` and writes `HANDOVER.md`.
+
+It builds and reviews nothing itself beyond a trivial change. It does not read the plan sections it points an agent to.
+
+## Model per task, not per persona
+
+A persona does tasks of different difficulty, so the model is chosen per task. Three classes are used everywhere in this package. No page and no persona names a model.
+
+| Model class | For |
+|---|---|
+| judgement | Design, plans, analysis, reviews, root causes, questions for the person |
+| build | Building from a plan, writing up, a merge with a conflict, a survey |
+| routine | Mechanical runs with a fixed checklist: the full pipeline run, status moves, audits |
+
+**The model behind each class is set in one file, `.claude/model-classes.json`.** It lists one or more sources, each with a model for the three classes, and says which source is active:
+
+```
+{ "active": "claude",
+  "sources": { "claude": { "judgement": "...", "build": "...", "routine": "..." } } }
+```
+
+- To change the model of a class, or to switch to another source, a person edits that file and runs the installer again (`node install.mjs <project folder>`). The installer writes the `model:` line at the top of every persona file: the model of the class that persona uses most, as its fallback. Nothing else in the project changes.
+- A second source is added as another entry under `sources`, with all three classes. Only the active one is used. The names must be ones the tool that runs the agents accepts.
+- The Coordinator reads this file when a session starts, and sets the model of the task's class on every dispatch. It never relies on the fallback.
+- An agent does not change this file. Which model does which class of work is a cost decision, and a person makes it.
+
+- Each persona file has a **task table** with the class for every task it may do.
+- A persona that finds its task missing from its table, or the class different, **stops and reports** without doing the task.
+- **Routine fallback.** After two failed or poor routine runs, the same task goes to the same persona one class up, with the words "routine fallback" in the brief.
+- The Coordinator checks every routine result before accepting it.
+- The Coordinator itself runs on the build class while it coordinates building, and on the judgement class for refinement, plan questions and analysis. It checks its own model when a round starts and says so when it does not fit.
+
+## The brief
+
+Every dispatch has the same shape, so an agent can start without a conversation.
+
+```
+Task: <the row from the persona's task table>
+Model class: <judgement | build | routine>
+Item: <the story or change>
+Folder: <the folder to work in. Run every command there>
+Read: <file and heading for each thing it needs, never "the whole plan">
+Skills: <the skills to load, if the project names any for this persona>
+Report: about 15 lines, detail in .work/<change>/<persona>-<task>.md, status line last
+```
+
+An agent starts with an empty context. Everything it needs is in the files the brief points to.
+
+## The report
+
+- About 15 lines to the Coordinator. The detail goes in a file under `.work/<change>/`, which is scratch: ignored by git and deleted when the change is done.
+- It lists the skills it loaded, and says plainly what it could not verify.
+- The last line is `Status: <item>, <state now>; <what happens next>`. The Coordinator applies it to the backlog at once. Status lives in one place, the backlog.
+
+## Fresh agents
+
+A long conversation is expensive and loses the thread. An agent is replaced before that happens.
+
+| Rule | Why |
+|---|---|
+| A fresh Developer for every block of a plan. Only a fix round goes back to the block's own builder | Each step re-reads the whole conversation |
+| A builder that passes its threshold finishes its step, commits, pushes, stops and reports where it stopped. A fresh one takes the rest | The same |
+| A fresh reviewer for every task or small group of tasks. No reviewer is resumed across many | A reviewer judges only what is in the files |
+| Nobody reviews what they wrote: not a design, not a plan, not a fix | Independence |
+| A long-running judgement agent takes one area at a time and is replaced when it passes its threshold | Every brief stands on its own |
+| An agent that has reported is stopped when it still has runs of its own in the background | Leftover runs hold memory |
+
+The thresholds are in `docs/token-management.md`.
+
+## Reading-only work
+
+Reviews, analyses and QA change no file. A reviewer may run tests and mutations, and leaves the worktree as it found it. After every reading-only pass the Coordinator checks that `git status` shows no change.
+
+## Parallel work
+
+One lane is the default: one change at a time, in the project's checkout. A second lane is worth it when two changes touch different files and the machine has the capacity.
+
+- Each lane has its own git worktree, kept for the whole change, so a builder does not wait for a fresh install.
+- One builder per lane at a time. A fix round counts as the lane's builder. Two builders never share a worktree.
+- Several builders inside one lane only on the person's word, and only for tasks that share no files or interfaces.
+- Every agent runs every command inside its own lane folder. The brief names it.
+- Two reviewers in one worktree take turns on mutations, because a mutation edits tracked files.
+- A resource both lanes use (a test database, containers, a port, a heavy suite) is taken through one lock. The project provides the lock and names it in `CLAUDE.md`.
+- Before starting an agent or a lane, the Coordinator checks the machine has the free capacity the project's `CLAUDE.md` asks for. When it does not, the piece is queued.
+- A lane has at most one task waiting for review. The review a lane waits for is that lane's first dispatch of the next round.
+- Shared documents (the backlog, ledgers, coverage tables) are changed in one separate change after a merge, not inside each task's change, so parallel changes do not conflict.
+
+## Skills
+
+A skill gives generic advice. The project decides.
+
+- The project lists in its `CLAUDE.md` which skills each persona loads, and for which task. Every brief repeats them, so they are loaded and not assumed.
+- The project's `CLAUDE.md`, guardrails, decision records and approved designs win over a skill's generic advice.
+- When a skill starts extra agents of its own, it is used once per change at most, and the project says where.
+
+## Names when the packages are plugins
+
+A project can hold local copies of the personas and commands, or get them from Claude Code plugins. The files are the same. Only the names carry the package name in front:
+
+| Local copy | As a plugin |
+|---|---|
+| The `architect` persona | `way-of-working:architect` |
+| `/design`, `/handover`, `/start-session` | `/way-of-working:design`, `/way-of-working:handover`, `/way-of-working:start-session` |
+| `/project-setup`, `/decision` | `/guardrails:project-setup`, `/guardrails:decision` |
+
+Wherever a page or a persona names a command or a persona, use the form that exists in this project. As a plugin, the persona files keep the package's default model for each class and are not rewritten per project, so the model the Coordinator sets on each dispatch is what counts.
+
+## Adding or changing a persona
+
+A persona file has: one job in a sentence, a task table with a model class per task, a short reading list in order, one output, and the rules it needs while working. A rule that belongs to every persona is written here or in `docs/workflow.md` first, then carried into the file in one line.

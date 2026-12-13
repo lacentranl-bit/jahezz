@@ -1,0 +1,8 @@
+# Personal Claude Code settings stay on the machine
+.claude/settings.local.json
+CLAUDE.local.md
+# Secrets never go in the repository (SEC-01)
+.env
+.env.*
+!.env.example
+secrets/

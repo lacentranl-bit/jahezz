@@ -1,0 +1,4 @@
+# The session handover is local to one working copy (docs/session-management.md)
+HANDOVER.md
+# Agent reports and ledgers of the change in hand: scratch, deleted when the change is done
+.work/

@@ -1,0 +1,55 @@
+# Guardrails package
+
+What must be true of the product, whoever writes the code. 151 rules in thirteen areas, a profile that decides which apply, a script that lists and checks them, and a hook that blocks the violations that must never happen.
+
+The full guide is `files/docs/guardrails/README.md`, which is installed into every project.
+
+As a Claude Code plugin: `/plugin install guardrails --marketplace <owner>/jahezz`, then `/guardrails:sync` and `/guardrails:project-setup` in the project. As local copies: `node install.mjs <project folder> --only guardrails` from the repository root. Both ways are described in the repository's README.
+
+## Contents
+
+| Path under `files/` | What |
+|---|---|
+| `docs/guardrails/01` to `13` | The rule cards |
+| `docs/guardrails/project-profile.md` | Scale, assurance, flags, targets, size limits, module map. Project-owned once installed |
+| `docs/guardrails/worked-example.md` | One imaginary product reasoned through |
+| `docs/decisions/` | Decision record template and rules for exceptions |
+| `scripts/guardrails.mjs` | `build`, `check`, `list`, `report`, `ratchet` |
+| `dot-claude/hooks/` | The guard and its configuration |
+| `dot-claude/rules/` | Eight path-scoped summaries of the rules |
+| `dot-claude/skills/` | `/project-setup`, `/decision` |
+| `tests/architecture/README.md` | Which checks to write first, with a lint example |
+| `dot-github/workflows/guardrails.yml` | Runs the check in the pipeline |
+
+Outside `files/`, for use as a Claude Code plugin and for installing:
+
+| Path | What |
+|---|---|
+| `.claude-plugin/plugin.json` | The package's name and version, and what the installer needs to know (under `metadata`) |
+| `hooks/hooks.json` | Registers the guard when the package runs as a plugin |
+| `skills/sync/` | Plugin-only command that copies the project files into a project |
+| `tools/install.mjs` | Installs this package into a project. The same file is in every package |
+| `settings.fragment.json`, `claude-md.fragment.md`, `gitignore.fragment` | What is merged into the project's settings, `CLAUDE.md` and `.gitignore` |
+
+## Rules for changing this package
+
+- It names no persona, no model and no step of a workflow. Those belong to the way-of-working package.
+- A rule enters only if it makes sense for at least two quite different products. Otherwise it is a decision of one project.
+- One rule, one home: a rule is written once, in its card. The rule files and `CLAUDE.md` carry one-line summaries with the rule ID, and `check` fails on an ID no card defines.
+- A card keeps the fixed format described in the guide, because the script reads it.
+- The version is in `.claude-plugin/plugin.json` and nowhere else. Raise it with every release, or plugin users stay on their cached copy.
+- Nothing in `files/` may contain `${CLAUDE_PLUGIN_ROOT}`. Those files are also copied into projects, where that variable means nothing. Plugin-only commands go in `skills/`.
+
+## Measured
+
+Active rules out of 151, with assurance and flags as shown:
+
+| Profile | Active |
+|---|---|
+| S, standard, no flags | 70 |
+| S, standard, all flags | 96 |
+| S, high, all flags | 123 |
+| M, standard, all flags | 146 |
+| L, all flags | 149 |
+
+All thirteen cards together are about 22,900 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.

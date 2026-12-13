@@ -1,0 +1,62 @@
+{
+  "name": "way-of-working",
+  "version": "0.4.0",
+  "description": "How the work gets done: personas, the stages a change passes through, and the management of agents, sessions and tokens.",
+  "author": {
+    "name": "Lacentra"
+  },
+  "dependencies": [
+    "guardrails"
+  ],
+  "skills": [
+    "./files/dot-claude/skills/"
+  ],
+  "agents": [
+    "./files/dot-claude/agents/architect.md",
+    "./files/dot-claude/agents/business-analyst.md",
+    "./files/dot-claude/agents/developer.md",
+    "./files/dot-claude/agents/lead-developer.md",
+    "./files/dot-claude/agents/po-assistant.md",
+    "./files/dot-claude/agents/qa.md",
+    "./files/dot-claude/agents/release-ops.md",
+    "./files/dot-claude/agents/security-specialist.md",
+    "./files/dot-claude/agents/ux-designer.md"
+  ],
+  "metadata": {
+    "marketplace": "jahezz",
+    "projectOwned": [
+      "docs/specs/README.md",
+      "docs/designs/README.md",
+      "docs/plans/README.md",
+      ".claude/model-classes.json"
+    ],
+    "optional": {
+      "business-analyst": [
+        ".claude/agents/business-analyst.md"
+      ],
+      "ux-designer": [
+        ".claude/agents/ux-designer.md"
+      ],
+      "security-specialist": [
+        ".claude/agents/security-specialist.md"
+      ],
+      "release-ops": [
+        ".claude/agents/release-ops.md"
+      ],
+      "po-assistant": [
+        ".claude/agents/po-assistant.md"
+      ]
+    },
+    "modelClass": {
+      "architect": "judgement",
+      "lead-developer": "judgement",
+      "developer": "build",
+      "qa": "routine",
+      "business-analyst": "judgement",
+      "ux-designer": "judgement",
+      "security-specialist": "judgement",
+      "release-ops": "routine",
+      "po-assistant": "judgement"
+    }
+  }
+}

@@ -1,0 +1,198 @@
+# Jahezz
+
+Engineering guardrails and a way of working for building software with Claude Code, packaged so that every project in the organisation starts from the same standards and does not reinvent them.
+
+AI writes code quickly. What it does not bring by itself is your organisation's decisions: how big this product really is, which shortcuts are never acceptable, who reviews what, and when a person has to say yes. Jahezz puts those decisions into a project in a form that Claude Code reads at the right moment and that is partly enforced by a machine, so that they hold when nobody is watching.
+
+## The two packages
+
+| | Guardrails | Way of working |
+|---|---|---|
+| **Answers** | What must be true of the product | How the work gets done |
+| **In one sentence** | 151 engineering rules, of which a project gets only the ones that fit its size and what is at stake | Nine personas, the stages a change passes through, and rules for managing agents, sessions and tokens |
+| **Changes when** | Engineering standards change | Tools, models or the team change |
+| **Works without the other** | Yes, also for a team that uses no AI | No, it calls the guardrails |
+
+They are separate because they change for different reasons. The dependency runs one way: the way of working may call the guardrails, and the guardrails never mention a persona, a model or a workflow step.
+
+Nothing in either package names a product, a technology stack or an operating system. What belongs to one project stays in that project: its profile, its decisions, its commands.
+
+### Guardrails
+
+**What it is.** A set of rules about architecture, security, data, reliability, performance, cost, accessibility, AI features and code quality, written so that both a person and an AI agent can apply them and a reviewer can check them.
+
+**What it consists of.**
+
+| Part | What it does |
+|---|---|
+| Thirteen rule cards | 151 rules in a fixed format: the rule, how it is checked, and why it exists |
+| Project profile | Filled in once per project. Two dials (scale S, M or L, and assurance standard or high) and five flags (user interface, AI, multi-tenant, personal data, entitlements) decide which rules apply. It also holds the targets, the code size limits and the module map |
+| The script | Lists the rules for one stage and one area, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
+| The guard | A hook that runs before Claude Code edits a file or runs a command. It blocks secrets in files, force pushes, destructive commands, technology above the project's architecture ceiling, and changes to the guardrails themselves |
+| Short rule files | Eight one-page summaries that load only when a matching kind of file is being edited |
+| Decision records | The one way to make an exception: written down, with a reason and an expiry date, accepted by a person |
+| Commands | `/project-setup` asks the questions and fills in the profile. `/decision` proposes a decision record |
+
+**How it helps.**
+
+- A small internal tool carries 70 rules, a large product 149. Nobody argues about whether a rule is "for us".
+- An agent reads about a thousand tokens of rules for the task in hand, not twenty-three thousand for all of them.
+- The rules that must never be broken are blocked by the guard, so they do not depend on the model remembering them.
+- An exception is visible, dated and owned, not a quiet workaround.
+
+More: [`guardrails/README.md`](guardrails/README.md), and the full guide a project receives, [`guardrails/files/docs/guardrails/README.md`](guardrails/files/docs/guardrails/README.md).
+
+### Way of working
+
+**What it is.** A description of who does what when a change is built with AI agents, in which order, on which class of model, and how the work survives from one session to the next.
+
+**What it consists of.**
+
+| Part | What it does |
+|---|---|
+| Nine personas | Architect, lead developer, developer and QA are the core. Business analyst, UX designer, security specialist, release and operations, and product owner's assistant are optional. Each has one job, a task table and a short reading list |
+| `docs/workflow.md` | Three sizes of change, ten stages from spec to acceptance, review classes that decide who reviews what, and the three-attempt fix ladder |
+| `docs/agent-management.md` | The coordinating session, the brief every agent receives, when an agent is replaced by a fresh one, and work in parallel lanes |
+| `docs/session-management.md` | When a session ends, the handover file, what may be done without asking, and what needs a person |
+| `docs/token-management.md` | Twelve rules and one table of thresholds that keep the cost of a piece of work down |
+| Model classes | Tasks name a class (judgement, build, routine). One file per project says which model stands behind each class |
+| Commands | `/start-session`, `/design`, `/design-review`, `/guardrail-check`, `/handover` |
+| Templates | Spec, design, plan, handover |
+
+**How it helps.**
+
+- A change is designed and planned before any code, and a person approves the plan.
+- Whoever finds a problem does not fix it, and nobody reviews what they wrote.
+- A new session starts from a sixty-line handover, not from rediscovering the project.
+- The expensive model is used for judgement and the cheap one for routine, by rule and not by habit.
+
+More: [`way-of-working/README.md`](way-of-working/README.md).
+
+## Two ways to use it
+
+Each package folder is both an installable set of files and a Claude Code plugin, and this repository is the plugins' marketplace. Choose one way per project.
+
+| | Clone and install | Plugin |
+|---|---|---|
+| **How it arrives** | You run the installer, which copies everything into the project | Claude Code fetches the plugin from this repository |
+| **Personas, commands, the guard** | Copies in the project's `.claude` folder | Provided by the plugin, not copied |
+| **Rule cards, script, documents, `CLAUDE.md` section** | Copied into the project | Copied into the project by the plugin's `sync` command |
+| **Update** | Pull this repository, run the installer with `--update` | Update the plugin, run `sync` again |
+| **Choose it when** | You want everything visible in the project, or the project is used without Claude Code plugins | Several projects and people should stay on the same version with little effort |
+
+In both ways the rule cards, the script and the documents live in the project. That is deliberate: the build pipeline runs the script, reviewers read the cards, and a colleague without the plugin sees the same rules.
+
+### Way 1: clone and install
+
+Needs Node 18 or later, and git.
+
+```
+git clone https://github.com/<owner>/jahezz
+node jahezz/install.mjs <project folder>
+```
+
+Then open Claude Code in the project and run `/project-setup`. Run `/hooks` once to confirm that the guard is registered, and `/memory` while a source file is open to confirm that the short rule files load.
+
+| Option | Effect |
+|---|---|
+| `--only guardrails` or `--only way-of-working` | Install one package |
+| `--with <name>,...` or `--with all` | Add optional personas: `business-analyst`, `ux-designer`, `security-specialist`, `release-ops`, `po-assistant`. A later run remembers the choice |
+| `--update` | Take the package's newer version of files that changed |
+| `--dry-run` | Show what would happen and write nothing |
+
+The installer never overwrites a file that belongs to the project, merges into an existing `.claude/settings.json`, and keeps the filled-in profile when it updates `CLAUDE.md`. It is safe to run again.
+
+### Way 2: plugin
+
+Needs Claude Code, Node 18 or later, and read access to this repository with git credentials already stored on the machine (for GitHub: `gh auth login`, then `gh auth setup-git`).
+
+In a Claude Code session, once per person:
+
+```
+/plugin marketplace add <owner>/jahezz
+/plugin install way-of-working@jahezz
+```
+
+Installing the way of working also installs the guardrails, because it depends on them. For the guardrails alone: `/plugin install guardrails@jahezz`. On a recent Claude Code the two steps can be one: `/plugin install way-of-working --marketplace <owner>/jahezz`.
+
+Then, once per project:
+
+```
+/guardrails:sync
+/way-of-working:sync
+/guardrails:project-setup
+```
+
+`sync` copies the project files from the installed plugin. Add `--repo <owner>/jahezz` to it once and it also writes the marketplace and the two plugins into the project's `.claude/settings.json`. Commit that file, and everyone who opens the project and trusts the folder is offered the plugins.
+
+As a plugin, the commands and personas carry the package name: `/way-of-working:design`, `/guardrails:decision`, the `way-of-working:architect` persona.
+
+### Updating
+
+| | What the maintainer does | What each project does |
+|---|---|---|
+| Clone and install | Raises the version, pushes | `git pull` in the clone, then `node jahezz/install.mjs <project folder> --update`, and review the difference before committing |
+| Plugin | Raises the version, pushes | `/plugin marketplace update jahezz`, then both `sync` commands. Automatic update is off by default and each person can turn it on for this marketplace under `/plugin` |
+
+A plugin user only receives a change when the version in the package's `plugin.json` has changed.
+
+### Changing the models
+
+Edit `.claude/model-classes.json` in the project. With a local install, run the installer again and it rewrites the model line of every persona file. As a plugin, the coordinating session reads the file and sets the model on each dispatch.
+
+## What a project ends up with
+
+```
+CLAUDE.md                     One section per package, about 900 tokens together.
+docs/guardrails/              Profile, thirteen cards, worked example, generated active list.
+docs/decisions/               Decision records and exceptions.
+docs/workflow.md              Change classes, stages, review classes, the fix ladder.
+docs/agent-management.md      The coordinating session, model classes, briefs, parallel work.
+docs/session-management.md    Exit points, the handover, what needs a person.
+docs/token-management.md      Thresholds and token rules.
+docs/templates/               Spec, design, plan, handover.
+scripts/guardrails.mjs        build, check, list, report, ratchet.
+.claude/rules/                Eight short rule files, loaded only for matching files.
+.claude/model-classes.json    The model behind each class.
+.claude/settings.json         Permissions; with a local install also the guard's registration.
+.github/workflows/            Runs the guardrail check in the pipeline.
+
+Only with a local install (a plugin provides these itself):
+.claude/agents/               The personas.
+.claude/skills/               The commands.
+.claude/hooks/                The guard and its configuration.
+```
+
+## For maintainers
+
+```
+.claude-plugin/marketplace.json   Lists the two plugins. The marketplace is named "jahezz".
+install.mjs                       Runs each package's installer.
+tools/check-repo.mjs              Consistency check before a release.
+guardrails/                       One package, one plugin.
+  .claude-plugin/plugin.json      Name, version, and what the installer needs (under "metadata").
+  files/                          What is copied into a project. dot-claude becomes .claude, dot-github becomes .github.
+  hooks/hooks.json                Registers the guard when the package runs as a plugin.
+  skills/sync/                    Plugin-only command.
+  tools/install.mjs               Installs this package. The same file is in every package.
+way-of-working/                   The same layout, plus the model mapping and the personas.
+```
+
+Releasing a change:
+
+1. Change the files under the package's `files/` folder.
+2. Raise `version` in the package's `.claude-plugin/plugin.json` and add an entry to its `CHANGELOG.md`.
+3. Run `node tools/check-repo.mjs` and `claude plugin validate .`. Both must pass.
+4. Merge through a pull request. One person owns each package and approves changes to it.
+5. Tag the release, for example `guardrails--v0.7.0`.
+
+A new rule enters the guardrails only if it makes sense for at least two quite different products. Otherwise it is a decision of one project and belongs in that project's decision records.
+
+To try a change before pushing, add your working copy as a marketplace: `/plugin marketplace add <path to this folder>`. Plugins from a folder are read in place, so an edit shows after `/reload-plugins`.
+
+## Status
+
+- The installer, the script, the guard and the repository check are tested, and `claude plugin validate` passes for the marketplace and both plugins. Both plugins install from a folder with the Claude Code command line.
+- The packages have not yet been used in a live Claude Code session on a real project. The first project that adopts them should confirm that the guard blocks, that the short rule files load, and that a persona stops when its task does not match.
+- Rules marked hard (test) or hard (pipeline) count only once a project has written the check. `node scripts/guardrails.mjs report` lists the ones still missing.
+- The tier defaults and token thresholds are starting proposals.

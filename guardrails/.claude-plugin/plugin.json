@@ -1,0 +1,20 @@
+{
+  "name": "guardrails",
+  "version": "0.7.0",
+  "description": "What must be true of the product: architecture, security, data, performance and code-quality rules, with the checks that enforce them.",
+  "author": {
+    "name": "Lacentra"
+  },
+  "skills": [
+    "./files/dot-claude/skills/"
+  ],
+  "metadata": {
+    "marketplace": "jahezz",
+    "projectOwned": [
+      "docs/guardrails/project-profile.md",
+      "docs/guardrails/baseline.json",
+      "docs/guardrails/active.md",
+      "docs/decisions/README.md"
+    ]
+  }
+}
