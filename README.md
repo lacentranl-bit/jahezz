@@ -87,7 +87,7 @@ In both ways the rule cards, the script and the documents live in the project. T
 Needs Node 18 or later, and git.
 
 ```
-git clone https://github.com/<owner>/jahezz
+git clone https://github.com/lacentranl-bit/jahezz
 node jahezz/install.mjs <project folder>
 ```
 
@@ -109,11 +109,11 @@ Needs Claude Code, Node 18 or later, and read access to this repository with git
 In a Claude Code session, once per person:
 
 ```
-/plugin marketplace add <owner>/jahezz
+/plugin marketplace add lacentranl-bit/jahezz
 /plugin install way-of-working@jahezz
 ```
 
-Installing the way of working also installs the guardrails, because it depends on them. For the guardrails alone: `/plugin install guardrails@jahezz`. On a recent Claude Code the two steps can be one: `/plugin install way-of-working --marketplace <owner>/jahezz`.
+Installing the way of working also installs the guardrails, because it depends on them. For the guardrails alone: `/plugin install guardrails@jahezz`. On a recent Claude Code the two steps can be one: `/plugin install way-of-working --marketplace lacentranl-bit/jahezz`.
 
 Then, once per project:
 
@@ -123,7 +123,7 @@ Then, once per project:
 /guardrails:project-setup
 ```
 
-`sync` copies the project files from the installed plugin. Add `--repo <owner>/jahezz` to it once and it also writes the marketplace and the two plugins into the project's `.claude/settings.json`. Commit that file, and everyone who opens the project and trusts the folder is offered the plugins.
+`sync` copies the project files from the installed plugin. Add `--repo lacentranl-bit/jahezz` to it once and it also writes the marketplace and the two plugins into the project's `.claude/settings.json`. Commit that file, and everyone who opens the project and trusts the folder is offered the plugins.
 
 As a plugin, the commands and personas carry the package name: `/way-of-working:design`, `/guardrails:decision`, the `way-of-working:architect` persona.
 

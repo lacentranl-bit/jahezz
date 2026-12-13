@@ -4,7 +4,7 @@ What must be true of the product, whoever writes the code. 151 rules in thirteen
 
 The full guide is `files/docs/guardrails/README.md`, which is installed into every project.
 
-As a Claude Code plugin: `/plugin install guardrails --marketplace <owner>/jahezz`, then `/guardrails:sync` and `/guardrails:project-setup` in the project. As local copies: `node install.mjs <project folder> --only guardrails` from the repository root. Both ways are described in the repository's README.
+As a Claude Code plugin: `/plugin install guardrails --marketplace lacentranl-bit/jahezz`, then `/guardrails:sync` and `/guardrails:project-setup` in the project. As local copies: `node install.mjs <project folder> --only guardrails` from the repository root. Both ways are described in the repository's README.
 
 ## Contents
 

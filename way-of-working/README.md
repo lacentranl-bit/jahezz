@@ -2,7 +2,7 @@
 
 How the work gets done: who does what, in which order, on which model, and how agents, sessions and tokens are managed. It depends on the guardrails package and calls it through one small contact point, the guardrail script (`list`, `check`), and by rule ID.
 
-As a Claude Code plugin: `/plugin install way-of-working --marketplace <owner>/jahezz`, which brings the guardrails plugin with it, then the two `sync` commands in the project. As local copies: `node install.mjs <project folder>` from the repository root. Both ways are described in the repository's README.
+As a Claude Code plugin: `/plugin install way-of-working --marketplace lacentranl-bit/jahezz`, which brings the guardrails plugin with it, then the two `sync` commands in the project. As local copies: `node install.mjs <project folder>` from the repository root. Both ways are described in the repository's README.
 
 It names no product, no technology and no operating system. Every command comes from the project's `CLAUDE.md`. It assumes git, and it is laid out for Claude Code (`.claude/agents`, `.claude/skills`). Tasks name a model class (judgement, build, routine); the model behind each class is set in one file, `.claude/model-classes.json`, which the installer applies to the persona files.
 
