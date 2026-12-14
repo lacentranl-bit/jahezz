@@ -14,6 +14,7 @@
   - **Traces**: the causal path across services and asynchronous work. Random sampling can drop the rare failures; sampling after the fact keeps errors but must buffer whole traces [sd-observability] [sd-observability-adv].
   - **Profiles**: sampled processor, memory and lock data to find hot code.
   - Start with one critical user journey and its indicator, before more infrastructure dashboards.
+  - Where a path reads from a copy or consumes events, measure freshness apart from latency: a fast answer may be fast because it is stale [sd-airbnb-case]. See derived-copies.
 - Evidence: [sre-monitoring] [shopify-payments] [azure-eda]
 - Strength: reference guidance, confirmed by a case study.
 - Rules: OBS-01, OBS-02

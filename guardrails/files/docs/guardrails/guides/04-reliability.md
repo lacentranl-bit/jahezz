@@ -92,3 +92,17 @@
 - Evidence: [cloudflare-2025] [twelve-factor-config]
 - Strength: one detailed incident and reference guidance.
 - Rules: REL-09, REL-07
+
+### degradation-order: What to drop first under pressure
+- Signs: a critical path has optional parts (personalisation, recommendations, enrichment, a model call) next to parts that protect a business rule.
+- Try first: write the order down: what is dropped first, and what is never dropped.
+- Options:
+  - **Optional before correct**: degrade personalisation before availability or price correctness; reduce optional work or the breadth of a search before skipping a validation [sd-airbnb-case].
+  - **A deterministic fallback**: when the model or the feature store fails, a plain ordering by fixed rules still returns valid results [sd-airbnb-case].
+  - **A switch without a deploy**: after an outage caused by a generated configuration file, one provider's follow-up was to add switches that turn a feature off globally [cloudflare-2025]. Operational toggles are one of the kinds of flag; see feature-flags.
+  - **Isolation of a hot part**: cap the work for one overloaded region or tenant and keep its queue apart, so the others are unaffected [sd-airbnb-case]. See circuit-breaker.
+- Not when: the fallback for a missing authoritative value is a stale one shown as current.
+- By scale: S a fallback per dependency. M and L the written order and tried switches.
+- Evidence: [sd-airbnb-case] [cloudflare-2025]
+- Strength: course material for the order; one incident's follow-up for the switch.
+- Rules: REL-03, PRF-05, REL-04, AIG-07, DLV-05

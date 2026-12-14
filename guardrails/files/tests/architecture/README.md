@@ -29,6 +29,12 @@ Tests that check the structure of the system, not a feature. They turn guardrail
 | OBS-01 | Asserts one correlation ID on every log line of a request, including the job it queued | Integration test capturing log output |
 | REL-09 | Starts the application without a required setting and expects a failed start naming the key; loads an oversized or malformed generated file and expects it rejected while the last good version stays active | Startup test, and a test on the loader |
 | SEC-09 | Reads a stored password record and checks the algorithm and its parameters against the card | Integration test against a real database |
+| SEC-10 | Signs in and finds the session cookie's attributes set and no token in the browser's storage | Browser test |
+| SEC-19 | Signs in and gets a new session identifier; signs out and the old one is refused; replays one after the idle timeout | API test with a controllable clock |
+| SEC-20 | Signs in to a privileged account with a password alone and gets no privileged session | API test |
+| SEC-21 | Presents a token with no signature, a changed algorithm, the wrong audience and after expiry, and is refused each time | API test, where tokens are in use |
+| SEC-22 | Compares the answers for a known and an unknown account at sign-in and reset; exceeds the failed-attempt limit; changes the e-mail without the current password | API test |
+| DAT-19 | Changes the owner's value after the copy was built, starts the commitment, and expects the owner's value or a refusal | Integration test against a real database and the copy |
 
 Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Mention the rule ID in a comment on the stage. ACC-01 also needs a manual keyboard and screen-reader pass before a release, recorded with the release; no pipeline stage replaces it.
 

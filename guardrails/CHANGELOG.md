@@ -1,5 +1,27 @@
 # Changelog: guardrails
 
+## 0.9.0 (2026-12-14)
+
+Three outside case studies were checked against the guardrails: a search and pricing design in the style of Airbnb (System Designer), a video on designing an authentication system, and an article on authentication and authorization techniques. Where a case contradicted a standard, the standard was followed: the video's advice to keep a token in the browser's local storage and its description of signing as encryption are recorded with the source and not used.
+
+Seven new rules, 160 in all:
+
+- **DAT-19** An estimate never becomes a commitment (every scale).
+- **DAT-20** A derived copy can be rebuilt and is checked against its source (M and L, or component `derived-copy`).
+- **SEC-19** A session is unguessable, renewed, limited in time and ended on the server (every scale).
+- **SEC-20** Privileged accounts sign in with a second factor; every user at high assurance (every scale).
+- **SEC-21** A self-contained token is verified strictly and trusted briefly (L, or component `token`).
+- **SEC-22** Sign-in gives nothing away and resists guessing (every scale).
+- **SEC-23** Sign-in is not home-made (every scale).
+
+Nine rules sharpened: a freshness signal where a path reads a copy or consumes events (OBS-02); work per request, peak factor and the busiest share in the numbers (SCL-16); an order of degradation and a switch without a deploy (REL-03); predictive models in the AI records, evaluation and signals (AIG-03, AIG-06, AIG-14); a partial or changed state on screens (ACC-07); no token in the browser's storage (SEC-10).
+
+Decision guide: ten new entries, 103 in all (`session-lifecycle`, `multi-factor`, `token-verification`, `login-hardening`, `access-model`, `estimate-or-authority`, `derived-copies`, `staged-search`, `degradation-order`, `predictive-models`), and `sign-in` now rests on OWASP guidance and RFC 8725 instead of course material. Eleven new sources, 173 in all. By basis: 138 rules on published sources, 4 on course material only, 18 on this package's own proposal.
+
+Profile: two new components (`token`, `derived-copy`) and three sign-in targets (`session-idle-timeout`, `session-absolute-timeout`, `failed-sign-in-limit`) with defaults per assurance. Short rule files, the architecture test guide and the worked example follow the cards.
+
+Known limits: the version applied, the reconciliation and the freshness signal for derived copies rest on course material. The limit of failed sign-in attempts is this package's proposal. Fairness checks per group for predictive models were not researched and are not in the rules.
+
 ## 0.8.2 (2026-12-13)
 
 The short rule files carry the sharpened rules: the manual accessibility pass (ACC-01, `ui.md`), validation of generated configuration (REL-09, `code.md`), private repositories and no production credentials for the agent (SEC-01 and DLV-09, `infra.md`). The architecture test guide has the checks for REL-09 and SEC-09. The READMEs describe the decision guide, the update path and where the rules come from.

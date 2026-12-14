@@ -29,7 +29,7 @@ Note: these rules cover engineering practice. Regulatory duties for AI systems d
 - Applies-if: ai
 - Stage: code
 - Type: hard (test)
-- Rule: For each AI-assisted outcome the system records the prompt version, the model, a reference to the inputs, the identifiers of any retrieved passages, the tools called, the output and what the human did with it. Personal data in these records follows DAT-08.
+- Rule: For each AI-assisted outcome the system records the model and its version, the prompt version (for a predictive model such as ranking, pricing or scoring: the version of its input features), a reference to the inputs, the identifiers of any retrieved passages, the tools called, the output and what the human did with it. Personal data in these records follows DAT-08.
 - Check: Test triggers an AI-assisted outcome and asserts the trace record with the required fields.
 - Why: Without the trace, a wrong outcome cannot be explained, reproduced or corrected.
 
@@ -57,7 +57,7 @@ Note: these rules cover engineering practice. Regulatory duties for AI systems d
 - Applies-if: ai
 - Stage: release
 - Type: hard (pipeline)
-- Rule: Each AI feature has a versioned evaluation set of realistic cases with expected properties. Where the feature retrieves content, the set measures retrieval (was the right passage found) and the answer (does it follow from the passages) separately, and includes questions the content cannot answer. A change to a prompt, a model, a retrieval source or the index settings runs it before release, and a drop below the agreed score blocks the release.
+- Rule: Each AI feature has a versioned evaluation set of realistic cases with expected properties. Where the feature retrieves content, the set measures retrieval (was the right passage found) and the answer (does it follow from the passages) separately, and includes questions the content cannot answer. A change to a prompt, a model, a retrieval source or the index settings runs it before release, and a drop below the agreed score blocks the release. A predictive model (ranking, pricing, scoring) is judged on the outcome it is meant to improve, not on an offline or proxy score alone: it reaches a bounded share of traffic first, with stated guardrail measures and a rollback.
 - Check: Evaluation stage in the pipeline, triggered by changes to prompt or model configuration.
 - Why: A prompt change is a behaviour change with no compiler to catch it.
 
@@ -129,6 +129,6 @@ Note: these rules cover engineering practice. Regulatory duties for AI systems d
 - Applies-if: ai
 - Stage: design, release
 - Type: soft (review)
-- Rule: The product records the signals that show whether the AI feature is working: questions it could not answer, fallbacks and timeouts, user corrections and ratings. Someone owns reviewing them, and recurring failures become new cases in the evaluation set.
+- Rule: The product records the signals that show whether the AI feature is working: questions it could not answer, fallbacks and timeouts, user corrections and ratings, and for a predictive model the outcome it is meant to improve and how often people override its suggestion. Someone owns reviewing them, and recurring failures become new cases in the evaluation set.
 - Check: Reviewer finds the signals, the owner and the review rhythm in the design.
 - Why: An AI feature degrades quietly. Without these signals the first report comes from an unhappy customer.

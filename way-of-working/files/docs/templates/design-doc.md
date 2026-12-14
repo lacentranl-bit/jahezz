@@ -12,7 +12,7 @@ Two or three sentences. What changes for the user.
 
 ## 2. Critical paths and budgets
 
-Estimated load for the next twelve months, from the profile's targets (SCL-16, tier M and L): requests per second at peak, concurrent users, rows and bytes added each month, storage. Rough figures and the margin used.
+Estimated load for the next twelve months, from the profile's targets (SCL-16, tier M and L): requests per second at peak (daily volume times the peak factor used), concurrent users, rows and bytes added each month, storage, the work one request causes downstream, and the share the busiest tenant, key or region can take. Rough figures and the margin used.
 
 | User path | P95 budget | P99 budget | What happens when it fails |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Endpoints, events or jobs added or changed: request, success response, error res
 
 ## 5. Data
 
-New tables and fields. Invariants, one sentence each (DAT-01). Personal-data fields with purpose, owner, retention and deletion path (DAT-06). For multi-tenant projects: how the new data is exported, archived, restored and deleted for one tenant (DAT-12). Migration approach.
+New tables and fields. Invariants, one sentence each (DAT-01). For each value shown from a copy or a prediction: who owns the fact, and where it is confirmed before a commitment (DAT-19). For each derived copy: how it is compared with its source and rebuilt (DAT-20). Personal-data fields with purpose, owner, retention and deletion path (DAT-06). For multi-tenant projects: how the new data is exported, archived, restored and deleted for one tenant (DAT-12). Migration approach.
 
 ## 6. Dependencies and failure
 
@@ -46,9 +46,11 @@ New tables and fields. Invariants, one sentence each (DAT-01). Personal-data fie
 |---|---|---|---|
 | | | | |
 
+Order of degradation (REL-03): what is dropped first under pressure, what is never dropped, and the switch that turns each optional part off without a deploy.
+
 ## 7. Threat model (if the feature touches login, money, personal data, uploads or admin)
 
-What an attacker wants, how they would try, what stops them.
+What an attacker wants, how they would try, what stops them. When the feature touches sign-in: the library or identity provider used (SEC-23), where the session or token is kept (SEC-10), the timeouts (SEC-19), and who needs a second factor (SEC-20).
 
 ## 7a. AI features (if the design uses a model)
 

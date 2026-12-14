@@ -62,6 +62,6 @@ Further reading: https://www.systemdesigner.net/fundamentals/human-centric-archi
 - Applies-if: ui
 - Stage: design, code
 - Type: soft (review)
-- Rule: Each screen that loads data is designed and built for four states: loading, empty, error and loaded.
-- Check: Reviewer checks that all four states exist for new screens.
+- Rule: Each screen that loads data is designed and built for four states: loading, empty, error and loaded. Where a result can be incomplete or can change after it was shown (some items could not be loaded or confirmed, a price or an availability changed), the screen says so plainly instead of showing the old value.
+- Check: Reviewer checks that all four states exist for new screens, and the partial or changed state where it can occur.
 - Why: Generated UI code reliably covers the happy state and forgets the other three.

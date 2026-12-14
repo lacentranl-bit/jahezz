@@ -23,6 +23,8 @@ paths:
 - Confirm a write to the user only after it is in the database. A cache is never the only copy (SCL-07).
 - No query inside a loop over results (PRF-07).
 - Tier M and L: a read that follows the user's own write, or that guards a decision, goes to the primary and not to a copy (SCL-08).
+- An estimate and a confirmed value are different types, never one cached object. A commitment uses the owner's confirmed value (DAT-19).
+- Tier M and L, or a derived copy in use: a search index, read model or projection records the source version it applied, is compared with its source, and can be rebuilt from nothing (DAT-20).
 - Tier M and L, or assurance high: every stored file has a row that owns it, and deletion works from that row and reaches the file (DAT-16).
 
 Details and checks: `node scripts/guardrails.mjs list --checks --area DAT`

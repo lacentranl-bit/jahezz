@@ -16,8 +16,8 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-observabil
 - Tiers: S M L
 - Stage: design
 - Type: soft (review)
-- Rule: Each critical path exposes latency as percentiles, traffic, failed outcomes, and the saturation of its tightest resource (queue age, pool wait, CPU). Tier S may limit this to failed outcomes and latency.
-- Check: Reviewer finds the four signals named in the design.
+- Rule: Each critical path exposes latency as percentiles, traffic, failed outcomes, and the saturation of its tightest resource (queue age, pool wait, CPU). Tier S may limit this to failed outcomes and latency. A path that reads from a copy (a cache filled ahead of use, a search index, a read model) or consumes events also exposes freshness: the age of the oldest change not yet applied, with an alert on it.
+- Check: Reviewer finds the four signals named in the design, and the freshness signal for each copy and each consumer.
 - Why: One healthy number can hide a failing one. The four together distinguish load, failure and saturation.
 
 ### OBS-03 Alerts are on user-visible symptoms, with an owner
