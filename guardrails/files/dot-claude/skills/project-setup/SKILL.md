@@ -38,8 +38,9 @@ Round 4, the structure and the technology:
 - Which domains or modules does the product have, which of them are optional, and which depends on which? This becomes the module map. Propose one from what you have heard and let the person correct it.
 - Architecture style. Propose the default for the tier (a modular monolith on S and M) with the trade-off in two sentences, and let the person choose. Their choice is recorded as a decision.
 - Layers and tiers. Walk through the three questions in "Choosing layers and tiers" in the profile: logical or physical, strict or relaxed, and which layers. Propose the defaults and name the condition that would change each.
-- What does the product already run beyond one application and one database: a shared cache, a message broker, a delivery network, an API gateway, stored files, more than one instance? These become the `components` line, from the list in "Choosing the components".
+- What does the product already run beyond one application and one database: a shared cache, a message broker, a delivery network, an API gateway, stored files, more than one instance, self-contained tokens such as JWT, a search index or another copy of the data? These become the `components` line, from the list in "Choosing the components".
 - Is this a new code base or an existing one? For an existing one, the hard rules that cannot pass yet start from a recorded baseline that may only fall (GOV-09).
+- Sign-in: the framework's own session, a maintained library, or an identity provider (SEC-23)? Who counts as a privileged account and needs a second factor (SEC-20)? Propose the session timeouts and the failed-attempt limit from the table under "Choosing assurance". The choice of sign-in is recorded as a decision.
 - Stack: language, framework, datastore, data access tool, hosting. Propose a default from what is in the repository, or the simplest mainstream choice for the tier if the repository is empty.
 - The three to five user journeys that must always work.
 

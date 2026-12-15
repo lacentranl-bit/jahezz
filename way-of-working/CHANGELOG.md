@@ -1,5 +1,9 @@
 # Changelog: way of working
 
+## 0.5.2 (2026-12-14)
+
+The design template asks for the work per request and the busiest share in the load estimate (SCL-16), the owner and confirmation point of each value shown from a copy (DAT-19), the comparison and rebuild of each derived copy (DAT-20), the order of degradation (REL-03), and the sign-in choices in the threat model (SEC-10, SEC-19, SEC-20, SEC-23).
+
 ## 0.5.1 (2026-12-13)
 
 The workflow's accept stage includes a person's keyboard and screen-reader pass when screens changed (ACC-01). The session rules, the release and operations persona and the UX designer reflect that agents hold no production credentials (DLV-09) and that a clean automated accessibility scan is not proof. The README describes the plugin commands and the decision guide.

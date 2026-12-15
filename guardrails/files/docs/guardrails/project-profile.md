@@ -44,6 +44,9 @@ Start from the defaults below and change a number only with a reason. A target t
 - load-test-multiple: ?
 - restore-drill-interval: ?
 - deleted-record-retention: ?
+- session-idle-timeout: ?
+- session-absolute-timeout: ?
+- failed-sign-in-limit: ?
 - monthly-cost-ceiling-prod: ?
 - monthly-cost-ceiling-nonprod: ?
 - provisional: ?
@@ -132,7 +135,7 @@ The tier is the default, not a limit. When a project shows the signs of a situat
 | `replica` | A copy of the database that is read from, or a standby | `read-replica`, `availability-setup` |
 | `partition` | A partitioned table, or tables moved to their own database | `partitioning` |
 | `shard` | Data split across database servers | `sharding` |
-| `multi-writer` | More than one copy that accepts writes | none yet |
+| `multi-writer` | More than one copy that accepts writes | `multi-writer` |
 | `cdn` | A content delivery network, or code at the edge | `cdn` |
 | `autoscaling` | The number of instances changes by itself | `autoscaling` |
 | `multi-instance` | More than one instance of the application runs | `scheduled-jobs` |
@@ -142,6 +145,8 @@ The tier is the default, not a limit. When a project shows the signs of a situat
 | `gateway` | An API gateway in front of the product's APIs | `inbound-gateway` |
 | `outbound-gateway` | One place for calls to outside services | `outbound-gateway` |
 | `file-storage` | Files that users upload or the product generates | `file-uploads` |
+| `token` | Self-contained tokens such as JWT, the product's own or an identity provider's | `token-verification`, `sign-in` |
+| `derived-copy` | A copy of data in another store or shape: a search index, a read model, a projection fed by events | `derived-copies`, `read-model` |
 
 ## Choosing assurance
 
@@ -152,6 +157,15 @@ One "high" answer makes the project high. This follows the OWASP verification le
 | Who relies on it | Staff or a pilot group. A mistake is an inconvenience | Paying customers or the public. A mistake costs trust, money or legal exposure |
 | Data | No personal data, or staff data only | Customers' personal data, or anything financial, legal, medical or about children |
 | AI | None, or convenience only | People rely on the AI's output to understand or decide something |
+
+Assurance also sets the sign-in targets (SEC-19, SEC-20, SEC-22). The timeouts are taken from the ranges in the OWASP session guidance; the limit of failed attempts is this package's proposal (`node scripts/guardrails.mjs guide session-lifecycle`).
+
+| Target | Standard | High |
+|---|---|---|
+| `session-idle-timeout` | 30 minutes | 5 minutes for the sensitive parts, at most 15 elsewhere |
+| `session-absolute-timeout` | 8 hours | 4 hours |
+| `failed-sign-in-limit` | 10 attempts, then a growing delay | 5 attempts, then a growing delay or a lock |
+| Second factor | Privileged accounts | Every user |
 
 ## Defaults by scale tier
 

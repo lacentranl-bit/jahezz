@@ -83,8 +83,8 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Applies-if: ui
 - Stage: code
 - Type: hard (test)
-- Rule: Session cookies are HttpOnly, Secure and SameSite. A Content Security Policy is set. State-changing requests are protected against cross-site request forgery.
-- Check: Test inspects response headers and cookie attributes on a representative page.
+- Rule: Session cookies are HttpOnly, Secure and SameSite. No session identifier or token is kept in the browser's local or session storage, where any script on the page can read it. A Content Security Policy is set. State-changing requests are protected against cross-site request forgery.
+- Check: Test inspects response headers and cookie attributes on a representative page, and finds no token in the browser's storage after sign-in.
 - Why: These headers remove whole classes of attack for a few lines of configuration.
 
 ### SEC-11 Independent security test before going public
@@ -154,3 +154,44 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Rule: Files that users upload or the product generates are kept in private storage: no public listing, and no address that works without a permission check. A file is handed out by the application after that check, or through a link that expires within minutes. An upload is checked on the server for its size and its real type, stored under a generated name, and never executed or served as a page from the application's own address. A multi-tenant product keeps the tenant in the storage path and in the check. With assurance high, an upload is scanned before another user can open it.
 - Check: Test requests a stored file without permission, as another tenant, and with an expired link, and expects a refusal each time. Test uploads a file that is too large and a file whose content does not match its name, and expects both to be refused.
 - Why: A storage location readable by anyone who has the address is the most common way customer documents end up public.
+
+### SEC-19 A session is unguessable, renewed, limited in time and ended on the server
+- Tiers: S M L
+- Stage: design, code
+- Type: hard (test)
+- Rule: A session identifier comes from a cryptographically secure random generator, with at least 64 bits of entropy, and at least 128 bits long when the application generates it itself. It is replaced at sign-in and at every change of privilege, and the old one stops working. A session ends after the idle timeout and after the absolute timeout in the profile, both enforced on the server. Sign-out, a password change and a revocation by an administrator end the session on the server, not only in the browser.
+- Check: Test signs in and asserts a new identifier; signs out and asserts the old identifier is refused; replays an identifier after the idle timeout and expects a refusal.
+- Why: An identifier that survives sign-in can be planted by an attacker beforehand, and one that never expires stays useful long after it is stolen (guide: session-lifecycle).
+
+### SEC-20 Privileged accounts sign in with a second factor
+- Tiers: S M L
+- Stage: design, code
+- Type: hard (test)
+- Rule: Administrators, support staff who can see customer data, and anyone who can change permissions, billing or security settings sign in with a second factor. When assurance is high, every user does, at sign-in or at the latest before a sensitive action. A text message is never the only factor offered, a phishing-resistant factor (a passkey or a security key) is offered where the platform supports it, and the recovery from a lost factor is not a way around it. Where sign-in is delegated to an identity provider, this is set and verified there.
+- Check: Test signs in to a privileged account with a password alone and expects no privileged session. Reviewer finds the recovery path in the design.
+- Why: A password alone is the weakest point of most products. A regulator named missing multi-factor authentication among the failures behind a breach of 25 million people's data (guide: multi-factor).
+
+### SEC-21 A self-contained token is verified strictly and trusted briefly
+- Tiers: L
+- Component: token
+- Stage: design, code
+- Type: hard (test)
+- Rule: Where the product issues or accepts self-contained tokens (such as JWT): the verifier allows a fixed list of algorithms and never takes the algorithm from the token itself; a service that only verifies holds a public key, never a key that can sign; issuer, audience and expiry are checked on every request; the lifetime is minutes, and a longer session uses a refresh token that is replaced at each use; the payload holds no secret, because anyone holding the token can read it; and an action that depends on a permission that may have been withdrawn checks the current state, not the copy in the token.
+- Check: Test presents a token with no signature, with a changed algorithm, with the wrong audience and after its expiry, and expects a refusal each time.
+- Why: A token cannot be taken back before it expires, and the published attacks on tokens start from a verifier that believes what the token says about itself (guide: token-verification).
+
+### SEC-22 Sign-in gives nothing away and resists guessing
+- Tiers: S M L
+- Stage: design, code
+- Type: hard (test)
+- Rule: Sign-in, password reset and registration answer the same way whether or not the account exists. Failed attempts are counted per account, not only per address, and are slowed or locked after the limit in the profile. Changing a password, an e-mail address or a second factor asks for the current credentials again. Passwords of at least 64 characters are accepted, with no rules on their composition; the minimum length is 8 with a second factor and 15 without; known breached passwords are refused. Where sign-in is delegated to an identity provider, these are settings of that provider and are verified there.
+- Check: Test compares the answers for an existing and a non-existing account at sign-in and at reset; exceeds the limit of failed attempts and expects a delay or a lock; changes the e-mail address without the current password and expects a refusal.
+- Why: An answer that differs for a known account tells an attacker which accounts exist, and a limit per address does nothing against attempts spread over many addresses (guide: login-hardening).
+
+### SEC-23 Sign-in is not home-made
+- Tiers: S M L
+- Stage: design
+- Type: soft (review)
+- Rule: Sign-in, session handling, password storage and token verification use the framework's own mechanism, a maintained library, or an identity provider through a standard protocol (OpenID Connect, OAuth 2.0, SAML, passkeys). The product does not implement its own session scheme, token format or cryptography. The choice is a recorded decision (GOV-02).
+- Check: Reviewer finds the library or provider named in the design, and no custom cryptographic or token code in the change.
+- Why: The mistakes in this area are well known and already fixed in the maintained libraries. Teaching material reviewed for the guide got signing, encryption and token storage wrong (guide: sign-in).

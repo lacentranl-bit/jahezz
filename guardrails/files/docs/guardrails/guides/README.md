@@ -56,7 +56,8 @@ The scale tier says what a project needs by default. It does not forbid anything
 Every rule is named by at least one decision, and `guide --coverage` groups all rules by their basis: published sources, course material only, or this package's own proposal. Three limits are worth knowing:
 
 - **A rule named by a sourced entry is not proven by it.** The entry shows that the situation is real and which options exist. The exact wording and the thresholds of a rule are still a choice; the Strength line says where.
-- **Some entries rest on course material only**: more than one writable copy, isolation levels and guarded writes, browser protections, health checks, the index behind retrieval, and the records kept about AI outcomes. No case study or incident was researched for them.
+- **Some entries rest on course material only**: more than one writable copy, isolation levels and guarded writes, browser protections, health checks, the index behind retrieval, the records kept about AI outcomes, the access models (roles, attributes, policies), and the comparison of a derived copy with its source. No case study or incident was researched for them.
+- **Teaching material can be wrong.** Three outside case studies were checked against the guide. One video recommended keeping a sign-in token in the browser's local storage and described signing as encryption; the standards say otherwise, so the standards were followed and the contradiction is recorded with the source (`video-auth` in `sources.md`). This is why course material gives options and never proof.
 - **Laws are quoted, not interpreted.** The entries on personal data, erasure, accessibility and AI disclosure quote the text or a regulator's or law firm's account. Whether and how a law applies to a product is for a qualified person to decide.
 
 The sources were read through extracted summaries of each page, not line by line. Before relying on a figure, open its link.

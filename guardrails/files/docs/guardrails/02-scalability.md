@@ -136,7 +136,7 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 - Tiers: M L
 - Stage: design
 - Type: soft (review)
-- Rule: Before choosing components, the design estimates what it must carry over the next twelve months, starting from the profile's targets: requests per second at peak, concurrent users, the rows and the bytes added each month, and the storage that adds up to. Rough figures with a stated margin are enough. Each capacity choice in the design refers to one of these numbers.
+- Rule: Before choosing components, the design estimates what it must carry over the next twelve months, starting from the profile's targets: requests per second at peak (daily volume times a stated peak factor), concurrent users, the rows and the bytes added each month, and the storage that adds up to. It also states the work one request causes downstream (rows read, items scored, calls fanned out), because that multiplies the load on the next stage, and the share of the load that the busiest tenant, key or region can take. Rough figures with a stated margin are enough. Each capacity choice in the design refers to one of these numbers.
 - Check: Reviewer finds the estimate in the design doc, and the number behind each capacity choice.
 - Why: Ten minutes of arithmetic shows whether the data fits one database for ten years or outgrows it in six months. Either answer changes the design.
 

@@ -163,3 +163,20 @@ Note: these rules make privacy obligations enforceable. They do not decide what 
 - Rule: An operation that changes more than one system (two modules with their own data, the database and a payment provider, the database and a mail or file service) is a sequence of steps that each commit on their own. For each step the design says what happens when a later step fails: the later step is retried until it succeeds, so it must be safe to repeat (BND-05), or the earlier steps are undone by a compensating action. The progress of the operation is stored, so that it can be resumed or found after a crash. No transaction is held open across systems (DAT-02), and there is no two-phase commit across services.
 - Check: Reviewer finds, for each such operation, what happens when each step fails. A test fails a later step and asserts the retry or the compensation.
 - Why: Money taken with no order saved is not an edge case. It is what happens every time the second step fails, unless the design says otherwise.
+
+### DAT-19 An estimate never becomes a commitment
+- Tiers: S M L
+- Stage: design, code, review
+- Type: hard (test)
+- Rule: A value read from a copy or produced by a prediction (a cached price, an availability projection, a balance in a read model, a model's estimate) may be shown as an indication. Before it is presented as final or acted on (a booking, an order, a payment, a quote), the module that owns the fact confirms it, and the confirmed value carries a version and, where it can change, an expiry. In the code an estimate and a confirmed value are different types, and they are never stored together in one cached object.
+- Check: Test changes the owner's value after the copy was built, then starts the commitment, and expects the owner's value or a refusal, never the stale one.
+- Why: A results page built from yesterday's prices is acceptable. A checkout that charges yesterday's price is a financial and a legal problem (guide: estimate-or-authority).
+
+### DAT-20 A derived copy can be rebuilt and is checked against its source
+- Tiers: M L
+- Component: derived-copy
+- Stage: design, review
+- Type: soft (review)
+- Rule: Every copy derived from another store (a search index, a read model, a projection fed by events, a cache filled ahead of use) records which version of the source it has applied. The design says how the copy is compared with its source and repaired, and how it is rebuilt from the source from nothing. Delivery of every event is never assumed.
+- Check: Reviewer finds the comparison and the rebuild procedure in the design. The rebuild has been run once before launch.
+- Why: An event that was lost or applied twice leaves a copy quietly wrong, and without a comparison nobody finds out until a user does (guide: derived-copies).

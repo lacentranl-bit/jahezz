@@ -58,17 +58,20 @@
 
 ### sign-in: How users and services prove who they are
 - Signs: the product has users who log in, or services that call each other.
-- Try first: a server-side session, when one application owns both the browser side and the server, immediate logout matters and requests already reach shared session state [sd-jwt].
+- Try first: the framework's own server-side session in an HttpOnly, Secure, SameSite cookie, or an identity provider through a standard protocol. Not a scheme of your own [owasp-authentication] [owasp-session].
 - Options:
-  - **Server-side session**: the server can end it at once [sd-jwt].
-  - **Self-contained token (JWT)**: for independently operated services that need portable claims. It stays usable until it expires unless every verifier checks its state, which adds a network dependency. Revoking the refresh token does not remove access tokens already issued [sd-jwt].
+  - **Server-side session**: the server looks up who is asking on every request, so it can end a session at once [owasp-session] [video-auth].
+  - **Self-contained token (JWT)**: for independently operated services that need portable claims. It stays usable until it expires unless every verifier checks its state, which adds a network dependency [sd-jwt] [video-auth]. See token-verification.
+  - **An identity provider**: OpenID Connect for consumer and mobile sign-in and single sign-on, on top of OAuth 2.0; SAML for enterprises with an existing directory and for business-to-business; Kerberos and LDAP inside a corporate network [medium-auth].
   - **OAuth flow by kind of client**: authorisation code with PKCE for a server-rendered web application, a single-page application and a native application; client credentials for one service acting as itself. The implicit and password grants are rejected for new designs [sd-oauth2].
-  - **Where a browser keeps a token**: behind a backend that holds it for the browser, in an HttpOnly cookie with protection against cross-site request forgery, or in memory. The token format does not make browser storage safe [sd-jwt]. For a single-page application the lesson prefers the backend that holds the token [sd-oauth2].
-- Not when: "Choose JWT only when a defined protocol profile requires portable claims across trust boundaries" and you can operate its validation, key rotation and revocation. Otherwise prefer a server-side session [sd-jwt].
+  - **Certificates on both sides** for one system calling another [medium-auth]. See service-trust.
+  - **Where a browser keeps a session or a token**: an HttpOnly cookie, or a backend that holds the token for the browser [owasp-session] [sd-oauth2].
+  - **Before moving away from a session for load**: one read of the session per request is the price of ending a session at once. Measure it first; a lookup by key is cheap, and a cache in front of it is a smaller step than a change of sign-in model. This is this package's conclusion from SCL-01.
+- Not when: a token or session identifier in the browser's local or session storage. "Do not store session identifiers in local storage as the data is always accessible by JavaScript" [owasp-html5] [owasp-session]. Teaching material that recommends local storage to avoid forged requests trades that risk for theft of the token by any script on the page [video-auth]. And: "Choose JWT only when a defined protocol profile requires portable claims across trust boundaries" [sd-jwt].
 - By scale: S and M a session, or the standard flow of the identity provider in use. L per trust boundary.
-- Evidence: [sd-jwt] [sd-oauth2] [owasp-top10] [owasp-api-top10]
-- Strength: course material for the options. Two industry lists name authentication failures among the most common weaknesses. No case study was researched.
-- Rules: SEC-12, SEC-10, SEC-15
+- Evidence: [owasp-session] [owasp-html5] [owasp-authentication] [owasp-top10] [owasp-api-top10] [sd-jwt] [sd-oauth2] [medium-auth] [video-auth]
+- Strength: reference guidance from a standard body for the default and for what not to do; course material for the list of protocols and flows. No case study was researched.
+- Rules: SEC-12, SEC-10, SEC-15, SEC-23
 
 ### authorisation: Who may do what
 - Signs: any endpoint that returns or changes something that belongs to someone.
@@ -162,3 +165,80 @@
 - Evidence: [sd-web-security] [sd-jwt]
 - Strength: course material only. No standard or incident was researched for this entry.
 - Rules: SEC-10
+
+### session-lifecycle: The life of a session
+- Signs: the product keeps users signed in.
+- Try first: the framework's session handling with its defaults checked against the list below.
+- Options: these are requirements, not alternatives [owasp-session]:
+  - **Unguessable**: from a cryptographically secure random generator, with at least 64 bits of entropy; at least 128 bits long when the application generates the identifier itself.
+  - **Renewed**: a new identifier after sign-in and after any change of privilege, such as a password or role change, and the old one destroyed. Otherwise an attacker can plant an identifier before the user signs in.
+  - **Limited in time**: an idle timeout (2 to 5 minutes for high-value applications, 15 to 30 minutes for low-risk ones) and an absolute timeout (4 to 8 hours for someone working a full day), both enforced on the server.
+  - **Ended on the server**: sign-out invalidates the session on the server. Deleting the cookie is not enough.
+  - **Kept in a cookie**: HttpOnly so scripts cannot read it, Secure so it travels only over HTTPS, SameSite as an extra defence against forged requests, not as a replacement for the usual protection.
+- Not when: the timeouts are relaxed because a product is small. The standard sets them by the value of what is protected, not by the size of the service.
+- By scale: every scale. The timeouts follow assurance: the long end for standard, the short end for high.
+- Evidence: [owasp-session] [owasp-html5]
+- Strength: reference guidance from a standard body. The timeout ranges are its examples; the values in the profile are a choice within them.
+- Rules: SEC-19, SEC-10
+
+### multi-factor: A second factor at sign-in
+- Signs: the product has accounts whose takeover would hurt: administrators, staff who see customer data, or users with money, health or legal data.
+- Try first: a second factor for every privileged account.
+- Options:
+  - **When to ask**: always; as the user's choice; by risk, when the device, place or behaviour is unusual; or stepped up, only before a sensitive operation [medium-auth]. The standard asks for it at sign-in, for sensitive actions such as changing a password, an e-mail address or the second factor itself, and for privileged users [owasp-mfa].
+  - **Passkey or security key**: the strongest, and resistant to phishing; a key can be lost [owasp-mfa] [medium-auth].
+  - **Code from an authenticator application**: cheap and based on a standard, works offline; can be phished and is lost with the device [owasp-mfa].
+  - **Text message or voice call**: restricted, because a telephone number can be taken over or the message intercepted [owasp-mfa].
+  - **Recovery from a lost factor**: single-use codes issued at set-up, a second enrolled factor, or a rigorous identity check. It must not become the way around the second factor, and no single method is best [owasp-mfa].
+- Not when: a text message is the only factor offered.
+- By scale: privileged accounts on every scale. All users when assurance is high.
+- Evidence: [owasp-mfa] [ftc-uber] [medium-auth]
+- Strength: reference guidance from a standard body, and one regulator's account of a breach where a second factor was missing. The figure of 99.9% of account compromises prevented is Microsoft's, quoted by the guidance and not read at its source.
+- Rules: SEC-20, SEC-22
+
+### token-verification: Accepting a self-contained token
+- Signs: the product issues or accepts self-contained tokens such as JWT, its own or an identity provider's.
+- Try first: the identity provider's or the framework's verifier, configured with a fixed algorithm.
+- Options: these are requirements once tokens are in use:
+  - **The verifier decides the algorithm**: published attacks include a token accepted with no signature, and a token relabelled so that a public key is used as a shared secret [rfc8725].
+  - **A key pair, not a shared secret, across services**: with a shared secret every service that can verify a token can also forge one. An asymmetric algorithm is preferred, so that a verifier holds only the public key [medium-auth] [rfc8725].
+  - **Issuer, audience and expiry checked**, and the whole token rejected if any check fails [rfc8725].
+  - **A lifetime of minutes**, 15 to 30 in the course material, with a refresh token replaced at each use [medium-auth].
+  - **Nothing secret in the payload**: it is encoded, not encrypted [medium-auth].
+  - **A stale permission**: a role copied into a token stays valid until the token expires, so an action that must respect a withdrawn permission checks the current state [video-auth] [sd-jwt].
+- Not when: tokens are chosen to save one database read per request, without a measurement; see sign-in.
+- By scale: S and M only where an identity provider issues them. L per trust boundary.
+- Evidence: [rfc8725] [sd-jwt] [medium-auth] [video-auth]
+- Strength: a published standard for the verification rules; course material for the lifetime and for the choice of algorithm.
+- Component: token
+- Rules: SEC-21, SEC-06
+
+### login-hardening: Making sign-in hard to attack
+- Signs: the product has a sign-in, a password reset or a registration form.
+- Try first: the settings of the identity provider or the library in use, checked against the list below.
+- Options: these are requirements [owasp-authentication]:
+  - **The same answer for a known and an unknown account**, at sign-in ("Login failed; Invalid user ID or password"), at reset and at registration.
+  - **Failed attempts capped per account**, not per address, with an optional growing delay. A CAPTCHA is an extra layer and not prevention.
+  - **Current credentials asked again** before a change of password or e-mail address and before a sensitive transaction. No security questions.
+  - **Long passwords allowed**: a minimum of 8 characters with a second factor and 15 without, at least 64 accepted, every character allowed, no rules on composition, known breached passwords refused.
+  - **An established protocol or a maintained library**: an application should not store its users' passwords itself where OAuth, OpenID Connect, SAML or passkeys can do the job.
+- Not when: protection is left out because a service is small or unlikely to be attacked. Automated attacks do not choose by size.
+- By scale: every scale.
+- Evidence: [owasp-authentication] [owasp-mfa] [owasp-top10]
+- Strength: reference guidance from a standard body. The number of failed attempts in the profile is this package's proposal; the guidance gives none.
+- Rules: SEC-22, SEC-13, SEC-23
+
+### access-model: Roles, attributes or policies
+- Signs: more than one kind of user, or permissions that depend on who owns a record.
+- Try first: a small set of roles, checked on the server in one place, plus the check on the record itself.
+- Options:
+  - **Roles**: a user has roles and a role has permissions. Simple to explain and to audit [medium-auth].
+  - **Attributes**: a rule over attributes of the user, the record and the context, such as the department, the owner or the time [medium-auth].
+  - **Policies**: rules kept apart from the code and evaluated by an engine, as cloud platforms do for their own resources [medium-auth].
+  - **Scopes**: what a token may do on someone's behalf, in OAuth 2.0 [medium-auth].
+- Not when: the model is expected to do the work of the check per record. Whatever the model, missing checks on the individual object are the first weakness in the industry list for APIs [owasp-api-top10].
+- By scale: S roles. M roles plus ownership. L attributes or policies where the roles have multiplied.
+- Evidence: [medium-auth] [owasp-api-top10] [owasp-top10]
+- Strength: course-level material for the models; no primary source was read for them, and the answer per scale is this package's proposal. The warning rests on an industry list.
+- Rules: SEC-02, SEC-14, SEC-06
+

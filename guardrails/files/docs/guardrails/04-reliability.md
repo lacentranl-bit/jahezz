@@ -24,8 +24,8 @@ Background: https://www.systemdesigner.net/fundamentals/reliability-availability
 - Assurance: high
 - Stage: design
 - Type: soft (review)
-- Rule: For each external dependency the design says what the user sees when it is slow or down. Optional features degrade. Anything protecting a business invariant (payment, entitlement, legal state) fails closed.
-- Check: Reviewer finds a fallback line per dependency.
+- Rule: For each external dependency the design says what the user sees when it is slow or down. Optional features degrade. Anything protecting a business invariant (payment, entitlement, legal state) fails closed. The design gives the order of degradation: what is dropped first under pressure, and what is never dropped. An optional feature on a critical path can be switched off without a deploy, and the switch has been tried.
+- Check: Reviewer finds a fallback line per dependency, the order of degradation, and the switch for each optional feature on a critical path.
 - Why: Failure behaviour chosen in advance is a product decision. Failure behaviour discovered in production is an incident.
 
 ### REL-04 Cascades are contained

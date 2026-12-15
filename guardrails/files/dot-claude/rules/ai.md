@@ -18,5 +18,6 @@ paths:
 - Code written by a model runs only in a sandbox with no credentials (AIG-04).
 - Send a provider only the personal data the data register allows (AIG-05).
 - Prompts and index settings are versioned files. Changing one runs the evaluation set (AIG-06, AIG-12).
+- A ranking, pricing or scoring model records its model and feature version with each outcome, and a new version reaches a bounded share first, judged on the outcome it is meant to improve (AIG-03, AIG-06).
 
 Details and checks: `node scripts/guardrails.mjs list --checks --area AIG`

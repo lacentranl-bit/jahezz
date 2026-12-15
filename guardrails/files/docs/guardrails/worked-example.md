@@ -36,6 +36,9 @@ The lesson of this profile: small load does not mean few rules. Scale keeps the 
 | Keep the backups in the same account, it is simpler | What destroys the original, and does it reach the backup too? (REL-12) | A leaked credential or a wrong delete command would. So backups go to a separate account, locked against deletion, with the stored files included | Nothing. This holds at any size |
 | Take the payment, then save the order | What if the second step fails? (DAT-18) | The customer has paid for nothing. So the order is saved first as pending, the payment call is safe to repeat, and a job finishes or refunds what is left halfway | An operation that touches only one system |
 | Design for a hundred concurrent users from the start | What is the load in the next twelve months? | Under ten. Test at today's peak with headroom, keep the application stateless, and write down the growth trigger (SCL-01, SCL-02) | The growth trigger fires |
+| Keeping the sign-in token in the browser's local storage, because a tutorial said it avoids forged requests | What does the standard say? (SEC-10, SEC-23) | It trades forged requests for theft by any script on the page. The framework's session in an HttpOnly cookie, with its forgery protection on | Nothing: this is not a question of scale |
+| Showing the price from the search results at checkout | Who owns the price, and is this copy confirmed? (DAT-19) | The search result is an estimate. Checkout reads the price from its owner, and the screen says so if it changed | Nothing: every scale confirms before a commitment |
+| Administrators signing in with a password only, for now | Whose account would hurt most if taken over? (SEC-20) | A second factor for every privileged account from the first release | Nothing: privileged accounts need it on every scale |
 
 ## The pattern behind the answers
 

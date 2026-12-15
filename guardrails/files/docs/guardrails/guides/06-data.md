@@ -125,3 +125,34 @@
 - Evidence: [dora-version-control]
 - Strength: a research programme's finding for versioning the scripts; the rest is this package's proposal.
 - Rules: DAT-05, DLV-07
+
+### estimate-or-authority: Showing a value that may be out of date
+- Signs: a screen shows a price, an availability, a balance, a stock level or a status that comes from a cache, a search index, a read model or a prediction, and the user can act on it.
+- Try first: read the value from its owner at the moment the user commits. On one database this costs nothing extra.
+- Options:
+  - **Estimate for browsing, confirmation before commitment**: Airbnb's retrieval works on the previous day's price and availability, and "a final post-filter refreshes accurate pricing and availability" before results return [airbnb-retrieval-2026].
+  - **Three kinds of data kept apart**: a ranking score, an availability decision and a price quote are different things, and one cached object must not carry all three, or an approximate value crosses into a commitment [sd-airbnb-case].
+  - **A confirmed value with a version and an expiry**: a quote states which version it is and until when it holds, so a later step can tell whether it is still valid [sd-airbnb-case].
+  - **A suggestion and a decision kept apart**: Airbnb's pricing model suggests a nightly price, and the host stays in control within a minimum and a maximum of their own [airbnb-pricing-2018].
+  - **Honest change**: when confirmation removes a result or changes a price, the screen says that it changed [sd-airbnb-case].
+- Not when: the owner cannot answer. Then omit the value, retry, or mark it as an estimate that cannot be acted on. Never substitute an unlabelled stale value [sd-airbnb-case].
+- By scale: every scale. S confirms in the same database transaction. M and L confirm with the owning module or service.
+- Evidence: [airbnb-retrieval-2026] [airbnb-pricing-2018] [sd-airbnb-case]
+- Strength: one company's published design for the confirmation before results return, and a paper summary for suggestion against decision; course material for the three kinds of data and the versioned quote.
+- Rules: DAT-19, SCL-08, REL-03, ACC-07, AIG-01
+
+### derived-copies: Keeping a search index, a read model or a projection honest
+- Signs: the product keeps a copy of data in another shape or store: a search index, a read model, a projection fed by events, a cache filled ahead of use.
+- Try first: no copy. A query on the primary store with the right index (see indexing and read-model).
+- Options:
+  - **A rebuildable projection**: the copy can be thrown away and built again from the source [azure-materialized-view].
+  - **Version applied**: each copy records the version of the source it has applied, so the two can be compared [sd-airbnb-case].
+  - **Reconciliation**: a job compares the copy with its source and repairs the gaps, "instead of assuming event delivery is perfect" [sd-airbnb-case].
+  - **Freshness as its own signal**: the age of the oldest change not yet applied, per copy and per consumer. A high cache hit rate can hide unacceptable staleness [sd-airbnb-case].
+  - **Deletion reaches the copy**: see erasure.
+- Not when: the copy is treated as the record. A search index must not become the booking database [sd-airbnb-case].
+- By scale: S none. M a prepared view or an index kept in the primary store. L separate stores with reconciliation.
+- Evidence: [azure-materialized-view] [sd-airbnb-case]
+- Strength: reference guidance for the rebuildable copy. The version applied, the reconciliation and the freshness signal rest on course material only.
+- Component: derived-copy
+- Rules: DAT-20, OBS-02, AIG-12, DAT-09

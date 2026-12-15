@@ -179,3 +179,19 @@
 - Strength: one case study at very large scale and course material. Shopify's 150% is the only published multiple found; the multiples in the profile are this package's proposal.
 - Own proposal: PRF-02
 - Rules: SCL-04, PRF-02, SCL-16
+
+### staged-search: Searching and ranking a large catalogue
+- Signs: users search a catalogue too large to score in full for every request, and the order of results matters to the business.
+- Try first: one query on the primary store with filters and an index, ordered by a simple rule.
+- Options:
+  - **Stages that narrow**: a cheap first stage scores a broad set and passes a shrinking set to heavier stages. At Airbnb the first stage scores tens of thousands of homes and each later stage sees fewer [airbnb-retrieval-2026].
+  - **Work per request as the capacity number**: the load on the ranking stage is requests times candidates. In the course's example, 6,000 searches a second with 800 candidates each are 4.8 million scores a second [sd-airbnb-case]. The figures are the course's illustration.
+  - **Peak from daily volume**: average rate times a peak factor (5 in the course's example), and the share one hot region can take, because demand concentrates [sd-airbnb-case].
+  - **Stability over the best score**: Airbnb chose an index type with lower recall because it stayed stable under filters and frequent updates and used less memory [airbnb-retrieval-2026].
+  - **A scorer built for the deadline**: Airbnb wrote its own scorer to meet "the strict latency requirement of search" [airbnb-search-2018].
+  - **Confirmation at the end**: see estimate-or-authority.
+- Not when: a separate search system is added before the primary store's own search has been measured and found short (DAT-14).
+- By scale: S and M the primary store's search. L a separate index with stages.
+- Evidence: [airbnb-retrieval-2026] [airbnb-search-2018] [sd-airbnb-case]
+- Strength: two papers by one company at very large scale; course material for the arithmetic. No source was found for a threshold at which stages become necessary.
+- Rules: SCL-16, DAT-14, PRF-01, SCL-01, GOV-08
