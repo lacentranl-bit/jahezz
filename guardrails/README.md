@@ -1,6 +1,6 @@
 # Guardrails package
 
-What must be true of the product, whoever writes the code. 160 rules in thirteen areas, a profile that decides which apply, a decision guide that says when each option fits and what each rule rests on, a script that lists and checks them, and a hook that blocks the violations that must never happen.
+What must be true of the product, whoever writes the code. 165 rules in thirteen areas, a profile that decides which apply, a decision guide that says when each option fits and what each rule rests on, a script that lists and checks them, and a hook that blocks the violations that must never happen.
 
 The full guide is `files/docs/guardrails/README.md`, which is installed into every project.
 
@@ -46,18 +46,18 @@ Outside `files/`, for use as a Claude Code plugin and for installing:
 
 ## Measured
 
-Active rules out of 160, with assurance and flags as shown and no extra components:
+Active rules out of 165, with assurance and flags as shown and no extra components:
 
 | Profile | Active |
 |---|---|
-| S, standard, no flags | 75 |
-| S, standard, all flags | 101 |
-| S, high, all flags | 128 |
-| M, standard, all flags | 153 |
-| L, all flags | 158 |
+| S, standard, no flags | 78 |
+| S, standard, all flags | 105 |
+| S, high, all flags | 133 |
+| M, standard, all flags | 158 |
+| L, all flags | 163 |
 
-A component in use adds its own rules on any scale: a small project that takes on a broker, events, a cache and both gateways goes from 75 to 82.
+A component in use adds its own rules on any scale: a small project that takes on a broker, events, a cache and both gateways goes from 78 to 85.
 
-The decision guide is about 35,700 tokens in total, so nobody loads it whole. Its list of 103 decisions is about 4,300 tokens, `guide --area <PREFIX>` narrows that to one area, and one entry with its sources is 500 to 1,300.
+The decision guide is about 38,800 tokens in total, so nobody loads it whole. Its list of 109 decisions is about 4,700 tokens, `guide --area <PREFIX>` narrows that to one area, and one entry with its sources is 500 to 1,300.
 
-All thirteen cards together are about 26,300 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.
+All thirteen cards together are about 28,500 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.

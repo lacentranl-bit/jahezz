@@ -8,7 +8,7 @@
     {
       "name": "guardrails",
       "source": "./guardrails",
-      "description": "What must be true of the product: 160 rules by scale, assurance and the components in use, a decision guide built on published case studies, a script that reads both, and a guard that blocks what must never happen.",
+      "description": "What must be true of the product: 165 rules by scale, assurance and the components in use, a decision guide built on published case studies, a script that reads both, and a guard that blocks what must never happen.",
       "category": "engineering"
     },
     {

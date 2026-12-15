@@ -5,13 +5,15 @@
 - Try first: shared infrastructure with the tenant on every row and enforced in the data layer.
 - Options:
   - **Everything shared**: lowest cost and one system to maintain. The risks are data leaking between tenants, one tenant's load slowing the others, and an update that affects every customer at once [azure-tenancy].
+  - **Row-level security as the second barrier**: superusers, roles allowed to bypass it and, unless the table is told otherwise, the table's owner are not bound by the policies. A tenant kept in a session variable may not be compatible with a connection pool that shares sessions, so the pooling must be tested [aws-rls]. This package's conclusion: the application connects as a role that does not own the tables, and sets the tenant for one transaction at a time.
+  - **The tenant in the keys**: Citus's guide for multi-tenant schemas makes primary and foreign keys composite by adding the tenant column, and notes that uniqueness per tenant is what such an application needs anyway [citus-tenant-keys]. Citus asks for this so that it can distribute the data. This package takes it for isolation: a foreign key that includes the tenant cannot point at another tenant's row.
   - **Shared application, separate database per tenant**: limits the effect of one tenant on the others' data, but each tenant's database must be deployed and managed automatically [azure-tenancy].
   - **Mixed**: most tenants shared, some dedicated, often for a premium price or a region [azure-tenancy].
   - **Dedicated per tenant**: strongest isolation and gradual rollouts, at low cost efficiency and heavy maintenance. It requires strong automation [azure-tenancy] [azure-stamps].
 - Not when: dedicated deployments are not suitable when "your solution is simple and doesn't need to scale to a high degree" [azure-stamps].
 - By scale: many customers push toward shared; a few customers, or high isolation or compliance needs, push toward dedicated [azure-tenancy]. S and M shared. L mixed.
-- Evidence: [azure-tenancy] [azure-stamps] [notion-sharding]
-- Strength: reference guidance. Notion's choice of the workspace as its shard key shows why the tenant belongs on every row from the first day [notion-sharding].
+- Evidence: [azure-tenancy] [azure-stamps] [notion-sharding] [aws-rls] [citus-tenant-keys]
+- Strength: reference guidance. Setting the tenant per transaction, and using the tenant in the keys for isolation and not only for distribution, are this package's conclusions from that guidance. Notion's choice of the workspace as its shard key shows why the tenant belongs on every row from the first day [notion-sharding].
 - Rules: SEC-03, DAT-12, SEC-12
 
 ### file-uploads: Accepting and serving files
@@ -65,12 +67,13 @@
   - **An identity provider**: OpenID Connect for consumer and mobile sign-in and single sign-on, on top of OAuth 2.0; SAML for enterprises with an existing directory and for business-to-business; Kerberos and LDAP inside a corporate network [medium-auth].
   - **OAuth flow by kind of client**: authorisation code with PKCE for a server-rendered web application, a single-page application and a native application; client credentials for one service acting as itself. The implicit and password grants are rejected for new designs [sd-oauth2].
   - **Certificates on both sides** for one system calling another [medium-auth]. See service-trust.
+  - **Which value identifies a user who comes from an identity provider**: OpenID Connect says the subject and the issuer together are the only claims that can be relied on as a stable, unique identifier, and that the e-mail address, the telephone number and the preferred user name must not be used as one [oidc-core]. Applications that recognised users by the e-mail claim of one large provider could be taken over by anyone who set a victim's address on an account of their own; researchers found this in 2023, and a later study still found it in about one in eleven of the applications it tested [noauth].
   - **Where a browser keeps a session or a token**: an HttpOnly cookie, or a backend that holds the token for the browser [owasp-session] [sd-oauth2].
   - **Before moving away from a session for load**: one read of the session per request is the price of ending a session at once. Measure it first; a lookup by key is cheap, and a cache in front of it is a smaller step than a change of sign-in model. This is this package's conclusion from SCL-01.
 - Not when: a token or session identifier in the browser's local or session storage. "Do not store session identifiers in local storage as the data is always accessible by JavaScript" [owasp-html5] [owasp-session]. Teaching material that recommends local storage to avoid forged requests trades that risk for theft of the token by any script on the page [video-auth]. And: "Choose JWT only when a defined protocol profile requires portable claims across trust boundaries" [sd-jwt].
 - By scale: S and M a session, or the standard flow of the identity provider in use. L per trust boundary.
-- Evidence: [owasp-session] [owasp-html5] [owasp-authentication] [owasp-top10] [owasp-api-top10] [sd-jwt] [sd-oauth2] [medium-auth] [video-auth]
-- Strength: reference guidance from a standard body for the default and for what not to do; course material for the list of protocols and flows. No case study was researched.
+- Evidence: [owasp-session] [owasp-html5] [owasp-authentication] [owasp-top10] [owasp-api-top10] [oidc-core] [noauth] [sd-jwt] [sd-oauth2] [medium-auth] [video-auth]
+- Strength: reference guidance from a standard body for the default and for what not to do; the protocol's own specification and a published vulnerability for the identifying claim; course material for the list of protocols and flows.
 - Rules: SEC-12, SEC-10, SEC-15, SEC-23
 
 ### authorisation: Who may do what
@@ -106,10 +109,11 @@
 - Options:
   - **A deadline for patching**: at Equifax a flaw in a web framework was disclosed on 7 March 2017, and an internal message two days later demanded patching within 48 hours. The system was still unpatched when attackers entered on 13 May. They stayed 76 days and took data on 148 million people. The report blames unclear responsibility and a gap between policy and execution, and calls the breach "entirely preventable" [equifax-house].
   - **A named owner per system**: the same report traces the missed patch to weak accountability and unclear lines of authority, not to a missing policy [equifax-house].
+  - **Supported versions of everything underneath**: the industry list counts software as at risk when it is "vulnerable, unsupported, or out of date", and names the operating system, the server, the database and the runtime environment beside the libraries [owasp-a06].
 - Not when: the scan only reports and nothing blocks.
 - By scale: every scale.
-- Evidence: [equifax-house] [owasp-top10]
-- Strength: one detailed official report of an incident, and an industry list that names vulnerable and outdated components. Pinning through a lock file is this package's proposal.
+- Evidence: [equifax-house] [owasp-top10] [owasp-a06]
+- Strength: one detailed official report of an incident, and an industry list that names vulnerable and outdated components. Pinning through a lock file, and writing down the date support ends, are this package's proposal.
 - Rules: SEC-05, GOV-06
 
 ### service-trust: Trust between services and networks
@@ -242,3 +246,26 @@
 - Strength: course-level material for the models; no primary source was read for them, and the answer per scale is this package's proposal. The warning rests on an industry list.
 - Rules: SEC-02, SEC-14, SEC-06
 
+### staff-access: The operator's own staff and customers' data
+- Signs: support, operations or engineering staff can reach a customer's data in production.
+- Try first: no standing access. Many support questions can be answered from identifiers and from logs that hold no content.
+- Options:
+  - **Access for a task, for a time**: Microsoft describes giving its service engineers temporary access with just enough rights for the task, on a request that states the need and is approved by an authorised manager [ms365-engineer-access].
+  - **The customer approves too**: where a customer has switched that on, a request to reach the customer's own content must also be approved by an administrator of that customer [ms365-engineer-access].
+- Not when: a shared administrator account, or a support role that can open every customer.
+- By scale: S a named person, a reason and an audit record. M and L, or assurance high: requested, limited in time and recorded by the product itself.
+- Evidence: [ms365-engineer-access]
+- Strength: one large provider's own published practice. No incident was researched. What a small team needs is this package's proposal.
+- Rules: SEC-06, OBS-07, SEC-20
+
+### second-approval: Actions that need a second person
+- Signs: one account can, on its own, do something whose mistake or misuse costs money, rights or trust: publish rules or prices, grant a privileged role, release a large payment, export or delete in bulk.
+- Try first: list those actions, and decide for each.
+- Options:
+  - **Approval by a second user, inside the product**: OWASP's verification standard asks that high-value business flows need approval from more than one user, against unauthorised or accidental actions, and places this at its highest level. The summary read for it adds design notes: the approver is not the requester, the approval is bound to the exact request, and a pending approval expires [asvs5-approval].
+  - **A peer, not a board**: for changes to software, DORA's research finds that approval works best as review by a peer during development, and found no evidence that a more formal approval from outside the team lowers the rate of failed changes [dora-change-approval].
+- Not when: everything needs two people. Approval that is asked for everything is given without reading.
+- By scale: S by decision. M and L, or assurance high: the list, and the decision for each action.
+- Evidence: [asvs5-approval] [dora-change-approval]
+- Strength: a verification standard, read through a vendor's summary because the standard's own file could not be opened, and a research programme on software changes. The standard asks for this only at its highest level, so which actions qualify stays the project's choice, and the rule asks for the list and the reasons, not for approval everywhere.
+- Rules: SEC-24, OBS-07

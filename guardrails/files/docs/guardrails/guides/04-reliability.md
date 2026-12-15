@@ -48,12 +48,13 @@
 - Try first: restore the latest backup into an empty environment, today.
 - Options:
   - **Tested restores, monitored backups, a named owner**: the improvements GitLab listed after it lost six hours of production data. It had several backup and replication methods, and none was usable: the regular dumps had been failing silently, and the alert emails were being rejected [gitlab-outage].
+  - **The keys kept apart, and kept**: GitLab's backup leaves out the file that holds the key for the encrypted values in its database. Its documentation says that without that file those values cannot be read, and that the key does not belong in the same place as the backup, because encrypted data stored beside its key is not protected [gitlab-backup-secrets].
   - **Backups out of reach of the production account**: Code Spaces had backups, but an attacker who got into its cloud console deleted the data and the backups together, and the company ceased trading [codespaces].
 - Not when: never skip either.
 - By scale: every scale.
 - Course options: replication of stored files adds a serving location and is not a backup, because a deletion or a corrupt overwrite is replicated too. Versioning and immutable retention are the options that protect against it [sd-object-storage].
-- Evidence: [gitlab-outage] [codespaces]
-- Strength: two published incidents.
+- Evidence: [gitlab-outage] [codespaces] [gitlab-backup-secrets]
+- Strength: two published incidents, and one product's documentation for the keys.
 - Rules: REL-05, REL-12
 
 ### rollout: Releasing a change safely

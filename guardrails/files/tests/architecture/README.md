@@ -21,7 +21,7 @@ Tests that check the structure of the system, not a feature. They turn guardrail
 | SEC-14 | Calls each gated endpoint with the entitlement off, then on | API test generated from the list of entitlements |
 | DAT-12 | Exports and deletes one tenant and asserts a second tenant is unchanged | Integration test against a real database |
 | SEC-02 | Lists every route and fails on one without an explicit access declaration | A test over the framework's route table |
-| SEC-03 | Creates two tenants and proves neither can read, search or export the other's data | Integration test against a real database |
+| SEC-03 | Creates two tenants and proves neither can read, search or export the other's data; with a connection pool, serves both on one connection and finds nothing of the first in the second | Integration test against a real database |
 | PRF-03 | Fails on an HTTP or database client created without a timeout | Lint rule, or a test over the client factory |
 | BND-06 | Requests a page larger than the maximum and expects the capped size | API test |
 | BND-05 | Sends the same request twice with one idempotency key and expects one record | API test |
@@ -34,6 +34,8 @@ Tests that check the structure of the system, not a feature. They turn guardrail
 | SEC-20 | Signs in to a privileged account with a password alone and gets no privileged session | API test |
 | SEC-21 | Presents a token with no signature, a changed algorithm, the wrong audience and after expiry, and is refused each time | API test, where tokens are in use |
 | SEC-22 | Compares the answers for a known and an unknown account at sign-in and reset; exceeds the failed-attempt limit; changes the e-mail without the current password | API test |
+| DAT-22 | Reads one record twice, saves the first copy, saves the second and expects a conflict with the first save intact | API test |
+| DAT-24 | Produces an outcome, publishes a changed rule, and works the old case out again from its record with the same result | Integration test against a real database |
 | DAT-19 | Changes the owner's value after the copy was built, starts the commitment, and expects the owner's value or a refusal | Integration test against a real database and the copy |
 
 Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Mention the rule ID in a comment on the stage. ACC-01 also needs a manual keyboard and screen-reader pass before a release, recorded with the release; no pipeline stage replaces it.

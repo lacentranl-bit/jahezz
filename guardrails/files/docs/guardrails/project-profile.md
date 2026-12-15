@@ -110,7 +110,7 @@ For `data-access`, record the tool (a full mapper, a query builder or plain quer
 
 ## Choosing the scale tier
 
-Use the load expected in the next twelve months, not the long-term ambition. Take the highest tier that any one row puts the project in.
+Use the load expected in the next twelve months, not the long-term ambition. Take the highest tier that any one row puts the project in, with one exception: where the peak request rate is known or can be estimated, it decides and the user count does not.
 
 | Measure | S | M | L |
 |---|---|---|---|
@@ -119,7 +119,7 @@ Use the load expected in the next twelve months, not the long-term ambition. Tak
 | Largest table | Fits in the database server's memory | Larger than that memory | Hundreds of gigabytes, or billions of rows |
 | What an outage needs | A backup and a tried restore | Redundancy for every component | Redundancy across zones |
 
-There is no industry standard for these words. The numbers come from two published sizing guides (GitLab and Jira) and from case studies, and are an order of magnitude, not a line. The sources, and what each says, are in `guides/00-application-size.md` (`node scripts/guardrails.mjs guide size`).
+There is no industry standard for these words. The numbers come from two published sizing guides (GitLab and Jira) and from case studies, and are an order of magnitude, not a line. "Users" means the people who use the product in a busy period, not the accounts that exist: the user count only stands in for a request rate nobody has measured yet. The sources, and what each says, are in `guides/00-application-size.md` (`node scripts/guardrails.mjs guide size`).
 
 The number of domains, features or engineers does not raise the tier. A product with many modules and little load stays on S and gets its structure from the module map.
 
@@ -131,7 +131,7 @@ The tier is the default, not a limit. When a project shows the signs of a situat
 
 | Component | Means | Decision guide entry |
 |---|---|---|
-| `cache` | A shared cache | `caching`, `cache-strategy` |
+| `cache` | A cache the application fills itself: shared, or in each instance's own memory | `caching`, `cache-strategy` |
 | `replica` | A copy of the database that is read from, or a standby | `read-replica`, `availability-setup` |
 | `partition` | A partitioned table, or tables moved to their own database | `partitioning` |
 | `shard` | Data split across database servers | `sharding` |

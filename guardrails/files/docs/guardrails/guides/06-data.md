@@ -108,10 +108,11 @@
   - **A list of what is never logged**: passwords, access tokens, session identifiers, keys, connection strings, payment data and sensitive personal data [owasp-logging].
   - **Masking before the log line is built**: at Twitter passwords reached an internal log because the line was written before the hashing finished [twitter-passwords].
   - **Short retention**: longer retention raises the impact of a breach [sd-observability].
+  - **Nothing personal in a URL**: a query string can be saved in the browser's history, passed to other sites in the referrer and stored in web logs [cwe-598]. Encryption in transit does not change that, and the same page gives a sign-in link that carried a one-time code and the user's e-mail address as its example [owasp-query-string].
 - Not when: free text typed by users is logged "for debugging".
 - By scale: every scale.
-- Evidence: [owasp-logging] [twitter-passwords] [sd-observability]
-- Strength: reference guidance and one incident.
+- Evidence: [owasp-logging] [twitter-passwords] [sd-observability] [cwe-598] [owasp-query-string]
+- Strength: reference guidance, a published weakness definition and one incident.
 - Rules: DAT-08, SEC-01, OBS-01
 
 ### schema-changes: Changing the database schema
@@ -156,3 +157,54 @@
 - Strength: reference guidance for the rebuildable copy. The version applied, the reconciliation and the freshness signal rest on course material only.
 - Component: derived-copy
 - Rules: DAT-20, OBS-02, AIG-12, DAT-09
+
+### test-data: What data the other environments run on
+- Signs: the product holds personal data, and there is a development, test, acceptance or demonstration environment, which is always.
+- Try first: a made-up data set that looks like the data the product will process.
+- Options:
+  - **Made-up data from a generator or a seed**: the French data protection authority says that "real" production data should not be used while developing and testing, because that turns it away from the purpose it was collected for, and because more people and more places then hold it [cnil-test-data]. Purpose limitation is the law's own principle [gdpr-art5].
+  - **An anonymised copy**: where production configuration has to be imported for a test case, the same guidance advises anonymising the personal data in it [cnil-test-data].
+- Not when: a production backup is restored into a test environment to chase one bug.
+- By scale: every scale with personal data.
+- Evidence: [cnil-test-data] [gdpr-art5]
+- Strength: a regulator's published guidance and the law. No incident was researched. Asking for a decision record with an end date for an exception is this package's proposal.
+- Rules: DAT-21, DAT-07
+
+### concurrent-edits: Two people saving the same record
+- Signs: a record can be opened by one person or job and saved after another has changed it: a case, a profile, a configuration, a document.
+- Try first: a version on the record, checked in the same statement as the update (see consistency for the guarded write).
+- Options:
+  - **A version check**: the update names the version it was based on and is applied only if that is still the current one. Over HTTP the server hands out the version as an entity tag, the client sends it back in the `If-Match` header, and a mismatch is answered with 412 Precondition Failed. The documentation names preventing the lost update problem as a use of that header [mdn-if-match].
+  - **A lock while editing**: the record is reserved for one editor. This is this package's addition. It fits long edits that cannot be merged, and it needs an expiry so that an abandoned lock frees itself.
+  - **Merging per field**: only where two changes to different fields can both stand. Also this package's addition.
+- Not when: the last save silently wins.
+- By scale: every scale with records that more than one person or job can change.
+- Evidence: [mdn-if-match]
+- Strength: reference documentation of the HTTP standard for the mechanism. No incident or case study was researched, and the lock and the merge are this package's additions.
+- Rules: DAT-22
+
+### money-and-dates: Storing amounts and dates
+- Signs: the product stores a price, a balance, an income or any other amount; or a date with a meaning of its own, such as a date of birth, a deadline or the day a rule takes effect.
+- Try first: an exact decimal type for amounts, and a date-only type for calendar dates.
+- Options:
+  - **An exact decimal type for money**: PostgreSQL recommends its `numeric` type for monetary amounts and other quantities where exactness is required, and says its floating-point types store some values as approximations [pg-numeric].
+  - **A moment against a calendar date**: a moment is one point on the timeline and can be shown in any time zone. A date such as a publication date is a "floating" value, the same in every zone, and turning it into a moment can move it by a day for some viewers [w3c-floating-time].
+  - **Where rounding happens**: this package's addition. An amount is rounded at a stated step (per line, or on the total) by a stated rule, because two correct calculations that round at different steps disagree.
+- Not when: an amount in a floating-point type, or a date of birth stored as midnight in some time zone.
+- By scale: every scale.
+- Evidence: [pg-numeric] [w3c-floating-time]
+- Strength: one database's documentation and a standards body's guidance. No incident was researched. Keeping the currency with the amount and stating the rounding step are this package's proposal.
+- Rules: DAT-23, BND-04
+
+### reproducible-outcomes: Explaining later why a result was what it was
+- Signs: the product works out a result for a person or a customer from rules, rates or parameters that somebody can change: an eligibility, a price, a score, a calculated amount.
+- Try first: record on each result the version of the rules it used and the inputs it was given.
+- Options:
+  - **Published versions that never change**: a change is a new version with a date from which it applies, and a result points at the version it used. Camunda's guidance on which version of a process or decision a caller binds to says that always taking the latest "can lead to unexpected behavior" and may not suit production, and that binding to a fixed version gives predictable behaviour [camunda-binding].
+  - **An explanation from the record**: for an automated decision about a person, the EU Court of Justice held that the person is owed an explanation of the procedure and the principles that were actually applied. Handing over the algorithm is not enough, and showing how different data would have changed the result can be a suitable way [cjeu-dun-bradstreet].
+  - **Applying a new version to an old case**: a separate, recorded step. This package's addition.
+- Not when: the rules are edited in place, so that yesterday's result cannot be worked out again.
+- By scale: every scale where such results exist.
+- Evidence: [camunda-binding] [cjeu-dun-bradstreet]
+- Strength: a ruling of the EU's highest court, read from its press release, and a vendor's guidance. The ruling concerns automated decisions about people under data protection law. Keeping the same record for prices and other outcomes is this package's extension. Laws are quoted, not interpreted.
+- Rules: DAT-24, OBS-07, AIG-03
