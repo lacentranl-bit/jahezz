@@ -47,9 +47,9 @@ Note: these rules cover engineering practice. Regulatory duties for AI systems d
 - Applies-if: ai
 - Stage: design
 - Type: soft (review)
-- Rule: Personal data is sent to a model provider only if the data register names that purpose and the provider, and the provider's location fits DAT-10. Send the minimum fields.
-- Check: Reviewer compares the fields in each prompt with the data register.
-- Why: A prompt is a data transfer to a third party.
+- Rule: Personal data is sent to a model provider only if the data register names that purpose and the provider, and the provider's location fits DAT-10. Send the minimum fields. Whatever a user types into an AI feature is treated as possibly personal: the user is told before typing what happens to it, it is kept no longer than the feature needs, and the provider may not train on it.
+- Check: Reviewer compares the fields in each prompt with the data register, and finds the notice shown to the user and how long typed text is kept.
+- Why: A prompt is a data transfer to a third party, and a free-text box collects whatever people choose to tell it (guide: data-to-model).
 
 ### AIG-06 Prompt and model changes run an evaluation set
 - Tiers: M L

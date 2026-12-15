@@ -24,9 +24,9 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Applies-if: multi-tenant
 - Stage: design, code
 - Type: hard (test)
-- Rule: Tenant scoping is applied in one place in the data layer, so a handler cannot forget it. Prefer a mechanism that cannot be faked: a tenant-scoped handle (a transaction or repository) that only one module can create, with a lint rule against forging it. Use two barriers: database row-level security, and the tenant column named in every statement, because migrations, seeds and owner-role jobs bypass row-level security. Background jobs, exports, caches and search indexes carry the tenant as well.
-- Check: Test creates two tenants and proves that no read, write, search or export for one returns data of the other. A scan or lint rule fails on a data function that reaches a tenant-owned table without the scoped handle or without the tenant column.
-- Why: A cross-tenant leak ends customer trust and is a reportable data breach.
+- Rule: Tenant scoping is applied in one place in the data layer, so a handler cannot forget it. Prefer a mechanism that cannot be faked: a tenant-scoped handle (a transaction or repository) that only one module can create, with a lint rule against forging it. Use two barriers: database row-level security, and the tenant column named in every statement, because migrations, seeds and owner-role jobs bypass row-level security. Background jobs, exports, caches and search indexes carry the tenant as well. The tenant that row-level security reads is set for one transaction only, so a pooled connection never carries it into the next request, and the application connects as a role that neither owns the tables nor may bypass the policies. The tenant is part of every unique constraint and of every foreign key between tenant-owned tables, so a row cannot point at another tenant's row.
+- Check: Test creates two tenants and proves that no read, write, search or export for one returns data of the other. A scan or lint rule fails on a data function that reaches a tenant-owned table without the scoped handle or without the tenant column. Where a connection pool is used, a test serves two tenants one after the other on a single connection and finds nothing of the first in the second.
+- Why: A cross-tenant leak ends customer trust and is a reportable data breach. A tenant left behind on a pooled connection, and a database role that the policies do not bind, are the two ways row-level security is known to fail open (guide: tenant-isolation).
 
 ### SEC-04 Validate at the boundary, parameterise every query
 - Tiers: S M L
@@ -40,18 +40,18 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Tiers: S M L
 - Stage: release
 - Type: hard (pipeline)
-- Rule: A dependency scan runs on every change. A known critical or high vulnerability with an available fix blocks the merge. Dependencies are pinned through a lock file.
-- Check: Dependency scan stage in the pipeline.
-- Why: Most of a product's code is other people's code.
+- Rule: A dependency scan runs on every change. A known critical or high vulnerability with an available fix blocks the merge. Dependencies are pinned through a lock file. The language runtime, the framework, the database and the base image are dependencies too: each runs a version its maker still supports, the date that support ends is written down, and the upgrade is planned before it.
+- Check: Dependency scan stage in the pipeline. Reviewer finds the end-of-support date of the runtime, the framework and the database.
+- Why: Most of a product's code is other people's code, and a version nobody maintains gets no fix when the next flaw is found (guide: dependency-updates).
 
 ### SEC-06 Least privilege
 - Tiers: M L
 - Assurance: high
 - Stage: design
 - Type: soft (review)
-- Rule: Each service account, database user and API token has only the permissions its job needs. The application does not connect to the database as owner or admin. Tokens are scoped and expire.
-- Check: Reviewer checks the permissions requested in the design and in infrastructure code.
-- Why: Privilege limits how far a single mistake or breach can reach.
+- Rule: Each service account, database user and API token has only the permissions its job needs. The application does not connect to the database as owner or admin. Tokens are scoped and expire. The operator's own staff have no standing access to customers' data: access to one customer's data is asked for with a reason, limited to what the task needs, ends by itself, and is written to the audit trail (OBS-07).
+- Check: Reviewer checks the permissions requested in the design and in infrastructure code, and finds how staff access to a customer's data is requested, limited in time and recorded.
+- Why: Privilege limits how far a single mistake or breach can reach. A support account that can open every customer is the largest privilege most products have (guide: staff-access).
 
 ### SEC-07 Threat model for sensitive features
 - Tiers: M L
@@ -167,8 +167,8 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Tiers: S M L
 - Stage: design, code
 - Type: hard (test)
-- Rule: Administrators, support staff who can see customer data, and anyone who can change permissions, billing or security settings sign in with a second factor. When assurance is high, every user does, at sign-in or at the latest before a sensitive action. A text message is never the only factor offered, a phishing-resistant factor (a passkey or a security key) is offered where the platform supports it, and the recovery from a lost factor is not a way around it. Where sign-in is delegated to an identity provider, this is set and verified there.
-- Check: Test signs in to a privileged account with a password alone and expects no privileged session. Reviewer finds the recovery path in the design.
+- Rule: Administrators, support staff who can see customer data, and anyone who can change permissions, billing or security settings sign in with a second factor. When assurance is high, every user does, at sign-in or at the latest before a sensitive action. The design lists the actions that count as sensitive: at the least a change of password, e-mail address or second factor, and whatever else the product decides, such as an export, a payment or a view of especially sensitive data. A text message is never the only factor offered, a phishing-resistant factor (a passkey or a security key) is offered where the platform supports it, and the recovery from a lost factor is not a way around it. Where sign-in is delegated to an identity provider, this is set and verified there.
+- Check: Test signs in to a privileged account with a password alone and expects no privileged session. Reviewer finds the recovery path and the list of sensitive actions in the design.
 - Why: A password alone is the weakest point of most products. A regulator named missing multi-factor authentication among the failures behind a breach of 25 million people's data (guide: multi-factor).
 
 ### SEC-21 A self-contained token is verified strictly and trusted briefly
@@ -192,6 +192,15 @@ Further reading: https://www.systemdesigner.net/fundamentals/advanced-web-securi
 - Tiers: S M L
 - Stage: design
 - Type: soft (review)
-- Rule: Sign-in, session handling, password storage and token verification use the framework's own mechanism, a maintained library, or an identity provider through a standard protocol (OpenID Connect, OAuth 2.0, SAML, passkeys). The product does not implement its own session scheme, token format or cryptography. The choice is a recorded decision (GOV-02).
-- Check: Reviewer finds the library or provider named in the design, and no custom cryptographic or token code in the change.
-- Why: The mistakes in this area are well known and already fixed in the maintained libraries. Teaching material reviewed for the guide got signing, encryption and token storage wrong (guide: sign-in).
+- Rule: Sign-in, session handling, password storage and token verification use the framework's own mechanism, a maintained library, or an identity provider through a standard protocol (OpenID Connect, OAuth 2.0, SAML, passkeys). The product does not implement its own session scheme, token format or cryptography. The choice is a recorded decision (GOV-02). An account that comes from an identity provider is recognised by the provider's issuer and subject identifier together, never by an e-mail address or a user name, which can change and be given to someone else. Two accounts are not joined because an e-mail address matches, unless the provider states that it verified the address.
+- Check: Reviewer finds the library or provider named in the design, no custom cryptographic or token code in the change, and the issuer and subject as the key of an external account.
+- Why: The mistakes in this area are well known and already fixed in the maintained libraries. Teaching material reviewed for the guide got signing, encryption and token storage wrong, and applications that recognised users by the e-mail address in a token could be taken over by anyone who set that address at the provider (guide: sign-in).
+
+### SEC-24 An action with legal or financial weight needs a second person, or a reason why not
+- Tiers: M L
+- Assurance: high
+- Stage: design
+- Type: soft (review)
+- Rule: The design lists the actions inside the product whose mistake or misuse would cost money, rights or trust: publishing rules or prices that decide outcomes, granting a privileged role, a large payment or refund, an export or a deletion in bulk. For each it says whether a second person must approve before it takes effect, and where the answer is no, why. Where approval is required the product enforces it: the approver is not the person who made the change, the approval is tied to exactly what was submitted, and both are written to the audit trail (OBS-07).
+- Check: Reviewer finds the list and the answer for each action. Where approval is required, a test submits and approves a change as the same person and expects refusal.
+- Why: One mistaken or stolen account should not be enough for the actions that hurt most. A security verification standard asks for approval by more than one user for high-value flows, and delivery research finds review by a peer effective where approval by an outside board is not (guide: second-approval).

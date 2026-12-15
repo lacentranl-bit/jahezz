@@ -57,8 +57,8 @@ Background: https://www.systemdesigner.net/fundamentals/scalability-basics · ht
 - Component: cache
 - Stage: design, code
 - Type: soft (review)
-- Rule: Every cache entry has a time to live with jitter, a stated invalidation rule, and a stated behaviour when the cache is empty or down. The database must survive a cold cache. A write is confirmed to the user only after it is in the database: a cache is never the only copy of data that matters.
-- Check: Reviewer finds TTL, invalidation and cold-start behaviour in the design.
+- Rule: Every cache entry has a time to live with jitter, a stated invalidation rule, and a stated behaviour when the cache is empty or down. The database must survive a cold cache. A write is confirmed to the user only after it is in the database: a cache is never the only copy of data that matters. A cache in an instance's own memory follows the same rule and has a maximum size as well. Its design accepts that instances hold different values until entries expire, and that a new instance starts empty. A cached value that belongs to a tenant or a user has that tenant or user in its key.
+- Check: Reviewer finds TTL, invalidation and cold-start behaviour in the design, and for a cache in memory its maximum size and what its keys contain.
 - Why: A cache restart that sends every request to the database at once is a classic self-inflicted outage.
 
 ### SCL-08 A read from a copy says how stale it may be

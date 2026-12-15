@@ -1,5 +1,27 @@
 # Changelog: guardrails
 
+## 0.10.0 (2026-12-15)
+
+Two architecture documents for a real product were reviewed against the guardrails. Most of what they asked for was already a rule. What they had and the rules lacked was added where a published source supports it and where it makes sense for more than that one product; the rest stays a decision of that project (procedure releases, document generation, kinds of workspace, a court integration, electronic signatures).
+
+Five new rules, 165 in all:
+
+- **DAT-21** No real personal data outside production (every scale with personal data).
+- **DAT-22** A stale edit never overwrites a newer one (every scale).
+- **DAT-23** Money is exact, and a date is not a moment (every scale).
+- **DAT-24** An outcome can be traced to the rules that produced it (every scale where outcomes depend on rules, rates or parameters that can change).
+- **SEC-24** An action with legal or financial weight needs a second person, or a reason why not (M and L, or assurance high).
+
+Nine rules sharpened: the row-level security setting is per transaction, the application's role does not own the tables, and the tenant is in unique constraints and foreign keys (SEC-03); the runtime, framework, database and base image run supported versions (SEC-05); the operator's own staff have no standing access to customers' data (SEC-06); the design lists the actions that count as sensitive (SEC-20); an account from an identity provider is recognised by issuer and subject, never by e-mail address (SEC-23); no personal data in a URL (DAT-08); the keys needed to read a restore are kept recoverable and apart from the backup (REL-12); a cache in an instance's own memory has a maximum size, an expiry and the tenant or user in its key (SCL-07); what a user types into an AI feature is treated as possibly personal (AIG-05).
+
+Size benchmark: "users" means the people who use the product in a busy period, not the accounts that exist, and a known peak request rate decides over the user count. GitLab's guide sizes by request rate first.
+
+Decision guide: six new entries, 109 in all (`test-data`, `concurrent-edits`, `money-and-dates`, `reproducible-outcomes`, `second-approval`, `staff-access`), and seven extended (`size`, `tenant-isolation`, `sign-in`, `dependency-updates`, `logs-and-personal-data`, `backups`, `data-to-model`). Eighteen new sources, 191 in all. By basis: 143 rules on published sources, 4 on course material only, 18 on this package's own proposal.
+
+Profile: the `cache` component now also means a cache in each instance's own memory, so a project that adds one gets SCL-07 on any scale. Short rule files, the architecture test guide and the worked example follow the cards.
+
+Known limits: the new sources were read through search extracts and page summaries. The requirement behind SEC-24 was read in a vendor's summary, because the standard's own file could not be opened, and the standard asks for it only at its highest level, so the rule asks for a list and a reason and not for approval everywhere. The court ruling behind DAT-24 concerns automated decisions about people; keeping the same record for prices and other outcomes is this package's extension. Setting the tenant per transaction, the lock and the merge for concurrent edits, the rounding step, and what a small team needs for staff access are this package's own conclusions and are marked as such in the guide. No incident was researched for test data, concurrent edits, money and dates, or staff access.
+
 ## 0.9.0 (2026-12-14)
 
 Three outside case studies were checked against the guardrails: a search and pricing design in the style of Airbnb (System Designer), a video on designing an authentication system, and an article on authentication and authorization techniques. Where a case contradicted a standard, the standard was followed: the video's advice to keep a token in the browser's local storage and its description of signing as encryption are recorded with the source and not used.

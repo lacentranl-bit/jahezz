@@ -97,6 +97,6 @@ Background: https://www.systemdesigner.net/fundamentals/reliability-availability
 - Tiers: S M L
 - Stage: design, release
 - Type: soft (review)
-- Rule: Backups are kept apart from what they protect: in a different account or location, under credentials that neither the application nor the deploy pipeline holds. They cannot be deleted or overwritten during their retention period. They are encrypted. They cover every store of record: the database, the stored files, and the configuration needed to restore. The restore drill (REL-05) restores the files as well as the database.
-- Check: Reviewer finds the separate location, the lock against deletion and the list of stores covered in the infrastructure definition.
-- Why: Ransomware, a leaked credential and a mistaken delete command all destroy a backup that sits beside the original, at the moment it is needed.
+- Rule: Backups are kept apart from what they protect: in a different account or location, under credentials that neither the application nor the deploy pipeline holds. They cannot be deleted or overwritten during their retention period. They are encrypted. They cover every store of record: the database, the stored files, and the configuration needed to restore. The restore drill (REL-05) restores the files as well as the database. The keys and secrets needed to read a restored copy (the key that encrypts the backup, and any key that encrypts fields inside the database) are kept recoverable in a place apart from the backup itself, and the restore drill uses those copies.
+- Check: Reviewer finds the separate location, the lock against deletion, the list of stores covered and the place the keys are kept in the infrastructure definition.
+- Why: Ransomware, a leaked credential and a mistaken delete command all destroy a backup that sits beside the original, at the moment it is needed. A backup whose key is lost cannot be read at all (guide: backups).

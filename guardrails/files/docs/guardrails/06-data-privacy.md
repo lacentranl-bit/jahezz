@@ -70,9 +70,9 @@ Note: these rules make privacy obligations enforceable. They do not decide what 
 - Applies-if: personal-data
 - Stage: code
 - Type: hard (test)
-- Rule: Logs, traces, error messages, analytics events and support bundles contain identifiers, never names, emails, addresses, document contents or free text typed by users.
-- Check: Test exercises the main paths with marker values in personal fields and asserts the markers do not appear in log output.
-- Why: Logs are copied widely, kept for a long time and rarely covered by deletion.
+- Rule: Logs, traces, error messages, analytics events and support bundles contain identifiers, never names, emails, addresses, document contents or free text typed by users. The same holds for a URL: its path and query string carry an opaque identifier, never a name, an e-mail address, a password or a session identifier.
+- Check: Test exercises the main paths with marker values in personal fields and asserts the markers do not appear in log output or in the URLs requested.
+- Why: Logs are copied widely, kept for a long time and rarely covered by deletion. A URL ends up in server logs and browser history and is passed to other sites in the referrer (guide: logs-and-personal-data).
 
 ### DAT-09 Deletion and export reach every copy
 - Tiers: M L
@@ -180,3 +180,36 @@ Note: these rules make privacy obligations enforceable. They do not decide what 
 - Rule: Every copy derived from another store (a search index, a read model, a projection fed by events, a cache filled ahead of use) records which version of the source it has applied. The design says how the copy is compared with its source and repaired, and how it is rebuilt from the source from nothing. Delivery of every event is never assumed.
 - Check: Reviewer finds the comparison and the rebuild procedure in the design. The rebuild has been run once before launch.
 - Why: An event that was lost or applied twice leaves a copy quietly wrong, and without a comparison nobody finds out until a user does (guide: derived-copies).
+
+### DAT-21 No real personal data outside production
+- Tiers: S M L
+- Applies-if: personal-data
+- Stage: design, release
+- Type: soft (review)
+- Rule: Development, test and demonstration environments run on made-up data that looks like the real thing. Personal data from production is not copied into them. Where a problem can only be reproduced with production data, the copy is anonymised first, or the exception is a decision record with a reason, a named person and an end date (GOV-03).
+- Check: Reviewer finds the generator or seed for test data in the repository, and no step that restores a production backup into another environment.
+- Why: Test environments have more people, weaker access rules and more copies than production. A data protection authority calls testing with production data a diversion from the purpose it was collected for (guide: test-data).
+
+### DAT-22 A stale edit never overwrites a newer one
+- Tiers: S M L
+- Stage: design, code
+- Type: hard (test)
+- Rule: A record that more than one person or job can change carries a version. An update states the version it was based on, and the server applies it only if that is still the current one, in the same statement as the change (DAT-03). Otherwise it answers with a conflict, and the screen says that the record has changed and offers a way forward. Over HTTP the version travels as an entity tag and the update as a conditional request.
+- Check: Test reads one record twice, saves the first copy, then saves the second and expects a conflict and the first save intact.
+- Why: Without the check the last save wins silently, and somebody's work disappears with no error anywhere (guide: concurrent-edits).
+
+### DAT-23 Money is exact, and a date is not a moment
+- Tiers: S M L
+- Stage: design, code
+- Type: soft (review)
+- Rule: An amount of money is stored and calculated in an exact decimal type, together with its currency, never in a binary floating-point type, and the design says where and how amounts are rounded. A moment (when something happened) is stored as an instant in UTC and shown in the viewer's time zone. A calendar date that means the same everywhere (a date of birth, a due date, the day a rule takes effect) is stored as a date without a time or a zone, and is never converted through one.
+- Check: Reviewer finds no floating-point type on an amount in the schema or the code, the rounding rule in the design, and date-only fields for calendar dates.
+- Why: Binary floating point cannot hold most decimal fractions exactly, so sums drift. A calendar date pushed through a time zone becomes the day before or the day after for some users (guide: money-and-dates).
+
+### DAT-24 An outcome can be traced to the rules that produced it
+- Tiers: S M L
+- Stage: design, code
+- Type: hard (test)
+- Rule: Where the product works out an outcome for a person or a customer from rules, rates or parameters that can change (an eligibility, a price, a score, a calculated amount), each published version of those rules is kept unchanged and has a date from which it applies. The outcome records which version it used and the inputs it was given, so that it can be worked out again and explained later. A new version never changes an outcome that was already given: applying it to an existing case is a separate, recorded step. An outcome produced with an AI model follows AIG-03 as well.
+- Check: Test produces an outcome, publishes a changed rule, and works the old case out again from its record with the same result. Reviewer finds the version and the inputs on the outcome's record.
+- Why: When someone asks why they got a result, "the rules were different then" is an answer only if the system can show which rules. For automated decisions about people, the EU's highest court requires an explanation of how the decision was actually reached (guide: reproducible-outcomes).

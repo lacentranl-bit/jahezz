@@ -38,7 +38,7 @@ Endpoints, events or jobs added or changed: request, success response, error res
 
 ## 5. Data
 
-New tables and fields. Invariants, one sentence each (DAT-01). For each value shown from a copy or a prediction: who owns the fact, and where it is confirmed before a commitment (DAT-19). For each derived copy: how it is compared with its source and rebuilt (DAT-20). Personal-data fields with purpose, owner, retention and deletion path (DAT-06). For multi-tenant projects: how the new data is exported, archived, restored and deleted for one tenant (DAT-12). Migration approach.
+New tables and fields. Invariants, one sentence each (DAT-01). For each value shown from a copy or a prediction: who owns the fact, and where it is confirmed before a commitment (DAT-19). For each derived copy: how it is compared with its source and rebuilt (DAT-20). Personal-data fields with purpose, owner, retention and deletion path (DAT-06). For multi-tenant projects: how the new data is exported, archived, restored and deleted for one tenant (DAT-12). For each record more than one person or job can change: its version check (DAT-22). Amounts with their type, currency and rounding step, and which dates are calendar dates (DAT-23). For each outcome worked out from rules, rates or parameters that can change: where the version and the inputs are recorded (DAT-24). What the other environments use for data (DAT-21). Migration approach.
 
 ## 6. Dependencies and failure
 
@@ -50,13 +50,15 @@ Order of degradation (REL-03): what is dropped first under pressure, what is nev
 
 ## 7. Threat model (if the feature touches login, money, personal data, uploads or admin)
 
-What an attacker wants, how they would try, what stops them. When the feature touches sign-in: the library or identity provider used (SEC-23), where the session or token is kept (SEC-10), the timeouts (SEC-19), and who needs a second factor (SEC-20).
+What an attacker wants, how they would try, what stops them. When the feature touches sign-in: the library or identity provider used (SEC-23), where the session or token is kept (SEC-10), the timeouts (SEC-19), who needs a second factor and which actions count as sensitive (SEC-20), and the value an external account is recognised by (SEC-23). The actions with legal or financial weight, and for each whether a second person approves or why not (SEC-24). How the operator's own staff reach a customer's data (SEC-06).
 
 ## 7a. AI features (if the design uses a model)
 
 | Use of AI | Suggests or decides | What the model is given, and filtered by which permissions | Tools it may call, with limits | Fallback |
 |---|---|---|---|---|
 | | | | | |
+
+What users can type into the feature, what they are told about it beforehand, and how long it is kept (AIG-05).
 
 ## 8. Guardrail checklist
 

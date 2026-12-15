@@ -21,7 +21,10 @@ paths:
 - Tier L, or assurance high: outbound traffic is denied by default and leaves through one exit with a destination list (SEC-17).
 - Each environment has its cost ceiling and budget alerts (CST-01). Tier M and L: tag owner, environment and product (CST-03).
 - Releases can be rolled back in one step (REL-06).
-- Backups live in a separate account or location, cannot be deleted during their retention, and include stored files (REL-12).
+- Backups live in a separate account or location, cannot be deleted during their retention, and include stored files. The keys needed to read a restore are kept recoverable, apart from the backup (REL-12).
+- The runtime, the framework, the database and the base image run versions that are still supported (SEC-05).
+- Other environments run on made-up data, never on a copy of production (DAT-21).
+- Tier M and L, or assurance high: no standing staff access to customers' data. Access is requested with a reason, ends by itself and is recorded (SEC-06).
 - Tier M and L: automatic scaling has a minimum, a maximum inside the cost ceiling and the database's connection limit, and an alert at the maximum (SCL-17).
 - Do not remove or weaken a pipeline check (DLV-01).
 
