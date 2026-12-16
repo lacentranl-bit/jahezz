@@ -1,69 +1,80 @@
 ---
 name: project-setup
-description: Set up a new project from this starter pack. Asks a few questions, chooses the scale tier and the assurance level, writes the project profile and activates the matching guardrails. Run once per project.
+description: Set up a new project from this starter pack. Asks a few questions, chooses the scale tier, the application size and the assurance level, writes the project profile and activates the matching guardrails. Works when much is still unknown. Run once per project.
 disable-model-invocation: true
 ---
 
-Set this project up. The goal is a filled-in `docs/guardrails/project-profile.md` and a generated `docs/guardrails/active.md`, in one short conversation.
+Set this project up. The goal is a filled-in `docs/guardrails/project-profile.md`, the numbers in `docs/guardrails/sizing.md` as far as anyone knows them, and a generated `docs/guardrails/active.md`, in one short conversation. The person may know little yet. That is no reason to stop, and no reason to invent.
 
 ## 1. Check the starting point
 
 Read `docs/guardrails/project-profile.md`.
 
 - If the file does not exist, the guardrails' project files are not in this project yet. When the guardrails are enabled here as a plugin, tell the person to run its `sync` command first. Otherwise tell them to run the installer from the packages repository. Then stop.
-- If `tier` is already S, M or L, the project is set up. Show the current values and stop. Changing them is a person's decision: they edit the profile themselves and record the reason with `/decision`.
+- If `tier` is already S, M or L, the project is set up. Show the current values and stop. Changing them is a person's decision: `/architecture-review` prepares it, they edit the profile themselves and record the reason with `/decision`.
 - If Node is not available (`node --version` fails), say that the hook and the guardrail script need Node 18 or later, and stop.
 
-## 2. Ask, in at most four rounds
+## 2. Ask five questions first
 
-Ask only what you cannot see in the repository. Offer choices where you can. Explain a term in one sentence when the person hesitates.
+Ask only what you cannot see in the repository. Every answer may be S, M or L, a number, or "I don't know". Explain a term in one sentence when the person hesitates.
 
-Round 1, the product and its load:
-- What is the product, in one sentence, and who uses it?
-- How many users will it have in the next twelve months, and how many requests per second at peak? If the person only knows users, work out a rough peak with them. Compare the answers with the table in "Choosing the scale tier" in the profile, and show the person the published benchmarks behind it (`node scripts/guardrails.mjs guide size`).
-- What events would mean the product has outgrown this setup (a second customer organisation, a concurrency number, a second team)? This becomes the growth trigger.
+1. **What are we building?** What does the product do, in one sentence, and who uses it?
+2. **How much is there to build?** Which main functions or business areas does it have, and which outside systems does it talk to? Propose a module map from the answer and let the person correct it. This gives the application size.
+3. **How many people will use it?** About how many people or customer organisations in the next twelve months, and how many at the same time? This gives the scale tier. Count the people who use it in a busy period, not the accounts.
+4. **What is at stake?** Does it handle money, personal data, decisions people rely on, or anything that cannot be recreated? What happens when it is down, loses data or gives a wrong result? This gives assurance.
+5. **What is already fixed?** A technology, a hosting requirement, an integration, a budget, a region where data must stay?
 
-Round 2, what is at stake and what kind of product it is:
-- The three assurance questions from "Choosing assurance" in the profile: who relies on it, what data it holds, whether people rely on AI output.
-- The five flags from "Choosing the flags": user interface, AI in the product, multi-tenant, personal data, entitlements. For multi-tenant ask about now and about the plan. If more than one organisation is foreseeable, the answer is yes.
+Turn numbers into sizes with the script, not by hand, so that every session classifies the same way: `node scripts/guardrails.mjs size --users <n> --rps <n> --modules <n> --integrations <n>`, with only the options the person could answer. Show what a size stands for with `size --ranges`, and the published benchmarks behind it with `node scripts/guardrails.mjs guide size`.
 
-Round 3, the targets. Ask these as separate questions, because the answers often differ:
-- How long may the product be down before it really hurts?
-- How much work may users lose if something breaks? Minutes, an hour, a day?
-- What is an acceptable wait for an ordinary action, at peak load?
-- What is the monthly cost ceiling, for production and for the other environments? If the person does not know, work out a rough figure from hosting plus usage-priced services, write it as provisional, and set a date to revisit it.
-- In which regions may data be stored? Which languages, and is any of them right-to-left?
+When a size cannot be worked out: take the person's S, M or L. When they have none either, propose S for the scale tier with a growth trigger, and count the modules you proposed for the application size. When what is at stake is not known, propose assurance `high`, and say why: consequences that nobody has assessed are not low.
 
-Round 4, the structure and the technology:
-- Which domains or modules does the product have, which of them are optional, and which depends on which? This becomes the module map. Propose one from what you have heard and let the person correct it.
-- Architecture style. Propose the default for the tier (a modular monolith on S and M) with the trade-off in two sentences, and let the person choose. Their choice is recorded as a decision.
-- Layers and tiers. Walk through the three questions in "Choosing layers and tiers" in the profile: logical or physical, strict or relaxed, and which layers. Propose the defaults and name the condition that would change each.
-- What does the product already run beyond one application and one database: a cache (shared, or in each instance's memory), a message broker, a delivery network, an API gateway, stored files, more than one instance, self-contained tokens such as JWT, a search index or another copy of the data? These become the `components` line, from the list in "Choosing the components".
+## 3. Ask further only what is expensive to get wrong
+
+These decide something that is costly to change later, so they are asked and not assumed:
+
+- More than one customer organisation, now or in the plan? If it is foreseeable, `multi-tenant` is yes.
+- Does it store anything about identifiable people (`personal-data`)? Do people rely on an AI model's output in the product (`ai`)? Are features switched on per customer or per plan (`entitlements`)? Is there a user interface (`ui`)? Set a flag yourself when the first five answers already settle it.
+- How much work may users lose if something breaks: minutes, an hour, a day? Ask this apart from how long the product may be down.
+- In which regions may data be stored?
 - Is this a new code base or an existing one? For an existing one, the hard rules that cannot pass yet start from a recorded baseline that may only fall (GOV-09).
-- Sign-in: the framework's own session, a maintained library, or an identity provider (SEC-23)? Who counts as a privileged account and needs a second factor (SEC-20)? Propose the session timeouts and the failed-attempt limit from the table under "Choosing assurance". The choice of sign-in is recorded as a decision.
-- Stack: language, framework, datastore, data access tool, hosting. Propose a default from what is in the repository, or the simplest mainstream choice for the tier if the repository is empty.
+
+## 4. Propose the rest as defaults
+
+Do not ask a question only because the profile has a line for it. Propose the following from the tier defaults and from what you heard, and let the person correct them in one pass:
+
+- The targets from "Defaults by scale tier": availability, the wait for an ordinary action, recovery time, load-test multiple, restore drill. Replace a default where the person said otherwise.
+- The monthly cost ceiling, for production and for the other environments. If the person does not know, work out a rough figure from hosting plus usage-priced services.
+- Architecture style: the default for the tier (a modular monolith on S and M) with the trade-off in two sentences. Layers and tiers: the three defaults from "Choosing layers and tiers", naming the condition that would change each.
+- What the product already runs beyond one application and one database. These become the `components` line, from the list in "Choosing the components".
+- Sign-in: the framework's own session, a maintained library, or an identity provider (SEC-23); who counts as a privileged account (SEC-20); the timeouts and the failed-attempt limit from the table under "Choosing assurance".
+- Stack: language, framework, datastore, data access tool, hosting. Propose from what is in the repository, or the simplest mainstream choice for the tier if it is empty.
 - The three to five user journeys that must always work.
+- The growth trigger: the events that mean the sizes or the architecture are reviewed (a second customer organisation, a concurrency number, a second team, the module map passing a stated number of modules).
 
-## 3. Propose the profile
+What is still not known after this is written as `unknown`. An unknown holds the setup back only when going ahead would be expensive to reverse: a business rule that the first feature depends on, how much data may be lost when the storage is chosen now, a legal obligation nobody has looked at. Name those to the person as open, and do not decide them.
 
-Propose the scale tier from load alone, and assurance from what is at stake. Keep them separate: little load with a lot at stake is S with assurance high. Give one sentence of reasoning for each. Show the targets you will write, starting from the tier defaults and replacing any the person answered differently. Wait for the person to confirm or adjust.
+## 5. Propose the profile
 
-## 4. Write the result
+Propose the scale tier from load alone, the application size from how much there is to build, and assurance from what is at stake. Keep the three apart: little load with a lot at stake is S with assurance high; many modules with little load is tier S with application size M or L. Give one sentence of reasoning for each, and say which values are the person's, which are estimates and which are defaults. Wait for the person to confirm or adjust.
+
+## 6. Write the result
 
 After confirmation:
 
-1. Fill in every `?` in `docs/guardrails/project-profile.md`. Keep the `- key: value` form. Flags are `yes` or `no`, assurance is `standard` or `high`, codebase is `new` or `existing`, components is `none` or a comma-separated list. Confirm the code size limits, and change one only with the person's reason. Write the growth trigger, the critical paths and the module map. List provisional targets with their revisit date.
-2. Replace the block between `<!-- profile:start -->` and `<!-- profile:end -->` in `CLAUDE.md` with three lines: the product sentence, the scale tier and assurance with the flags, and the architecture ceiling for that tier. Keep the markers.
-3. Replace the block between `<!-- commands:start -->` and `<!-- commands:end -->` in `CLAUDE.md` with the real build, test and lint commands for the stack, keeping the guardrail check line.
-4. Adjust the `paths` in `.claude/rules/*.md` to the folder layout and file types of this stack. Delete a rules file that cannot apply (`ui.md` when there is no user interface, `ai.md` when the product uses no AI model).
-5. Run `node scripts/guardrails.mjs build`, then `node scripts/guardrails.mjs check`.
-6. Create decision record 0001 from the template with status `Proposed`: the scale tier, the assurance level, the architecture style, the layering style and the stack, each with its reasoning. If a technology of the chosen stack is on the tier's needs-decision list in `.claude/hooks/guard-config.json`, name it in the `Allows:` line so the person unlocks it by accepting the record.
-7. For an existing code base: for each hard rule the project cannot meet yet, count its current findings and record them with `node scripts/guardrails.mjs ratchet <RULE-ID> <count>`. Say which rules are on a baseline.
+1. Fill in every `?` in `docs/guardrails/project-profile.md` with a value, a default, or `unknown`. `tier` and `application-size` are S, M or L; assurance is `standard` or `high`; flags are `yes` or `no`; codebase is `new` or `existing`; components is `none` or a comma-separated list. These lines switch rules on, so they are never `unknown`. Keep the `- key: value` form. Confirm the code size limits, and change one only with the person's reason. Write the growth trigger, the critical paths and the module map. List every target that is a default or an estimate under `provisional` with its revisit date.
+2. Write the numbers you were given into `docs/guardrails/sizing.md`, each with its basis (`confirmed`, `measured`, `estimated` or `default`) and, for an estimate, a review date. Write `unknown` where nobody knows. Never invent a number. Run `node scripts/guardrails.mjs size` and show the result.
+3. Replace the block between `<!-- profile:start -->` and `<!-- profile:end -->` in `CLAUDE.md` with three lines: the product sentence, the scale tier, application size and assurance with the flags, and the architecture ceiling for that tier. Keep the markers.
+4. Replace the block between `<!-- commands:start -->` and `<!-- commands:end -->` in `CLAUDE.md` with the real build, test and lint commands for the stack, keeping the guardrail lines.
+5. Adjust the `paths` in `.claude/rules/*.md` to the folder layout and file types of this stack. Delete a rules file that cannot apply (`ui.md` when there is no user interface, `ai.md` when the product uses no AI model).
+6. Run `node scripts/guardrails.mjs build`, then `node scripts/guardrails.mjs check`.
+7. Create decision record 0001 from the template with status `Proposed`: the scale tier, the application size, the assurance level, the architecture style, the layering style and the stack, each with its reasoning and with what would reopen it. If a technology of the chosen stack is on the tier's needs-decision list in `.claude/hooks/guard-config.json`, name it in the `Allows:` line so the person unlocks it by accepting the record.
+8. For an existing code base: for each hard rule the project cannot meet yet, count its current findings and record them with `node scripts/guardrails.mjs ratchet <RULE-ID> <count>`. Say which rules are on a baseline.
 
-## 5. Report
+## 7. Report
 
 Tell the person, briefly:
 
-- the scale tier, the assurance level, and how many rules are active, hard and soft;
+- the scale tier, the application size, the assurance level, and how many rules are active, hard and soft;
+- what is still unknown or estimated, and which of it holds a decision back;
 - which hard rules already work through the hook, and how many still need a test or pipeline step (run `node scripts/guardrails.mjs report`);
 - the three things to do next: accept decision 0001, run `/memory` once while editing a source file to confirm the path-scoped rules load, and add the guardrail check to the pipeline.

@@ -1,6 +1,6 @@
 # Guardrails package
 
-What must be true of the product, whoever writes the code. 165 rules in thirteen areas, a profile that decides which apply, a decision guide that says when each option fits and what each rule rests on, a script that lists and checks them, and a hook that blocks the violations that must never happen.
+What must be true of the product, whoever writes the code. 166 rules in thirteen areas, a profile that decides which apply, a decision guide that says when each option fits and what each rule rests on, a script that lists and checks them, and a hook that blocks the violations that must never happen.
 
 The full guide is `files/docs/guardrails/README.md`, which is installed into every project.
 
@@ -11,14 +11,15 @@ As a Claude Code plugin: `/plugin marketplace add lacentranl-bit/jahezz` and `/p
 | Path under `files/` | What |
 |---|---|
 | `docs/guardrails/01` to `13` | The rule cards |
-| `docs/guardrails/project-profile.md` | Scale, assurance, flags, targets, size limits, module map. Project-owned once installed |
+| `docs/guardrails/project-profile.md` | Scale, application size, assurance, flags, targets, size limits, module map. Project-owned once installed |
+| `docs/guardrails/sizing.md` | The numbers behind the two sizes, with basis and review date. Project-owned, and not protected: anyone may keep it up to date |
 | `docs/guardrails/guides/` | The decision guide: when to use what, with sources, the benchmark for small, medium and large, and what each rule rests on |
 | `docs/guardrails/worked-example.md` | One imaginary product reasoned through |
 | `docs/decisions/` | Decision record template and rules for exceptions |
-| `scripts/guardrails.mjs` | `build`, `check`, `list`, `guide` (with `--rule` and `--coverage`), `report`, `ratchet` |
+| `scripts/guardrails.mjs` | `build`, `check`, `list`, `guide` (with `--rule` and `--coverage`), `report`, `ratchet`, `size` |
 | `dot-claude/hooks/` | The guard and its configuration |
 | `dot-claude/rules/` | Eight path-scoped summaries of the rules |
-| `dot-claude/skills/` | `/project-setup`, `/decision` |
+| `dot-claude/skills/` | `/project-setup`, `/decision`, `/architecture-review` |
 | `tests/architecture/README.md` | Which checks to write first, with a lint example |
 | `dot-github/workflows/guardrails.yml` | Runs the check in the pipeline |
 
@@ -41,23 +42,27 @@ Outside `files/`, for use as a Claude Code plugin and for installing:
 - A rule enters only if it makes sense for at least two quite different products. Otherwise it is a decision of one project.
 - One rule, one home: a rule is written once, in its card. The rule files and `CLAUDE.md` carry one-line summaries with the rule ID, and `check` fails on an ID no card defines.
 - A card keeps the fixed format described in the guide, because the script reads it.
+- A rule follows the scale tier unless it is about the structure of the code and not about load; then it carries `Size-by: application`.
+- A change to the script or the guard comes with a test in the repository's `tools/test-guardrails.mjs`.
 - The version is in `.claude-plugin/plugin.json` and nowhere else. Raise it with every release, or plugin users stay on their cached copy.
 - Nothing in `files/` may contain `${CLAUDE_PLUGIN_ROOT}`. Those files are also copied into projects, where that variable means nothing. Plugin-only commands go in `skills/`.
 
 ## Measured
 
-Active rules out of 165, with assurance and flags as shown and no extra components:
+Active rules out of 166, with assurance and flags as shown and no extra components. Where one size is given, scale and application size are the same:
 
 | Profile | Active |
 |---|---|
-| S, standard, no flags | 78 |
-| S, standard, all flags | 105 |
-| S, high, all flags | 133 |
-| M, standard, all flags | 158 |
-| L, all flags | 163 |
+| S, standard, no flags | 80 |
+| S, standard, all flags | 107 |
+| S, high, all flags | 134 |
+| Scale S, application size L, standard, all flags | 115 |
+| Scale L, application size S, standard, all flags | 156 |
+| M, standard, all flags | 159 |
+| L, all flags | 164 |
 
-A component in use adds its own rules on any scale: a small project that takes on a broker, events, a cache and both gateways goes from 78 to 85.
+A component in use adds its own rules on any scale: a small project that takes on a broker, events, a cache and both gateways goes from 80 to 87.
 
-The decision guide is about 38,800 tokens in total, so nobody loads it whole. Its list of 109 decisions is about 4,700 tokens, `guide --area <PREFIX>` narrows that to one area, and one entry with its sources is 500 to 1,300.
+The decision guide is about 40,300 tokens in total, so nobody loads it whole. Its list of 111 decisions is about 4,900 tokens, `guide --area <PREFIX>` narrows that to one area, and one entry with its sources is 500 to 1,700.
 
-All thirteen cards together are about 28,500 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.
+All thirteen cards together are about 28,900 tokens (characters divided by four). An agent reads a filtered list of about 600 to 1,400 tokens for its task instead.

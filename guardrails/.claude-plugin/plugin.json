@@ -1,6 +1,6 @@
 {
   "name": "guardrails",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "What must be true of the product: architecture, security, data, performance and code-quality rules, with the checks that enforce them.",
   "author": {
     "name": "Lacentra"
@@ -13,6 +13,7 @@
     "projectOwned": [
       "docs/guardrails/project-profile.md",
       "docs/guardrails/baseline.json",
+      "docs/guardrails/sizing.md",
       "docs/guardrails/active.md",
       "docs/decisions/README.md"
     ]

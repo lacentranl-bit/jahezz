@@ -25,6 +25,20 @@
 - Strength: case studies.
 - Rules: GOV-08, COD-08, SCL-01
 
+### simplify: Removing a component that no longer earns its place
+- Signs: a component whose reason has gone. The feature it served was removed, the measurement that justified it no longer shows the need, usage stays well below the forecast it was built for, or the people who run it spend more time keeping it alive than it saves.
+- Try first: ask again the question that admitted it: which problem does it solve here, and what shows that the project has that problem now? `node scripts/guardrails.mjs report` lists the components in use and the decision records in effect.
+- Options:
+  - **Keep, with today's reason written down**: the reason still holds, or removing would cost more than keeping.
+  - **Merge back**: Segment merged 140 services, which three engineers could no longer keep alive, into one service [segment-monolith]. Prime Video merged the steps of a distributed design into one process and cut its cost by 90% [primevideo].
+  - **Remove by a new decision**: the record that added the component stays as it was written. A new record supersedes it, and from then on the old one no longer counts [nygard-adr]. The new record says what happens to the data, the contracts and whatever depends on the component.
+- Not when: traffic dropped for a season; or the component carries an obligation that still stands, such as a retention period, a contract or a recovery target. One case does not make a rule either: the Prime Video team said only that the distributed approach brought little benefit in its own use case [primevideo].
+- By scale: every scale.
+- Evidence: [segment-monolith] [primevideo] [nygard-adr]
+- Strength: two case studies of merging back, and one widely adopted proposal for superseding a decision. Both companies acted when the cost forced them; neither describes a routine review. That every component is reviewed when its reason changes (GOV-10) is this package's proposal.
+- Own proposal: GOV-10
+- Rules: GOV-10, GOV-02, GOV-08
+
 ### cost-ownership: Knowing who pays for what
 - Signs: a cloud bill that nobody can explain by owner or by environment.
 - Try first: a tag for owner, environment and product on every resource.

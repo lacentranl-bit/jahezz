@@ -9,7 +9,7 @@ AI writes code quickly. What it does not bring by itself is your organisation's 
 | | Guardrails | Way of working |
 |---|---|---|
 | **Answers** | What must be true of the product | How the work gets done |
-| **In one sentence** | 165 engineering rules, of which a project gets only the ones that fit its size, what is at stake and what it actually runs, plus a decision guide built on published case studies | Nine personas, the stages a change passes through, and rules for managing agents, sessions and tokens |
+| **In one sentence** | 166 engineering rules, of which a project gets only the ones that fit its size, what is at stake and what it actually runs, plus a decision guide built on published case studies | Nine personas, the stages a change passes through, and rules for managing agents, sessions and tokens |
 | **Changes when** | Engineering standards change | Tools, models or the team change |
 | **Works without the other** | Yes, also for a team that uses no AI | No, it calls the guardrails |
 
@@ -25,21 +25,22 @@ Nothing in either package names a product, a technology stack or an operating sy
 
 | Part | What it does |
 |---|---|
-| Thirteen rule cards | 165 rules in a fixed format: the rule, how it is checked, and why it exists |
-| Decision guide | 109 decisions: the signs of a situation, what to try first, which option fits which case, and when not to. Each one cites published sources (case studies, incidents, laws, studies, standards, reference guidance), 191 in all, and says how strong the evidence is. Every rule is named by a decision, and one command shows which rules rest on sources, on course material only, or on the package's own proposal |
-| Project profile | Filled in once per project. Three switches decide which rules apply: scale (S, M or L), assurance (standard or high), and the components the project actually runs, such as a cache, a broker or a gateway. Five flags (user interface, AI, multi-tenant, personal data, entitlements) refine that. It also holds the targets, the code size limits and the module map |
-| The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, shows what a rule rests on, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
+| Thirteen rule cards | 166 rules in a fixed format: the rule, how it is checked, and why it exists |
+| Decision guide | 111 decisions: the signs of a situation, what to try first, which option fits which case, and when not to. Each one cites published sources (case studies, incidents, laws, studies, standards, reference guidance), 191 in all, and says how strong the evidence is. Every rule is named by a decision, and one command shows which rules rest on sources, on course material only, or on the package's own proposal |
+| Project profile | Filled in once per project, also when much is still unknown. Three switches decide which rules apply: size, assurance (standard or high), and the components the project actually runs, such as a cache, a broker or a gateway. Size has two dials that are kept apart: scale (S, M or L) for load, and application size (S, M or L) for how much there is to build. The numbers behind them sit on a separate sizing page with their basis and review date. Five flags (user interface, AI, multi-tenant, personal data, entitlements) refine that. It also holds the targets, the code size limits and the module map |
+| The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, shows what a rule rests on, turns numbers into S, M or L and back, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
 | The guard | A hook that runs before Claude Code edits a file or runs a command. It blocks secrets in files, force pushes, destructive commands, technology above the project's architecture ceiling, and changes to the guardrails themselves |
 | Short rule files | Eight one-page summaries that load only when a matching kind of file is being edited |
-| Decision records | The one way to make an exception: written down, with a reason and an expiry date, accepted by a person |
-| Commands | `/project-setup` asks the questions and fills in the profile. `/decision` proposes a decision record |
+| Decision records | The one way to make an exception, to add a component and to remove one again: written down, with a reason, accepted by a person. An exception has an expiry date. A record that supersedes an earlier one ends what the earlier one allowed |
+| Commands | `/project-setup` asks five questions and fills in the profile. `/decision` proposes a decision record. `/architecture-review` looks again at the sizes, the components and the open assumptions after something changed |
 
 **How it helps.**
 
-- A small internal tool carries 70 rules, a large product 151. Nobody argues about whether a rule is "for us".
-- Scale is a default, not a limit. A small product that shows the signs for a message broker or a gateway takes one by decision, and the rules for that component then apply to it.
-- A choice of pattern or component starts from evidence: what real systems hit, at what size, and what they changed. Every rule says what it rests on: 143 of the 165 on published sources, 4 on course material only, and 18 on this package's own proposal, each named so a team can keep, change or drop it (`node scripts/guardrails.mjs guide --coverage`).
-- An agent reads about a thousand tokens of rules for the task in hand, not twenty-three thousand for all of them.
+- A small internal tool carries 80 rules, a large product 164. Nobody argues about whether a rule is "for us".
+- Load and the amount to build are separate. A large application with few users gets the rules about code structure and keeps one deployable; a small application with heavy traffic gets the capacity rules and keeps a simple structure.
+- Scale is a default, not a limit. A small product that shows the signs for a message broker or a gateway takes one by decision, and the rules for that component then apply to it. It works both ways: a component stays only while its reason holds, and a decision that removes it blocks its technology again.
+- A choice of pattern or component starts from evidence: what real systems hit, at what size, and what they changed. Every rule says what it rests on: 143 of the 166 on published sources, 4 on course material only, and 19 on this package's own proposal, each named so a team can keep, change or drop it (`node scripts/guardrails.mjs guide --coverage`).
+- An agent reads about a thousand tokens of rules for the task in hand, not twenty-nine thousand for all of them.
 - The rules that must never be broken are blocked by the guard, so they do not depend on the model remembering them.
 - An exception is visible, dated and owned, not a quiet workaround.
 
@@ -146,8 +147,8 @@ Edit `.claude/model-classes.json` in the project. With a local install, run the 
 ## What a project ends up with
 
 ```
-CLAUDE.md                     One section per package, about 900 tokens together.
-docs/guardrails/              Profile, thirteen cards, worked example, generated active list.
+CLAUDE.md                     One section per package, about 1,000 tokens together.
+docs/guardrails/              Profile, sizing page, thirteen cards, worked example, generated active list.
 docs/guardrails/guides/       The decision guide and its sources.
 docs/decisions/               Decision records and exceptions.
 docs/workflow.md              Change classes, stages, review classes, the fix ladder.
@@ -155,7 +156,7 @@ docs/agent-management.md      The coordinating session, model classes, briefs, p
 docs/session-management.md    Exit points, the handover, what needs a person.
 docs/token-management.md      Thresholds and token rules.
 docs/templates/               Spec, design, plan, handover.
-scripts/guardrails.mjs        build, check, list, guide (also --rule and --coverage), report, ratchet.
+scripts/guardrails.mjs        build, check, list, guide (also --rule and --coverage), report, ratchet, size.
 .claude/rules/                Eight short rule files, loaded only for matching files.
 .claude/model-classes.json    The model behind each class.
 .claude/settings.json         Permissions; with a local install also the guard's registration.
@@ -173,6 +174,7 @@ Only with a local install (a plugin provides these itself):
 .claude-plugin/marketplace.json   Lists the two plugins. The marketplace is named "jahezz".
 install.mjs                       Runs each package's installer.
 tools/check-repo.mjs              Consistency check before a release.
+tools/test-guardrails.mjs         Tests for the guardrail script and the guard.
 guardrails/                       One package, one plugin.
   .claude-plugin/plugin.json      Name, version, and what the installer needs (under "metadata").
   files/                          What is copied into a project. dot-claude becomes .claude, dot-github becomes .github.
@@ -186,9 +188,9 @@ Releasing a change:
 
 1. Change the files under the package's `files/` folder.
 2. Raise `version` in the package's `.claude-plugin/plugin.json` and add an entry to its `CHANGELOG.md`.
-3. Run `node tools/check-repo.mjs` and `claude plugin validate .`. Both must pass.
+3. Run `node tools/check-repo.mjs`, `node tools/test-guardrails.mjs` and `claude plugin validate .`. All three must pass.
 4. Merge through a pull request. One person owns each package and approves changes to it.
-5. Tag the release, for example `guardrails--v0.10.0`.
+5. Tag the release, for example `guardrails--v0.11.0`.
 
 A new rule enters the guardrails only if it makes sense for at least two quite different products. Otherwise it is a decision of one project and belongs in that project's decision records.
 
@@ -199,5 +201,5 @@ To try a change before pushing, add your working copy as a marketplace: `/plugin
 - The installer, the script, the guard and the repository check are tested, and `claude plugin validate` passes for the marketplace and both plugins. Both plugins install from a folder with the Claude Code command line.
 - The packages have not yet been used in a live Claude Code session on a real project. The first project that adopts them should confirm that the guard blocks, that the short rule files load, and that a persona stops when its task does not match.
 - Rules marked hard (test) or hard (pipeline) count only once a project has written the check. `node scripts/guardrails.mjs report` lists the ones still missing.
-- The decision guide has 109 entries and 191 sources. Three outside case studies were checked against it (a search and pricing design, and two pieces on sign-in); where teaching material contradicted a standard, the standard was followed and the contradiction is recorded with the source. Two architecture documents for a real product were then reviewed against the rules, and what they had that the rules lacked was added only where a published source supports it and where it holds for more than that one product. A rule named by a sourced entry shows that the situation is real, not that its exact wording and thresholds are the only right ones. Laws are quoted, not interpreted. The sources were read through extracted summaries; open a link before relying on a figure.
-- The tier defaults, the load-test multiples and the token thresholds are starting proposals.
+- The decision guide has 111 entries and 191 sources. Three outside case studies were checked against it (a search and pricing design, and two pieces on sign-in); where teaching material contradicted a standard, the standard was followed and the contradiction is recorded with the source. Two architecture documents for a real product were then reviewed against the rules, and what they had that the rules lacked was added only where a published source supports it and where it holds for more than that one product. A rule named by a sourced entry shows that the situation is real, not that its exact wording and thresholds are the only right ones. Laws are quoted, not interpreted. The sources were read through extracted summaries; open a link before relying on a figure.
+- The tier defaults, the load-test multiples, the ranges for application size and the token thresholds are starting proposals. The application-size ranges have no published source and are to be corrected from real projects.

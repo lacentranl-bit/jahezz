@@ -23,7 +23,7 @@
   - **Leaving two similar pieces apart**: "duplication is far cheaper than the wrong abstraction". A shared function goes wrong when a later, almost-matching need is met by adding a parameter and a condition, again and again [metz-abstraction].
   - **The way back**: inline the shared function into each caller, delete what each caller does not use, and extract again from what is really common [metz-abstraction].
 - Not when: two pieces of code look alike but change for different reasons.
-- By scale: every scale.
+- By scale: these rules follow the application size, not the load: active from M, and on any size with high assurance (entry: application-size).
 - Evidence: [metz-abstraction]
 - Strength: one recognised author's essay, which argues for caution in sharing code, not for the rule itself. That findings outside a change go on a ledger (COD-11) is this package's proposal.
 - Own proposal: COD-06, COD-09, COD-11
@@ -39,7 +39,7 @@
   - **The simplest code that works**: this package's proposal.
   - **A caught error is shown or logged, never dropped**: this package's proposal. A related incident: at Knight Capital, automated warning messages were sent before the failure and nobody acted on them [sec-knight].
 - Not when: splitting leaves functions that only pass their arguments on.
-- By scale: every scale.
+- By scale: a caught error (COD-03) and the plain way (COD-07) hold on every size. The others follow the application size: active from M, and on any size with high assurance (entry: application-size).
 - Evidence: [kernel-style] [fowler-layering] [sec-knight]
 - Strength: one project's standard and one recognised author. Three of the five options are this package's own proposals and are marked as such.
 - Own proposal: COD-03, COD-07

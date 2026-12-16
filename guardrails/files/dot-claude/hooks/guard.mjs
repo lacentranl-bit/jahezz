@@ -53,16 +53,27 @@ function profileTier() {
   return m ? m[1] : null;
 }
 
-// Terms allowed by an accepted decision record: a line "- Allows: kafka, helm".
+// Terms allowed by a decision record in effect: a line "- Allows: kafka, helm".
+// A record is in effect when a person accepted it and no accepted record names it on a "- Supersedes:" line.
+// So technology that a later decision removed is blocked again, without anyone editing the old record.
 function allowedTerms() {
   const dir = join(ROOT, 'docs', 'decisions');
   const allowed = new Set();
   if (!existsSync(dir)) return allowed;
+  const accepted = [];
   for (const name of readdirSync(dir)) {
     if (!/^\d{4}-.+\.md$/.test(name) || name.startsWith('0000-')) continue;
     const text = readFileSync(join(dir, name), 'utf8');
-    if (!/^- Status:\s*Accepted\b/im.test(text)) continue;
-    const m = text.match(/^- Allows:\s*(.+)$/im);
+    if (/^- Status:\s*Accepted\b/im.test(text)) accepted.push({ number: name.slice(0, 4), text });
+  }
+  const replaced = new Set();
+  for (const record of accepted) {
+    const line = record.text.match(/^- Supersedes:\s*(.+)$/im);
+    for (const m of (line ? line[1] : '').matchAll(/\b\d{4}\b/g)) replaced.add(m[0]);
+  }
+  for (const record of accepted) {
+    if (replaced.has(record.number)) continue;
+    const m = record.text.match(/^- Allows:\s*(.+)$/im);
     if (!m) continue;
     for (const t of m[1].split(',')) {
       const term = t.trim().toLowerCase();

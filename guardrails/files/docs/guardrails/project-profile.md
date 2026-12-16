@@ -2,9 +2,10 @@
 
 This page decides which guardrails apply to this project. It is filled in once by `/project-setup` and changed afterwards only by a person (see GOV-05). The lines under "Profile values" are read by the guardrail script and the hook, so keep the `- key: value` form.
 
-Two dials and five flags decide which rules are active:
+Three dials and five flags decide which rules are active:
 
 - **Scale** (`tier`: S, M or L) is about load. It sets the architecture ceiling and switches on the rules that only matter at size.
+- **Application size** (`application-size`: S, M or L) is about how much there is to build. It switches on the rules about the structure of the code, and nothing else. A large application with little load is `tier: S` with `application-size: L`.
 - **Assurance** (`assurance`: standard or high) is about what is at stake. High switches on the stricter security, privacy, AI and testing rules even on a small product.
 - **Flags** say what kind of product it is. Each `yes` switches on a group of rules.
 
@@ -12,6 +13,7 @@ Two dials and five flags decide which rules are active:
 
 - product: ?
 - tier: ?
+- application-size: ?
 - assurance: ?
 - ui: ?
 - ai: ?
@@ -32,7 +34,9 @@ Two dials and five flags decide which rules are active:
 
 ## Targets
 
-Start from the defaults below and change a number only with a reason. A target that is still a guess is listed under `provisional` with the date it will be revisited.
+Start from the defaults below and change a number only with a reason. A target that is still a guess is listed under `provisional` with the date it will be revisited. A value nobody knows yet is written as `unknown`, never invented. An unknown holds a decision back only when going ahead would be expensive to reverse.
+
+The numbers behind the two sizes (users, request rate, modules, integrations, tested capacity) are kept in `sizing.md`, each with its basis and, for an estimate, the date it is looked at again. That page may be kept up to date by anyone, an agent included. It never switches a rule on or off: `node scripts/guardrails.mjs size` compares it with this profile, and a different size is a decision for a person.
 
 - availability: ?
 - p95-interactive-ms: ?
@@ -70,7 +74,9 @@ Build for the load expected now. Write down the events that mean the scale tier 
 
 - growth-trigger: ?
 
-Typical triggers: a second customer organisation signs, peak concurrent users pass a stated number, a critical path misses its budget twice in a month, a second team starts working on the product.
+Typical triggers: a second customer organisation signs, peak concurrent users pass a stated number, a critical path misses its budget twice in a month, a second team starts working on the product, the module map grows past the range of the application size.
+
+A trigger starts a review, not a rebuild, and it works in both directions: usage that stays well below the forecast is a reason to look again at what was built for it (GOV-10).
 
 ## Critical paths
 
@@ -121,9 +127,20 @@ Use the load expected in the next twelve months, not the long-term ambition. Tak
 
 There is no industry standard for these words. The numbers come from two published sizing guides (GitLab and Jira) and from case studies, and are an order of magnitude, not a line. "Users" means the people who use the product in a busy period, not the accounts that exist: the user count only stands in for a request rate nobody has measured yet. The sources, and what each says, are in `guides/00-application-size.md` (`node scripts/guardrails.mjs guide size`).
 
-The number of domains, features or engineers does not raise the tier. A product with many modules and little load stays on S and gets its structure from the module map.
+The number of domains, features or engineers does not raise the tier. A product with many modules and little load stays on S and gets its structure from the module map. How much structure that is, the application size says.
 
 The tier is the default, not a limit. When a project shows the signs of a situation in the decision guide, it takes that option whatever its tier, by decision record, and lists the component below.
+
+## Choosing the application size
+
+| Measure | S | M | L |
+|---|---|---|---|
+| Modules in the module map | Up to about 5 | About 6 to 15 | More than about 15 |
+| Outside systems the product talks to | Up to about 2 | About 3 to 8 | More than about 8 |
+
+Take the highest size that either row gives. These numbers are this package's proposal: the case studies show that structure follows the size of the code base and give no threshold (`node scripts/guardrails.mjs guide application-size`). `node scripts/guardrails.mjs size` counts the modules in the module map and compares.
+
+Application size never raises the scale tier, the architecture ceiling or a target. It switches on the rules marked `Size-by: application`: one job per function, logic apart from display, one rule in one place, nothing before it is needed, search before you write, a refactor that changes structure only, the ledger of findings, and a named owner per module. A profile without the value uses the scale tier in its place.
 
 ## Choosing the components
 
