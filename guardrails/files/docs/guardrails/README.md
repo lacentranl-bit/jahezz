@@ -6,7 +6,8 @@ Rules for designing and building software that stays secure, reliable and afford
 
 | Piece | What it is | Who reads it |
 |---|---|---|
-| `project-profile.md` | Scale tier (S, M or L), assurance (standard or high), five yes/no flags, the targets and the module map | Set once by `/project-setup` |
+| `project-profile.md` | Scale tier and application size (S, M or L), assurance (standard or high), five yes/no flags, the targets and the module map | Set once by `/project-setup`, changed by a person |
+| `sizing.md` | The numbers behind the two sizes, each with its basis and review date. `unknown` is allowed | Kept up to date by anyone; compared with the profile by `node scripts/guardrails.mjs size` |
 | Cards `01` to `13` | All rules, with tiers, check and reasoning | People, and an agent only for the area it is working in |
 | `guides/` | The decision guide: the signs of a situation, the options and when each fits, with published sources; and what each rule rests on | Whoever chooses a pattern, a component or a data store, one entry at a time |
 | `active.md` | Generated index of the rules that apply to this project | Agents, at the start of design and review |
@@ -14,9 +15,13 @@ Rules for designing and building software that stays secure, reliable and afford
 | `worked-example.md` | One imaginary product reasoned through, as an illustration | Whoever designs, at design time only |
 | `node scripts/guardrails.mjs report` | Guardrail health as numbers: rules active, checks in place, exceptions, baselines | People, at each release |
 
-A rule is active when one of three switches turns it on: the project's scale tier is in its `Tiers` line; or the rule is marked `Assurance: high` and the project's assurance is high; or the rule has a `Component` line and the project runs that component. If the rule has an `Applies-if` flag, that flag must also be `yes` in the profile.
+A rule is active when one of three switches turns it on: the project's size is in its `Tiers` line; or the rule is marked `Assurance: high` and the project's assurance is high; or the rule has a `Component` line and the project runs that component. If the rule has an `Applies-if` flag, that flag must also be `yes` in the profile.
+
+There are two sizes. Most rules follow the scale tier, which is about load. The rules marked `Size-by: application` follow the application size, which is about how much there is to build: they concern the structure of the code and not the traffic. So a large application with little load gets those rules and keeps a simple deployment, and a small application with heavy load gets capacity rules and keeps a simple structure.
 
 The scale tier is therefore a default and not a limit. A small project that needs a message broker takes one by decision record, and from that moment the rules written for a broker apply to it. What it needs first is a reason, and that is what the decision guide is for.
+
+It works in the other direction too. A component stays only while its reason holds (GOV-10). When it is removed, a new decision record supersedes the one that added it, and from then on its rules no longer apply and its technology is blocked again.
 
 ## Deciding: the decision guide
 
@@ -66,7 +71,8 @@ The hook costs no tokens at all. It runs outside the model.
 ## Existing code and trends
 
 - **Ratchet (GOV-09).** A project that already has code records the current number of findings for a hard rule it cannot meet yet: `node scripts/guardrails.mjs ratchet <RULE-ID> <count>`. The pipeline runs the same command on every change. It fails when the count rises, and when it falls without the baseline being lowered in the same change (`--update`).
-- **Report.** `node scripts/guardrails.mjs report` prints the numbers worth watching over time: rules active, hard rules with and without a check, open and expiring exceptions, decisions waiting for a person, and the baselines. A guardrail is pass or fail. The report shows whether the guardrails are holding or being worked around.
+- **Sizes.** `node scripts/guardrails.mjs size` turns the numbers in `sizing.md` into S, M or L and compares them with the profile; `size --users 1500 --rps 25 --modules 8` does the same for numbers given in a conversation, and `size --ranges` shows what each size stands for. The script does the arithmetic so that every session classifies the same way. It never changes the profile.
+- **Report.** `node scripts/guardrails.mjs report` prints the numbers worth watching over time: rules active, the components in use, how many sizing numbers are known, estimated or past their review date, hard rules with and without a check, open and expiring exceptions, decisions in effect, superseded and waiting for a person, and the baselines. A guardrail is pass or fail. The report shows whether the guardrails are holding or being worked around.
 
 ## What this package is, and is not
 
@@ -78,7 +84,8 @@ The script reads the cards, so keep this exact shape.
 
 ```
 ### ABC-01 Short imperative title
-- Tiers: S M L              (scale tiers where the rule is active)
+- Tiers: S M L              (sizes where the rule is active)
+- Size-by: application      (optional: read Tiers against the application size and not the scale tier)
 - Assurance: high           (optional: also active on any tier when assurance is high)
 - Component: cache          (optional: also active on any tier when the project runs this component)
 - Applies-if: ui            (optional: ui, ai, multi-tenant, personal-data, entitlements)
@@ -93,7 +100,8 @@ The script reads the cards, so keep this exact shape.
 
 - A rule is wrong for one project: record an exception with `/decision` (rule GOV-03). It needs a reason, a compensating measure and an expiry date.
 - A rule is wrong in general: a person changes the card through review, then runs `node scripts/guardrails.mjs build`. Agents cannot edit the cards (rule GOV-05).
-- A project changes tier or assurance, or its growth trigger fires: a person edits the profile and records the reason as a decision.
+- A project changes tier, application size or assurance, or its growth trigger fires: a person edits the profile and records the reason as a decision. Crossing a range is a reason to review, not to rebuild. `/architecture-review` prepares that review.
+- A component is no longer needed: a new decision record supersedes the one that added it (GOV-10).
 - Adding a rule to the shared pack: it must make sense for at least two quite different products. If it only fits one product, it is a decision of that project and belongs in its decision records.
 
 ## Where the rules come from

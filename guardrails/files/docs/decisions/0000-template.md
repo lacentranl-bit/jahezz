@@ -27,6 +27,10 @@ What we will do, in one or two sentences.
 
 What becomes easier, what becomes harder, what we now have to operate or pay for. Expected monthly cost at current and at target usage, if any.
 
+## Reconsider when
+
+The sign or the number that would reopen this decision. For a component: what would make it unnecessary (GOV-10).
+
 ## For an exception only
 
 - Rule and why it does not fit here:

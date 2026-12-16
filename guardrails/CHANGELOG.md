@@ -1,5 +1,51 @@
 # Changelog: guardrails
 
+## 0.11.0 (2026-12-16)
+
+Two proposals were checked against the package: one on giving a size as S, M or L or as numbers, and one on keeping decisions alive after setup. Most of their direction was already here: scale as a default, numerical limits on every size, the smallest thing that meets the need. What was missing is added below. What has no source, or was left out on purpose, is under known limits.
+
+One new rule, 166 in all:
+
+- **GOV-10** A component stays only while its reason holds (every scale).
+
+Two sizes instead of one. The scale tier stays what it was: load, the architecture ceiling, capacity and the targets. A new profile value, `application-size` (S, M or L), says how much there is to build, and decides only the rules about the structure of the code. A rule follows it when its card says `Size-by: application`. Eight rules do: COD-04, COD-05, COD-06, COD-08, COD-09, COD-10, COD-11 and GOV-06. So a product with many modules and little load gets these rules and keeps one deployable, and a small product under heavy load gets the capacity rules and no extra structure. A profile without the value uses its scale tier for both, so an existing project changes only when a person adds the line.
+
+One rule switched on for every size and sharpened: the plain way (COD-07). The size limits (COD-01) were already hard on every size, while the rule against meeting them with pass-through functions was off on a small project with standard assurance. It now also says that a limit is met by a better design and not by a new shape.
+
+Numbers, also when they are not known:
+
+- `docs/guardrails/sizing.md`, a new project-owned page, holds the numbers behind the sizes: modules, integrations, users and peak request rate now and in twelve months, and the tested peak. Each has a basis (confirmed, measured, estimated, default) and an estimate has a review date. `unknown` is a valid value. The page is not protected, because it switches nothing: anyone may keep it up to date.
+- `node scripts/guardrails.mjs size` turns numbers into S, M or L and compares them with the profile; `size --users N --rps N --modules N --integrations N` does it for numbers given in a conversation; `size --ranges` shows what each size stands for. A known request rate decides over the user count, as the profile already said. Where only users are known, the rate is estimated at 20 requests per second for every 1,000 users, the figure in GitLab's guide. The script never changes the profile.
+- `check` warns when an estimate is past its review date, and fails on a line in the sizing page it cannot read. `report` shows the components in use, how many numbers are known, unknown, estimated and overdue, and how many decisions are in effect or superseded.
+- The profile's targets may be `unknown`. The lines that switch rules on (tier, application size, assurance, flags) may not.
+
+Decisions in both directions:
+
+- `Supersedes:` is now read. A record is in effect while it is accepted and no accepted record supersedes it. Once it is superseded, its `Allows:`, `Component:` and `Exception-to:` lines lapse: the hook blocks the technology again and the component's rules no longer apply. Until now the line was documented and nothing acted on it, so a component could be added by decision and never removed.
+- The decision template has a "Reconsider when" section, and `/decision` fills it in and knows how to supersede.
+
+Setup and review:
+
+- `/project-setup` starts with five questions, each of which may be answered with S, M or L, a number, or "I don't know". It then asks only what is expensive to get wrong (more than one customer organisation, personal data, how much work may be lost, where data may be stored, new or existing code) and proposes the rest as defaults for the person to correct. Unknown assurance is proposed as high.
+- `/architecture-review <what changed>` is new. It reads the sizes, the components and the overdue numbers, looks only at what the change touches, and proposes what to keep, change or remove as decision records. It edits nothing.
+
+Decision guide: two new entries, 111 in all (`application-size`, `simplify`), and four extended (`size`, `monolith-or-services`, `duplication`, `separation`). An entry may carry a "Reconsider when" line where its sources support one; `monolith-or-services` has the first. No new source, 191 in all. By basis: 143 rules on published sources, 4 on course material only, 19 on this package's own proposal.
+
+Tests: `tools/test-guardrails.mjs` in the repository runs the real script and the real guard against fresh installs, 17 tests. There were none before.
+
+For a project that updates: `sync` or the installer adds `sizing.md`. Run `node scripts/guardrails.mjs build`, because the first line of `active.md` now shows the application size. A small project with standard assurance gains COD-07 and GOV-10. To use the second size, a person adds `- application-size: S` (or M, L) under `- tier:` in the profile. The profile and `docs/decisions/README.md` belong to the project and are never overwritten, so an existing project keeps its old text there: take the section "Choosing the application size" and the `Supersedes:` paragraph over from the package's copy by hand.
+
+Known limits:
+
+- The ranges for application size (modules and integrations) have no published source. Shopify's account of its modular monolith, read again for this release, names no number of components and no size at which to start. The ranges are this package's proposal and are marked so in the guide, the profile and the script.
+- The number of users is not a third dial. The benchmark behind the tiers uses it only as a stand-in for a request rate nobody has measured, and no rule would follow it. It is recorded on the sizing page.
+- A formula that estimates the request rate from concurrent users, actions per minute and requests per action was proposed and not adopted: no source was found for it, and its inputs are no easier to know than the rate itself.
+- A change is not detected. A person starts `/architecture-review`; the script only warns about overdue numbers and reports.
+- `Reconsider when` is on one guide entry. The others get it when a source for removing that component has been read, not before.
+- That every component is reviewed when its reason changes (GOV-10) is this package's proposal. The two cases behind it, Segment and Prime Video, acted when cost forced them.
+- The profile is still one page that holds both the values and the explanation of how to choose them, about 3,500 tokens. Splitting it was considered and left for a later release.
+- BND-03 and BND-07 (contracts and versioning) stay on the scale tier. Whether they follow application size is open.
+
 ## 0.10.0 (2026-12-15)
 
 Two architecture documents for a real product were reviewed against the guardrails. Most of what they asked for was already a rule. What they had and the rules lacked was added where a published source supports it and where it makes sense for more than that one product; the rest stays a decision of that project (procedure releases, document generation, kinds of workspace, a court integration, electronic signatures).

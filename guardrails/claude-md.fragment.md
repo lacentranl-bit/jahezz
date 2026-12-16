@@ -19,6 +19,7 @@ Read only what the task needs:
 |---|---|
 | Any change | `node scripts/guardrails.mjs list --stage <design or code> --area <PREFIX,...>` |
 | Designing | `docs/guardrails/project-profile.md` |
+| A number about users, load or modules is asked or has changed | `node scripts/guardrails.mjs size`. Write the number in `docs/guardrails/sizing.md` with its basis; never invent one, `unknown` is allowed |
 | Choosing a pattern, a component or a data store | `node scripts/guardrails.mjs guide --area <PREFIX>` or `guide --search <word>` for the decisions, then `guide <name>`: the signs, what to try first, which option fits, with sources. `guide --rule <ID>` says what a rule rests on |
 | A rule is unclear | The one card for that prefix in `docs/guardrails/` |
 | Choosing technology or deviating | `docs/decisions/README.md` |
@@ -35,4 +36,4 @@ Do not read all the cards. Do not import them here.
 - Lint: (set by /project-setup)
 <!-- commands:end -->
 
-Skills: `/project-setup` once per project · `/decision <title>`
+Skills: `/project-setup` once per project · `/decision <title>` · `/architecture-review <what changed>`

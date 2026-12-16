@@ -1,6 +1,6 @@
 # 13 Code quality (COD)
 
-Read when: writing, splitting or reviewing code. These rules hold for code written by a person or by an agent, on any scale tier.
+Read when: writing, splitting or reviewing code. These rules hold for code written by a person or by an agent. The size limits, a caught error and the plain way hold on every size. The others follow the application size (how much there is to build), not the load, and high assurance switches them on as well.
 
 The size limits are numbers in the project profile, so a project can adjust them once, with a reason. Each project supplies the lint configuration for its own language. `tests/architecture/README.md` shows an example.
 
@@ -30,6 +30,7 @@ The size limits are numbers in the project profile, so a project can adjust them
 
 ### COD-04 One job per function, at one level of detail
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: code, review
 - Type: soft (review)
@@ -39,6 +40,7 @@ The size limits are numbers in the project profile, so a project can adjust them
 
 ### COD-05 Logic apart from display, and calculate or change
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: code, review
 - Type: soft (review)
@@ -48,6 +50,7 @@ The size limits are numbers in the project profile, so a project can adjust them
 
 ### COD-06 One rule in one place
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: code, review
 - Type: soft (review)
@@ -56,16 +59,16 @@ The size limits are numbers in the project profile, so a project can adjust them
 - Why: Two copies of a rule disagree sooner or later, and an agent copies more readily than it searches.
 
 ### COD-07 The plain way
-- Tiers: M L
-- Assurance: high
+- Tiers: S M L
 - Stage: code, review
 - Type: soft (review)
-- Rule: The simplest code that works and reads clearly. No function that only passes its arguments to one other function, unless it is the gate of a layer. No parameter default that every caller overrides. No clever construct where a plain one reads as well.
-- Check: Reviewer challenges indirection and options that have a single use.
+- Rule: The simplest code that works and reads clearly. No function that only passes its arguments to one other function, unless it is the gate of a layer. No parameter default that every caller overrides. No clever construct where a plain one reads as well. A size limit is met by a better design, not by a new shape: not by a function that only forwards, an object that bundles unrelated parameters, or a file cut in the middle of one job.
+- Check: Reviewer challenges indirection and options that have a single use, and asks of every split made to meet a limit what the new piece is responsible for.
 - Why: Every layer of indirection is something the next reader has to see through.
 
 ### COD-08 Nothing before it is needed
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: design, code, review
 - Type: soft (review)
@@ -75,6 +78,7 @@ The size limits are numbers in the project profile, so a project can adjust them
 
 ### COD-09 Search before you write
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: design, code
 - Type: soft (review)
@@ -84,6 +88,7 @@ The size limits are numbers in the project profile, so a project can adjust them
 
 ### COD-10 A refactor changes structure, not behaviour
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: code, review
 - Type: soft (review)
@@ -93,6 +98,7 @@ The size limits are numbers in the project profile, so a project can adjust them
 
 ### COD-11 Findings outside the change go on a ledger
 - Tiers: M L
+- Size-by: application
 - Assurance: high
 - Stage: review
 - Type: soft (review)

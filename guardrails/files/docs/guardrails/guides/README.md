@@ -42,6 +42,7 @@ Read an entry before choosing a pattern, a component or a data store. Then recor
 | Course options | Further options and their trade-offs, taken from course material and marked as such |
 | Not when | The cases where the sources advise against it |
 | By scale | The usual answer on S, M and L. A project that shows the signs takes the option, whatever its scale |
+| Reconsider when | The sign that reopens the decision, or that makes the component unnecessary. Written only where the entry's sources support it (entry: `simplify`, rule GOV-10) |
 | Evidence, Strength | Source keys, and how strong they are |
 | Own proposal | The rules under this entry that no source supports. They are this package's proposal and yours to change |
 | Component | The component this decision adds. Once a project has it, the rules for that component apply on any scale |
@@ -50,6 +51,10 @@ Read an entry before choosing a pattern, a component or a data store. Then recor
 ## Scale is the default, the situation decides
 
 The scale tier says what a project needs by default. It does not forbid anything. A small project that shows the signs of an entry takes the option, records it, and from then on follows that component's rules. `00-application-size.md` gives the benchmark for the tiers and for assurance.
+
+There are two sizes, and they are kept apart. The scale tier is about load: it decides the ceiling, capacity and the targets. The application size is about how much there is to build: it decides only the rules about the structure of the code. A large application with little load gets structure and stays on a simple deployment; a small application with heavy load gets capacity and keeps its simple structure.
+
+A decision also runs the other way. A component that was right when it was added is reviewed when its reason changes, and may be removed by a new decision (entry: `simplify`).
 
 ## What rests on what
 

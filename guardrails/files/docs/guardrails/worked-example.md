@@ -10,6 +10,16 @@ Profile that follows: scale S, assurance high, all five flags yes.
 
 The lesson of this profile: small load does not mean few rules. Scale keeps the architecture simple. Assurance keeps the care high.
 
+## The two sizes, kept apart
+
+The product above is small in both senses. Two other imaginary products show why load and the amount to build are separate dials. Run `node scripts/guardrails.mjs size --users <n> --rps <n> --modules <n>` to see where a product falls.
+
+| Product | Numbers | Profile | What that means |
+|---|---|---|---|
+| A business application with many areas and few users | 35 modules, 500 users, 20 requests per second at peak | tier S, application size L | The structure rules switch on: one job per function, one rule in one place, a named owner per module, on top of one-way dependencies between modules. The ceiling stays at one deployable and one database. Nobody adds services because there are many modules (BND-01, GOV-08) |
+| A public catalogue with heavy traffic | 3 modules, 1,500 requests per second at peak | tier L, application size S | The capacity rules switch on: the design states its numbers, load tests, known single points of failure (SCL-16, SCL-04, REL-08). The code stays one simple structure. Nobody adds layers because there is traffic |
+| A few users, each starting slow work | 5 at a time, 2 requests per second, 90 seconds of processing per document | tier S, application size S | The request rate says nothing about the work behind it. The slow work leaves the request and runs as a job that is safe to run twice (BND-08, BND-09). The two sizes do not change |
+
 ## The questions, and how they were answered
 
 | Someone proposes | Ask | Answer here | What would change it |
@@ -51,3 +61,4 @@ The lesson of this profile: small load does not mean few rules. Scale keeps the 
 3. If yes, take the simplest thing the tier allows that meets it.
 4. If no, write down the trigger that would make it a yes, and move on.
 5. If the simplest thing is above the tier's ceiling, that is a decision record for a person, not a workaround.
+6. When the need behind something already built has gone, ask the same questions again. What no longer has a reason is removed by a decision of its own (GOV-10).

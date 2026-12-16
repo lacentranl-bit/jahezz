@@ -8,6 +8,8 @@
 //   node scripts/guardrails.mjs guide --rule SCL-07 | --coverage                    what a rule rests on: sources, course material or our own proposal
 //   node scripts/guardrails.mjs report [--json]   guardrail health as numbers, for each release
 //   node scripts/guardrails.mjs ratchet <RULE-ID> <count> [--update]   hold a count of findings that may only fall
+//   node scripts/guardrails.mjs size [--users N] [--rps N] [--modules N] [--integrations N] [--ranges] [--json]
+//                                                 numbers to S, M or L and back, from docs/guardrails/sizing.md or from the options
 //
 // "list" and "guide" are what agents use: they print only what a task needs, which keeps context small.
 
@@ -22,6 +24,20 @@ const ACTIVE = join(DIR, 'active.md');
 const DECISIONS = join(ROOT, 'docs', 'decisions');
 const BASELINE = join(DIR, 'baseline.json');
 const GUIDES = join(DIR, 'guides');
+const SIZING = join(DIR, 'sizing.md');
+
+const SIZES = ['S', 'M', 'L'];
+// The upper end of S and of M for each measure. Users and requests per second come from the published
+// sizing guides in guides/00-application-size.md. Modules and integrations are this package's own proposal.
+const RANGES = {
+  users: { S: 2000, M: 10000, unit: 'people using the product in a busy period', basis: 'sizing guides' },
+  rps: { S: 40, M: 200, unit: 'requests per second at peak', basis: 'sizing guides' },
+  modules: { S: 5, M: 15, counted: true, unit: 'modules in the module map', basis: 'own proposal' },
+  integrations: { S: 2, M: 8, counted: true, unit: 'outside systems the product talks to', basis: 'own proposal' },
+};
+// GitLab's guide gives 20 requests per second for every 1,000 users, for when the rate cannot be determined.
+const RPS_PER_1000_USERS = 20;
+const BASES = ['confirmed', 'measured', 'estimated', 'default'];
 
 const REQUIRED_FIELDS = ['Tiers', 'Stage', 'Type', 'Rule', 'Check'];
 const FLAGS = ['ui', 'ai', 'multi-tenant', 'personal-data', 'entitlements'];
@@ -66,31 +82,37 @@ function readCards() {
 
 function profileProblems(profile) {
   const problems = [];
-  if (!['S', 'M', 'L'].includes(profile.tier)) problems.push('tier is not set to S, M or L');
+  if (!SIZES.includes(profile.tier)) problems.push('tier is not set to S, M or L');
   if (!ASSURANCE.includes(profile.assurance)) problems.push('assurance is not set to standard or high');
   for (const flag of FLAGS) {
     if (!['yes', 'no'].includes(profile[flag])) problems.push(`${flag} is not set to yes or no`);
   }
+  const app = profile['application-size'];
+  if (app !== undefined && app !== '?' && !SIZES.includes(app)) problems.push('application-size is not S, M or L');
   return problems;
 }
 
+// The application size: how much there is to build, as opposed to how much load it carries.
+// A profile written before this value existed has none, and then the scale tier stands in for it.
+const applicationSize = (profile) => (SIZES.includes(profile['application-size']) ? profile['application-size'] : profile.tier);
+
 const listOf = (text) => (text || '').split(',').map((part) => part.trim().toLowerCase()).filter((part) => part && part !== 'none' && part !== '?');
 
-// The components this project runs: the profile's "components" line, plus every accepted decision record's "Component" line.
+// The components this project runs: the profile's "components" line, plus the "Component" line of every decision record in effect.
 function componentsInUse(profile) {
   const inUse = new Set(listOf(profile.components));
-  for (const record of decisionRecords()) {
-    if (/^accepted/i.test(record.status)) for (const name of listOf(record.component)) inUse.add(name);
-  }
+  for (const record of recordsInEffect()) for (const name of listOf(record.component)) inUse.add(name);
   return inUse;
 }
 const knownComponents = (cards) => new Set(cards.flatMap((c) => c.rules).flatMap((r) => listOf(r.fields.Component)));
 
 function isActive(rule, profile) {
-  // Three switches. Scale (the tier) switches rules on by size.
+  // Four switches. Scale (the tier) switches rules on by load. Application size does the same for the rules
+  // marked "Size-by: application", which are about the structure of the code and not about traffic.
   // Assurance switches the rules marked "Assurance: high" on by what is at stake, whatever the size.
   // A component in use switches on the rules marked with that component, whatever the size.
-  const byScale = (rule.fields.Tiers || '').split(/\s+/).includes(profile.tier);
+  const dial = rule.fields['Size-by'] === 'application' ? applicationSize(profile) : profile.tier;
+  const byScale = (rule.fields.Tiers || '').split(/\s+/).includes(dial);
   const byAssurance = rule.fields.Assurance === 'high' && profile.assurance === 'high';
   profile.inUse ??= componentsInUse(profile);
   const byComponent = listOf(rule.fields.Component).some((name) => profile.inUse.has(name));
@@ -111,7 +133,7 @@ function render(profile, cards) {
     '',
     'Generated by `node scripts/guardrails.mjs build` from the project profile and the cards. Do not edit by hand.',
     '',
-    `Profile: scale ${profile.tier} · assurance ${profile.assurance} · ${FLAGS.map((f) => `${f}: ${profile[f]}`).join(' · ')}`,
+    `Profile: scale ${profile.tier} · application size ${applicationSize(profile)} · assurance ${profile.assurance} · ${FLAGS.map((f) => `${f}: ${profile[f]}`).join(' · ')}`,
     `Components in use: ${[...componentsInUse(profile)].sort().join(', ') || 'none'}`,
     `Active rules: ${active.length} of ${all.length} (hard: ${hard}, soft: ${active.length - hard})`,
     '',
@@ -135,8 +157,74 @@ function decisionRecords() {
     .map((name) => {
       const text = read(join(DECISIONS, name));
       const get = (key) => ((text.match(new RegExp(`^- ${key}:\\s*(.+)$`, 'im')) || [])[1] || '').trim();
-      return { name, status: get('Status'), exceptionTo: get('Exception-to'), expires: get('Expires'), component: get('Component') };
+      return { name, number: name.slice(0, 4), status: get('Status'), exceptionTo: get('Exception-to'), expires: get('Expires'), component: get('Component'), supersedes: get('Supersedes') };
     });
+}
+
+// The numbers of the records an accepted record replaces: a line "- Supersedes: 0004, 0007".
+const supersededBy = (record) => [...(record.supersedes || '').matchAll(/\b\d{4}\b/g)].map((m) => m[0]);
+
+// A record is in effect when a person accepted it and no accepted record supersedes it. An accepted record is
+// never edited, so a change of mind (a component removed, an exception ended early) is a new record that names
+// the old one, and from then on the old one no longer counts.
+function recordsInEffect() {
+  const accepted = decisionRecords().filter((r) => /^accepted/i.test(r.status));
+  const replaced = new Set(accepted.flatMap(supersededBy));
+  return accepted.filter((r) => !replaced.has(r.number));
+}
+
+// docs/guardrails/sizing.md holds the numbers behind the sizes, one per line:
+//   - active-users-now: 500 (estimated, review 2027-06-01)
+// The value is a number or "unknown". The basis says where it comes from. An estimate carries the date it is looked at again.
+function readSizing() {
+  const numbers = {};
+  const problems = [];
+  if (!existsSync(SIZING)) return { numbers, problems };
+  // Only the lines under "## Numbers" count, so the explanation above them can show an example.
+  const section = read(SIZING).split(/^## /m).find((part) => part.startsWith('Numbers')) || '';
+  for (const line of section.split('\n')) {
+    const m = line.match(/^- ([a-z0-9-]+):\s*(.*)$/);
+    if (!m) continue;
+    const [, key, rest] = m;
+    const text = rest.trim();
+    if (text === '?' || text === '') continue;
+    const parsed = text.match(/^(unknown|[\d][\d.,]*)\s*(?:\(([a-z]+)(?:,\s*review (\d{4}-\d{2}-\d{2}))?\))?$/);
+    if (!parsed) {
+      problems.push(`sizing.md: "${key}" is not in the form "number (basis, review YYYY-MM-DD)" or "unknown"`);
+      continue;
+    }
+    const [, raw, basis, review] = parsed;
+    if (basis && !BASES.includes(basis)) problems.push(`sizing.md: "${key}" has the basis "${basis}". Use one of: ${BASES.join(', ')}`);
+    numbers[key] = { value: raw === 'unknown' ? null : Number(raw.replace(/,/g, '')), basis: basis || null, review: review || null };
+  }
+  return { numbers, problems };
+}
+
+const overdueReviews = (numbers, today) => Object.entries(numbers).filter(([, n]) => n.review && n.review < today).map(([key, n]) => `${key} (review was due ${n.review})`);
+
+// The modules a project has: the rows of the module map in the profile.
+function modulesInMap() {
+  if (!existsSync(PROFILE)) return null;
+  const section = read(PROFILE).split(/^## /m).find((part) => part.startsWith('Module map'));
+  if (!section) return null;
+  const rows = section.split('\n').filter((line) => /^\|/.test(line)).slice(2).map((line) => line.split('|')[1].trim());
+  const named = rows.filter((name) => name && name !== '?');
+  return named.length || null;
+}
+
+const sizeOf = (measure, value) => (value == null ? null : value <= RANGES[measure].S ? 'S' : value <= RANGES[measure].M ? 'M' : 'L');
+const larger = (a, b) => (!a ? b : !b ? a : SIZES.indexOf(a) >= SIZES.indexOf(b) ? a : b);
+
+// Numbers to sizes. For load, a known peak rate decides and the user count does not: the user count only
+// stands in for a rate nobody has measured. For application size, the highest of the rows counts.
+function classify({ users, rps, modules, integrations }) {
+  const estimatedRps = rps == null && users != null ? Math.round((users * RPS_PER_1000_USERS) / 1000) : null;
+  return {
+    load: rps != null ? sizeOf('rps', rps) : sizeOf('users', users),
+    loadFrom: rps != null ? 'requests per second' : users != null ? 'users' : null,
+    estimatedRps,
+    application: larger(sizeOf('modules', modules), sizeOf('integrations', integrations)),
+  };
 }
 
 function findReferences(ids) {
@@ -320,6 +408,7 @@ function check(strict) {
     if (rule.fields.Tiers && !/^[SML]( [SML])*$/.test(rule.fields.Tiers)) errors.push(`${rule.id} has an invalid Tiers line`);
     if (rule.fields.Type && !/^(hard|soft) \((hook|test|pipeline|review)\)$/.test(rule.fields.Type)) errors.push(`${rule.id} has an invalid Type line`);
     if (rule.fields.Assurance && rule.fields.Assurance !== 'high') errors.push(`${rule.id} has an invalid Assurance line (only "high" is allowed)`);
+    if (rule.fields['Size-by'] !== undefined && rule.fields['Size-by'] !== 'application') errors.push(`${rule.id} has an invalid Size-by line (only "application" is allowed; without the line a rule follows the scale tier)`);
     if (rule.fields['Applies-if'] && !FLAGS.includes(rule.fields['Applies-if'])) errors.push(`${rule.id} has an unknown Applies-if flag`);
     if (rule.fields.Component !== undefined && !/^[a-z-]+(, [a-z-]+)*$/.test(rule.fields.Component)) errors.push(`${rule.id} has an invalid Component line`);
     for (const stage of (rule.fields.Stage || '').split(',').map((s) => s.trim()).filter(Boolean)) {
@@ -336,9 +425,19 @@ function check(strict) {
     if (!existsSync(ACTIVE) || read(ACTIVE) !== expected) errors.push('active.md is missing or out of date. Run: node scripts/guardrails.mjs build');
 
     const today = new Date().toISOString().slice(0, 10);
+    const numbers = new Set(decisionRecords().map((r) => r.number));
     for (const record of decisionRecords()) {
+      for (const number of supersededBy(record)) {
+        if (!numbers.has(number)) errors.push(`${record.name} supersedes ${number}, and there is no decision record with that number`);
+        if (number >= record.number) errors.push(`${record.name} supersedes ${number}, which is not an earlier record`);
+      }
+    }
+    const sizing = readSizing();
+    for (const problem of sizing.problems) errors.push(problem);
+    const overdue = overdueReviews(sizing.numbers, today);
+    if (overdue.length) warnings.push(`${overdue.length} number(s) in sizing.md are past their review date: ${overdue.join(', ')}. Confirm or correct them, then run: node scripts/guardrails.mjs size`);
+    for (const record of recordsInEffect()) {
       if (!record.exceptionTo || /^none$/i.test(record.exceptionTo)) continue;
-      if (!/^accepted/i.test(record.status)) continue;
       for (const id of record.exceptionTo.split(',').map((s) => s.trim())) {
         if (!ids.has(id)) errors.push(`${record.name} is an exception to unknown rule "${id}"`);
       }
@@ -437,9 +536,18 @@ function report(asJson) {
   const found = findReferences(needCheck.map((r) => r.id));
   const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
   const records = decisionRecords();
-  const exceptions = records.filter((r) => /^accepted/i.test(r.status) && r.exceptionTo && !/^none$/i.test(r.exceptionTo));
+  const inEffect = recordsInEffect();
+  const exceptions = inEffect.filter((r) => r.exceptionTo && !/^none$/i.test(r.exceptionTo));
+  const sizing = readSizing();
   const data = {
-    profile: { scale: profile.tier, assurance: profile.assurance, codebase: profile.codebase || 'not set' },
+    profile: { scale: profile.tier, applicationSize: applicationSize(profile), assurance: profile.assurance, codebase: profile.codebase || 'not set' },
+    components: [...componentsInUse(profile)].sort(),
+    sizing: {
+      numbersKnown: Object.values(sizing.numbers).filter((n) => n.value != null).length,
+      unknown: Object.entries(sizing.numbers).filter(([, n]) => n.value == null).map(([key]) => key),
+      estimates: Object.entries(sizing.numbers).filter(([, n]) => n.basis === 'estimated').map(([key]) => key),
+      pastReviewDate: overdueReviews(sizing.numbers, day(0)),
+    },
     rules: { total: all.length, active: active.length, byType },
     enforcement: {
       hardRulesNeedingACheck: needCheck.length,
@@ -452,18 +560,24 @@ function report(asJson) {
       expired: exceptions.filter((r) => r.expires < day(0)).map((r) => r.name),
     },
     decisionsWaitingForAPerson: records.filter((r) => /^proposed/i.test(r.status)).length,
+    decisionsInEffect: inEffect.length,
+    decisionsSuperseded: records.filter((r) => /^accepted/i.test(r.status)).length - inEffect.length,
     baselines: readBaseline(),
   };
   if (asJson) return console.log(JSON.stringify(data, null, 2));
   const e = data.enforcement;
+  const s = data.sizing;
   console.log(`Guardrail report ${day(0)}`);
-  console.log(`Profile      scale ${data.profile.scale}, assurance ${data.profile.assurance}, codebase ${data.profile.codebase}`);
+  console.log(`Profile      scale ${data.profile.scale}, application size ${data.profile.applicationSize}, assurance ${data.profile.assurance}, codebase ${data.profile.codebase}`);
+  console.log(`Components   ${data.components.join(', ') || 'none'}`);
+  console.log(`Sizing       ${s.numbersKnown} numbers known, ${s.unknown.length} unknown, ${s.estimates.length} estimated, ${s.pastReviewDate.length} past their review date`);
+  if (s.pastReviewDate.length) console.log(`             review: ${s.pastReviewDate.join(', ')}`);
   console.log(`Rules        ${data.rules.active} active of ${data.rules.total}`);
   for (const [type, count] of Object.entries(byType).sort()) console.log(`             ${String(count).padStart(3)}  ${type}`);
   console.log(`Enforcement  ${e.withACheck} of ${e.hardRulesNeedingACheck} test and pipeline rules have a check`);
   if (e.withoutACheck.length) console.log(`             missing: ${e.withoutACheck.join(', ')}`);
   console.log(`Exceptions   ${data.exceptions.open} open, ${data.exceptions.expiringWithin30Days.length} expiring within 30 days, ${data.exceptions.expired.length} expired`);
-  console.log(`Decisions    ${data.decisionsWaitingForAPerson} waiting for a person`);
+  console.log(`Decisions    ${data.decisionsInEffect} in effect, ${data.decisionsSuperseded} superseded, ${data.decisionsWaitingForAPerson} waiting for a person`);
   const baselines = Object.entries(data.baselines);
   console.log(`Baselines    ${baselines.length ? baselines.map(([id, n]) => `${id}: ${n}`).join(', ') : 'none (all hard rules hold from zero)'}`);
 }
@@ -501,6 +615,84 @@ function ratchet(args) {
   console.log(`OK    ${id}: ${count} findings, at the baseline.`);
 }
 
+// Numbers to sizes and sizes to numbers. The script does the arithmetic, so that every session classifies the same way.
+// It compares; it never changes the profile. A different size is a decision for a person (GOV-05).
+function size(args) {
+  const option = (name) => {
+    const i = args.indexOf(`--${name}`);
+    if (i < 0) return undefined;
+    const value = Number(String(args[i + 1] ?? '').replace(/,/g, ''));
+    if (!Number.isFinite(value) || value < 0) {
+      console.error(`--${name} needs a number.`);
+      process.exit(1);
+    }
+    return value;
+  };
+  const asJson = args.includes('--json');
+  const band = (measure, letter) => {
+    const r = RANGES[measure];
+    // Things that are counted one by one (modules, integrations) start the next size at the next whole number.
+    const from = r.counted ? r.S + 1 : r.S;
+    return letter === 'S' ? `up to about ${r.S.toLocaleString('en')}` : letter === 'M' ? `about ${from.toLocaleString('en')} to ${r.M.toLocaleString('en')}` : `more than about ${r.M.toLocaleString('en')}`;
+  };
+  if (args.includes('--ranges')) {
+    if (asJson) return console.log(JSON.stringify(RANGES, null, 2));
+    console.log('What S, M and L stand for. An order of magnitude, not a line (guide: size, application-size).');
+    for (const [measure, r] of Object.entries(RANGES)) {
+      console.log(`${measure.padEnd(13)}S ${band(measure, 'S')} · M ${band(measure, 'M')} · L ${band(measure, 'L')}   (${r.unit}; ${r.basis})`);
+    }
+    console.log(`Scale (load) follows requests per second when that is known, and users otherwise, at ${RPS_PER_1000_USERS} requests per second for every 1,000 users.`);
+    console.log('Application size follows modules and integrations, the higher of the two.');
+    return;
+  }
+
+  const given = { users: option('users'), rps: option('rps'), modules: option('modules'), integrations: option('integrations') };
+  const adHoc = Object.values(given).some((v) => v !== undefined);
+  const profile = readProfile();
+  const sizing = readSizing();
+  const from = (key) => sizing.numbers[key]?.value ?? null;
+  const pick = (name, ...keys) => (given[name] !== undefined ? given[name] : keys.map(from).find((v) => v != null) ?? null);
+  const mapped = modulesInMap();
+  const input = adHoc
+    ? { users: given.users ?? null, rps: given.rps ?? null, modules: given.modules ?? null, integrations: given.integrations ?? null }
+    : {
+        // The profile asks for the load expected in the next twelve months, so the target comes first.
+        users: pick('users', 'active-users-target', 'active-users-now'),
+        rps: pick('rps', 'peak-rps-target', 'peak-rps-now'),
+        modules: pick('modules', 'modules') ?? mapped,
+        integrations: pick('integrations', 'integrations'),
+      };
+  const result = classify(input);
+  const declared = adHoc ? {} : { load: SIZES.includes(profile.tier) ? profile.tier : null, application: SIZES.includes(profile['application-size']) ? profile['application-size'] : null };
+  const today = new Date().toISOString().slice(0, 10);
+  const tested = adHoc ? null : from('tested-peak-rps');
+  const target = input.rps ?? result.estimatedRps;
+  const notes = [];
+  if (result.load && declared.load && result.load !== declared.load) notes.push(`The numbers point to scale ${result.load}; the profile says ${declared.load}. Crossing a range is a reason to review, not to rebuild: a person decides, with /decision.`);
+  if (result.application && declared.application && result.application !== declared.application) notes.push(`The numbers point to application size ${result.application}; the profile says ${declared.application}. A person decides, with /decision.`);
+  if (!adHoc && result.application && !declared.application && SIZES.includes(profile.tier) && result.application !== profile.tier) notes.push(`The profile has no application-size, so the scale tier ${profile.tier} stands in for it. The numbers point to ${result.application}.`);
+  if (!result.load) notes.push('Scale: no user count and no request rate is known. S, M or L from the person is enough to start; write the number down when it is known.');
+  if (!result.application) notes.push('Application size: no module or integration count is known.');
+  if (tested != null && target != null) notes.push(`Tested capacity: ${tested} requests per second, ${(tested / Math.max(target, 1)).toFixed(1)} times the expected peak of ${target}${input.rps == null ? ' (estimated from users)' : ''}.`);
+  else if (!adHoc) notes.push('Tested capacity: not recorded (tested-peak-rps in sizing.md, from the load test).');
+  const overdue = adHoc ? [] : overdueReviews(sizing.numbers, today);
+  if (overdue.length) notes.push(`Past their review date: ${overdue.join(', ')}.`);
+  const unknown = adHoc ? [] : Object.entries(sizing.numbers).filter(([, n]) => n.value == null).map(([key]) => key);
+  if (unknown.length) notes.push(`Unknown, and allowed to be: ${unknown.join(', ')}.`);
+
+  const data = { input, sizes: { scale: result.load, application: result.application }, scaleFrom: result.loadFrom, estimatedPeakRps: result.estimatedRps, profile: declared, problems: sizing.problems, notes };
+  if (asJson) return console.log(JSON.stringify(data, null, 2));
+  const show = (v) => (v == null ? 'unknown' : v.toLocaleString('en'));
+  for (const problem of adHoc ? [] : sizing.problems) console.log(`FAIL  ${problem}`);
+  console.log(`Scale (load)      ${result.load || 'unknown'}${result.loadFrom ? `   from ${result.loadFrom}` : ''}${declared.load ? `   profile: ${declared.load}` : ''}`);
+  console.log(`                  users ${show(input.users)} · requests per second at peak ${show(input.rps)}${result.estimatedRps != null ? ` (about ${result.estimatedRps} estimated from users)` : ''}`);
+  console.log(`Application size  ${result.application || 'unknown'}${declared.application ? `   profile: ${declared.application}` : ''}`);
+  console.log(`                  modules ${show(input.modules)}${!adHoc && given.modules === undefined && from('modules') == null && mapped ? ' (counted in the module map)' : ''} · integrations ${show(input.integrations)}`);
+  for (const note of notes) console.log(`- ${note}`);
+  if (result.load) console.log(`(${result.load} for scale means: ${band(result.loadFrom === 'users' ? 'users' : 'rps', result.load)} ${RANGES[result.loadFrom === 'users' ? 'users' : 'rps'].unit}. All ranges: size --ranges)`);
+  if (!adHoc && sizing.problems.length) process.exit(1);
+}
+
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'build') build();
 else if (command === 'check') check(rest.includes('--strict'));
@@ -508,7 +700,8 @@ else if (command === 'list') list(rest);
 else if (command === 'guide') guide(rest);
 else if (command === 'report') report(rest.includes('--json'));
 else if (command === 'ratchet') ratchet(rest);
+else if (command === 'size') size(rest);
 else {
-  console.log('Usage: node scripts/guardrails.mjs build | check [--strict] | list [--stage S] [--area A,B] [--type hard|soft] [--checks] | guide [<decision>] [--area A] [--search word] [--rule ID] [--coverage] | report [--json] | ratchet <RULE-ID> <count> [--update]');
+  console.log('Usage: node scripts/guardrails.mjs build | check [--strict] | list [--stage S] [--area A,B] [--type hard|soft] [--checks] | guide [<decision>] [--area A] [--search word] [--rule ID] [--coverage] | report [--json] | ratchet <RULE-ID> <count> [--update] | size [--users N] [--rps N] [--modules N] [--integrations N] [--ranges] [--json]');
   process.exit(command ? 1 : 0);
 }

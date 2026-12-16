@@ -45,6 +45,7 @@ Read when: choosing a technology, deviating from a guardrail, or changing how th
 
 ### GOV-06 Every module has a named owner
 - Tiers: M L
+- Size-by: application
 - Stage: design
 - Type: soft (review)
 - Rule: Each module, service, datastore and pipeline has one named owner who decides on changes and answers for incidents.
@@ -74,3 +75,11 @@ Read when: choosing a technology, deviating from a guardrail, or changing how th
 - Rule: On a code base that existed before the guardrails, a hard rule may start from its current number of findings instead of zero. That number is recorded as the baseline, it may only go down, and the baseline is lowered in the same change that removes findings. New code is held to the rule from the first day. Clean areas are switched from warning to error one at a time.
 - Check: Pipeline stage runs `node scripts/guardrails.mjs ratchet <RULE-ID> <count>` for each rule on a baseline. It fails when the count is above the baseline, and when it is below and the baseline was not updated.
 - Why: A rule that fails a thousand times on day one gets switched off. A count that can only fall gets to zero.
+
+### GOV-10 A component stays only while its reason holds
+- Tiers: S M L
+- Stage: design, review
+- Type: soft (review)
+- Rule: Every component in use (the profile's list and the decision records in effect) has a reason that is true today: the problem it solves here and the evidence for it. When that reason changes (the feature it served is removed, the measurement that justified it no longer shows the need, usage stays well below the forecast it was built for, or the assumption behind it proved wrong), the component is reviewed and the outcome is recorded: kept, made simpler, replaced or removed. A drop in traffic alone is not a reason to remove. Removal is a decision record of its own that supersedes the record that added the component, and it says what happens to the data, the contracts and whatever depends on it. Nothing is removed automatically.
+- Check: Reviewer finds, for each component in use, a reason that still holds. `node scripts/guardrails.mjs report` lists the components in use and the decision records in effect.
+- Why: Segment merged 140 services back into one when three engineers could no longer keep them alive, and Prime Video cut its cost by 90% by merging a distributed design into one process. An agent adds parts easily and does not remove them by itself (guide: simplify).
