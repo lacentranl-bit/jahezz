@@ -15,8 +15,9 @@ Create a decision record: $ARGUMENTS
    - Decision: your proposal.
    - Consequences: what the team now has to run, pay for and maintain. Monthly cost at current and target usage where a paid service is involved.
    - Reconsider when: the sign or the number that would reopen the decision. For a component, what would make it unnecessary (GOV-10).
-4. If this is an exception to a guardrail: put the rule IDs in `Exception-to:`, an `Expires:` date no more than six months ahead, and complete the "For an exception only" section, including the compensating measure.
-5. If it unlocks technology blocked for this tier: put the exact names from the block message in `Allows:`.
-6. If it removes a component or replaces an earlier decision: put that record's number in `Supersedes:`, restate in `Allows:` and `Component:` whatever should remain, and say under Consequences what happens to the data, the contracts and whatever depends on what is removed (GOV-10). Do not edit the earlier record.
-7. Leave `- Status: Proposed`. Never write `Accepted`. Only a person accepts a decision, by editing the status line themselves.
-8. Show the person the record and say what accepting it would allow, and what it would end. Then stop and wait.
+4. Keep the record to the choice in its title. A question the choice raises about a business rule, a workflow, a screen, document wording or a price is not answered in the record and not asked now: add it to the project's open questions (in the product brief, where the project has one) for the stage that answers it (spec, journey or design), and list it in the record as open. Ask it now only when the choice cannot be made without the answer, and say which part of the choice depends on it. Where the choice touches such a question, prefer the option that keeps it open.
+5. If this is an exception to a guardrail: put the rule IDs in `Exception-to:`, an `Expires:` date no more than six months ahead, and complete the "For an exception only" section, including the compensating measure.
+6. If it unlocks technology blocked for this tier: put the exact names from the block message in `Allows:`.
+7. If it removes a component or replaces an earlier decision: put that record's number in `Supersedes:`, restate in `Allows:` and `Component:` whatever should remain, and say under Consequences what happens to the data, the contracts and whatever depends on what is removed (GOV-10). Do not edit the earlier record.
+8. Leave `- Status: Proposed`. Never write `Accepted`. Only a person accepts a decision, by editing the status line themselves.
+9. Show the person the record and say what accepting it would allow, and what it would end. Then stop and wait.

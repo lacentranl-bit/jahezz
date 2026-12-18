@@ -53,6 +53,8 @@ Do not ask a question only because the profile has a line for it. Propose the fo
 
 What is still not known after this is written as `unknown`. An unknown holds the setup back only when going ahead would be expensive to reverse: a business rule that the first feature depends on, how much data may be lost when the storage is chosen now, a legal obligation nobody has looked at. Name those to the person as open, and do not decide them.
 
+Setup settles the essentials only. Questions about business rules, workflows, screens, document wording or prices are not asked here: write them to the project's open questions (in the product brief, where the project has one) for the spec, journey or design stage, and go on.
+
 ## 5. Propose the profile
 
 Propose the scale tier from load alone, the application size from how much there is to build, and assurance from what is at stake. Keep the three apart: little load with a lot at stake is S with assurance high; many modules with little load is tier S with application size M or L. Give one sentence of reasoning for each, and say which values are the person's, which are estimates and which are defaults. Wait for the person to confirm or adjust.

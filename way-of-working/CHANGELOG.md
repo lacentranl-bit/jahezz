@@ -1,5 +1,9 @@
 # Changelog: way of working
 
+## 0.5.4 (2026-12-18)
+
+Setup comes before the business detail. In a real project, the sessions that chose the technology kept asking the person about workflows, document templates and what an approval means, while the person only wanted the essentials settled. `docs/workflow.md` gains a section that says what setup and technology decisions settle, and that a business, workflow, screen or wording question is parked in the project's open questions (in the product brief, where the project has one) for the stage that answers it, unless the technology cannot be chosen without it. `docs/session-management.md` lists these questions as not asked during setup.
+
 ## 0.5.3 (2026-12-15)
 
 The design template asks for the version check on records that several people or jobs can change (DAT-22), amounts with their type, currency and rounding step (DAT-23), where the version and inputs behind a calculated outcome are recorded (DAT-24), what the other environments use for data (DAT-21), the list of sensitive actions and the value an external account is recognised by (SEC-20, SEC-23), the actions that need a second person (SEC-24), how staff reach a customer's data (SEC-06), and what users are told about text they type into an AI feature (AIG-05).

@@ -70,6 +70,8 @@ No agent session holds credentials for production data (DLV-09). Work that needs
 - sending personal data to an outside service;
 - anything no rule covers that cannot be undone.
 
+**Not asked during setup:** business, workflow, screen and wording questions. They are parked with the project's open questions for the stage that answers them (`docs/workflow.md`, "Setup comes before the business detail").
+
 A project may widen the first list in its own `CLAUDE.md`, for example to let the Coordinator merge a change that touches only documents. It widens it there, in writing, and never by habit.
 
 ## Unattended runs
