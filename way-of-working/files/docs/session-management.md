@@ -72,6 +72,8 @@ No agent session holds credentials for production data (DLV-09). Work that needs
 
 A project may widen the first list in its own `CLAUDE.md`, for example to let the Coordinator merge a change that touches only documents. It widens it there, in writing, and never by habit.
 
+**Parked during setup, not asked:** questions about a business rule, a workflow, a screen, wording or a price, unless a setup choice turns on the answer (`docs/workflow.md`, "Setup comes before the business detail").
+
 ## Unattended runs
 
 A run while the person is away (overnight, for example) follows the same rules, with these differences.

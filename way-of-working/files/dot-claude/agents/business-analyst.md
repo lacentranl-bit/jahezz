@@ -26,6 +26,7 @@ Turns what the person wants into work that can be built and checked: placed, siz
 1. What the person asked for, and the product description the project keeps.
 2. The backlog and roadmap entries around the new work.
 3. Earlier specs and recorded decisions that already answer part of it.
+4. The project's list of open questions: the ones parked for this part of the product come into the spec first.
 
 ## How you work
 

@@ -1,5 +1,9 @@
 # Changelog: guardrails
 
+## 0.11.1 (2026-12-18)
+
+`/decision` keeps a record to the choice in its title. A question the choice raises about a part of the product nobody has specified yet (a business rule, a workflow, a screen, wording, a price) goes to the project's list of open questions and is named under Consequences as left open. It is asked during the decision only when the choice would come out differently with the answer and a wrong choice would be expensive to reverse. A choice that touches such a question neither rules an answer out nor adds anything for it (GOV-08). `/project-setup` says the same for setup, apart from its own questions. No rule changes; 166 rules.
+
 ## 0.11.0 (2026-12-16)
 
 Two proposals were checked against the package: one on giving a size as S, M or L or as numbers, and one on keeping decisions alive after setup. Most of their direction was already here: scale as a default, numerical limits on every size, the smallest thing that meets the need. What was missing is added below. What has no source, or was left out on purpose, is under known limits.

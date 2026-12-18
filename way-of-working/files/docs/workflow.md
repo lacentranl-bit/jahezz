@@ -43,6 +43,15 @@ When an optional persona is not installed, its job does not disappear:
 | Release and operations | The Coordinator, with the person's yes where the list in `docs/session-management.md` asks for it |
 | Product owner's assistant | The Coordinator |
 
+## Setup comes before the business detail
+
+Project setup and the decisions that choose the technology settle only what the first piece of work cannot start without: the profile, the sizes, the stack, the hosting, sign-in, and the paid or outside services. How the product behaves for its users is settled later, in the spec, the journey and the design of the work it belongs to.
+
+- **Parked, not asked.** During setup, a question about a business rule, a workflow, a screen, document wording, a price or a process with a customer is written to the project's list of open questions, with the part of the product it belongs to, and the setup goes on. The list lives in the product description the project keeps, or in `docs/open-questions.md` when it keeps none.
+- **Asked only when a setup choice turns on it.** The question is asked now when the choice would come out differently with the answer and a wrong choice would be expensive to reverse. Who may see whose data is such a question when sign-in or the separation of customers is chosen. The question names the choice that depends on it.
+- **Not ruled out, and not built.** Where a choice touches a parked question, the choice does not rule an answer out. Nothing is added for it either (GOV-08).
+- **Brought back at the spec.** Whoever writes the spec for a part of the product starts from the parked questions for that part. The person sees them once, in one list, then answers them one at a time.
+
 ## Step 1: classify the change
 
 The Coordinator classifies before anything else. When in doubt, go one class up.

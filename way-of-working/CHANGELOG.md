@@ -1,5 +1,11 @@
 # Changelog: way of working
 
+## 0.5.4 (2026-12-18)
+
+Setup comes before the business detail. In a real project, the sessions that chose the technology kept asking the person about document workflows, templates and what an approval means, while the person wanted only the essentials settled. `docs/workflow.md` gains a section: setup and technology decisions settle what the first piece of work cannot start without; a question about a business rule, a workflow, a screen, wording or a price is parked in the project's list of open questions (the product description the project keeps, or `docs/open-questions.md`); it is asked only when a setup choice turns on the answer and a wrong choice would be expensive to reverse; a choice that touches a parked question neither rules an answer out nor builds for it (GOV-08); and whoever writes the spec for that part starts from the parked questions. The Business Analyst reads that list before writing a spec. `docs/session-management.md` lists these questions as parked during setup.
+
+Known limit: the exception is a judgement. In the same project a question that looked like business detail (whether partners may see each other's answers) changed the sign-in decision, which is why the exception names who may see whose data.
+
 ## 0.5.3 (2026-12-15)
 
 The design template asks for the version check on records that several people or jobs can change (DAT-22), amounts with their type, currency and rounding step (DAT-23), where the version and inputs behind a calculated outcome are recorded (DAT-24), what the other environments use for data (DAT-21), the list of sensitive actions and the value an external account is recognised by (SEC-20, SEC-23), the actions that need a second person (SEC-24), how staff reach a customer's data (SEC-06), and what users are told about text they type into an AI feature (AIG-05).
