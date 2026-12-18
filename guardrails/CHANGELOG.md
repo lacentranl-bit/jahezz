@@ -2,7 +2,7 @@
 
 ## 0.11.1 (2026-12-18)
 
-`/decision` keeps a record to the choice in its title. A question the choice raises about a business rule, a workflow, a screen, document wording or a price is written to the project's open questions (in the product brief, where the project has one) for the stage that answers it and listed in the record as open, not asked during the decision, unless the choice cannot be made without it. Where the choice touches such a question, the option that keeps it open is preferred. `/project-setup` says the same for setup. No rule changes; 166 rules.
+`/decision` keeps a record to the choice in its title. A question the choice raises about a part of the product nobody has specified yet (a business rule, a workflow, a screen, wording, a price) goes to the project's list of open questions and is named under Consequences as left open. It is asked during the decision only when the choice would come out differently with the answer and a wrong choice would be expensive to reverse. A choice that touches such a question neither rules an answer out nor adds anything for it (GOV-08). `/project-setup` says the same for setup, apart from its own questions. No rule changes; 166 rules.
 
 ## 0.11.0 (2026-12-16)
 

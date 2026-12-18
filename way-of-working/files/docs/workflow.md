@@ -45,13 +45,12 @@ When an optional persona is not installed, its job does not disappear:
 
 ## Setup comes before the business detail
 
-Project setup and the decisions that choose the technology settle only what the first piece of work cannot start without: the profile, the sizes, the stack, the hosting, sign-in, and the paid or outside services. They do not settle how the product behaves for its users.
+Project setup and the decisions that choose the technology settle only what the first piece of work cannot start without: the profile, the sizes, the stack, the hosting, sign-in, and the paid or outside services. How the product behaves for its users is settled later, in the spec, the journey and the design of the work it belongs to.
 
-- A question about a business rule, a workflow, a screen, document wording, a price or a process with a customer is not asked during setup. It is written to the project's open questions (in the product brief, where the project has one), marked for the stage that answers it (spec, journey or design), and the setup goes on.
-- It is asked now only when the technology cannot be chosen without the answer, or when going ahead would be expensive to reverse. The question then says which choice depends on it.
-- When a choice depends on such a question, the choice keeps the option open (for example: "do not rule out taking the final file back in later") instead of answering it.
-
-The person sees the parked questions once, in one list, when the first spec starts.
+- **Parked, not asked.** During setup, a question about a business rule, a workflow, a screen, document wording, a price or a process with a customer is written to the project's list of open questions, with the part of the product it belongs to, and the setup goes on. The list lives in the product description the project keeps, or in `docs/open-questions.md` when it keeps none.
+- **Asked only when a setup choice turns on it.** The question is asked now when the choice would come out differently with the answer and a wrong choice would be expensive to reverse. Who may see whose data is such a question when sign-in or the separation of customers is chosen. The question names the choice that depends on it.
+- **Not ruled out, and not built.** Where a choice touches a parked question, the choice does not rule an answer out. Nothing is added for it either (GOV-08).
+- **Brought back at the spec.** Whoever writes the spec for a part of the product starts from the parked questions for that part. The person sees them once, in one list, then answers them one at a time.
 
 ## Step 1: classify the change
 
