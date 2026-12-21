@@ -175,6 +175,9 @@ Only with a local install (a plugin provides these itself):
 install.mjs                       Runs each package's installer.
 tools/check-repo.mjs              Consistency check before a release.
 tools/test-guardrails.mjs         Tests for the guardrail script and the guard.
+upstream/sources.md               What Jahezz is built on and learns from, and where the last review stopped.
+upstream/reviews/                 One file per review, with the person's decision on each finding.
+.claude/skills/upstream-review/   The /upstream-review command. For this repository only; no project receives it.
 guardrails/                       One package, one plugin.
   .claude-plugin/plugin.json      Name, version, and what the installer needs (under "metadata").
   files/                          What is copied into a project. dot-claude becomes .claude, dot-github becomes .github.
@@ -193,6 +196,16 @@ Releasing a change:
 5. Tag the release, for example `guardrails--v0.11.0`.
 
 A new rule enters the guardrails only if it makes sense for at least two quite different products. Otherwise it is a decision of one project and belongs in that project's decision records.
+
+### Keeping up with what Jahezz is built on
+
+Jahezz runs on Claude Code's hooks, plugins, skills and subagents, and those change often. Other teams publish their own ways of working, and some of their ideas are worth taking. [`upstream/sources.md`](upstream/sources.md) lists what to read and which parts of Jahezz each source bears on.
+
+About once a month, and before a release that touches a hook, a plugin file or a skill header, open Claude Code in this repository and run `/upstream-review`. It reads what is new since the last review, compares it with both packages and writes one file in `upstream/reviews/` with findings and proposals. It changes nothing in a package. A person writes the decision next to each finding, and an accepted finding becomes an ordinary change with its own version and changelog entry.
+
+Two things do not change. Another way of working is read for ideas and never installed beside Jahezz, so a project keeps one process. And an idea is taken into the stage or persona that already owns that job, in our own words.
+
+`node tools/check-repo.mjs` prints a note when a source was never reviewed or the last review is more than 45 days old. The note does not fail the check.
 
 To try a change before pushing, add your working copy as a marketplace: `/plugin marketplace add <path to this folder>`. Plugins from a folder are read in place, so an edit shows after `/reload-plugins`.
 
