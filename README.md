@@ -31,7 +31,7 @@ Nothing in either package names a product, a technology stack or an operating sy
 | The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, shows what a rule rests on, turns numbers into S, M or L and back, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
 | The guard | A hook that runs before Claude Code edits a file or runs a command. It blocks secrets in files, force pushes, destructive commands, technology above the project's architecture ceiling, and changes to the guardrails themselves |
 | Short rule files | Eight one-page summaries that load only when a matching kind of file is being edited |
-| Decision records | The one way to make an exception, to add a component and to remove one again: written down, with a reason, accepted by a person. An exception has an expiry date. A record that supersedes an earlier one ends what the earlier one allowed |
+| Decision records | The one way to make an exception, to add a component and to remove one again: written down, with a reason, accepted by a person. An exception has an expiry date. A record that supersedes an earlier one ends what the earlier one allowed; a record that amends one changes a part and leaves the rest in effect |
 | Commands | `/project-setup` asks five questions and fills in the profile. `/decision` proposes a decision record. `/architecture-review` looks again at the sizes, the components and the open assumptions after something changed |
 
 **How it helps.**

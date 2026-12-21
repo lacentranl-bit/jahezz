@@ -56,6 +56,7 @@ function profileTier() {
 // Terms allowed by a decision record in effect: a line "- Allows: kafka, helm".
 // A record is in effect when a person accepted it and no accepted record names it on a "- Supersedes:" line.
 // So technology that a later decision removed is blocked again, without anyone editing the old record.
+// A record named on an "- Amends:" line is changed in part only and stays in effect.
 function allowedTerms() {
   const dir = join(ROOT, 'docs', 'decisions');
   const allowed = new Set();

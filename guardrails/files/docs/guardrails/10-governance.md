@@ -14,7 +14,7 @@ Read when: choosing a technology, deviating from a guardrail, or changing how th
 - Tiers: S M L
 - Stage: design
 - Type: soft (review)
-- Rule: A decision that is expensive to reverse (architecture style, datastore, external provider, authentication model, tenancy model) gets a decision record: context, options considered, decision, consequences. Accepted records are not edited. A change of mind is a new record that supersedes the old one.
+- Rule: A decision that is expensive to reverse (architecture style, datastore, external provider, authentication model, tenancy model) gets a decision record: context, options considered, decision, consequences. Accepted records are not edited. A change of mind is a new record that supersedes the old one, or amends it when only a part changes.
 - Check: Reviewer checks that a significant design links its decision records.
 - Why: Six months later nobody remembers why, and the reasoning matters more than the choice.
 

@@ -157,16 +157,21 @@ function decisionRecords() {
     .map((name) => {
       const text = read(join(DECISIONS, name));
       const get = (key) => ((text.match(new RegExp(`^- ${key}:\\s*(.+)$`, 'im')) || [])[1] || '').trim();
-      return { name, number: name.slice(0, 4), status: get('Status'), exceptionTo: get('Exception-to'), expires: get('Expires'), component: get('Component'), supersedes: get('Supersedes') };
+      return { name, number: name.slice(0, 4), status: get('Status'), exceptionTo: get('Exception-to'), expires: get('Expires'), component: get('Component'), supersedes: get('Supersedes'), amends: get('Amends') };
     });
 }
 
 // The numbers of the records an accepted record replaces: a line "- Supersedes: 0004, 0007".
-const supersededBy = (record) => [...(record.supersedes || '').matchAll(/\b\d{4}\b/g)].map((m) => m[0]);
+const recordNumbers = (line) => [...(line || '').matchAll(/\b\d{4}\b/g)].map((m) => m[0]);
+const supersededBy = (record) => recordNumbers(record.supersedes);
+
+// The numbers of the records a record changes in part: a line "- Amends: 0001". The amended record stays in effect,
+// with its Allows, Component and Exception-to lines. The amending record says in its text which passages it replaces.
+const amendedBy = (record) => recordNumbers(record.amends);
 
 // A record is in effect when a person accepted it and no accepted record supersedes it. An accepted record is
 // never edited, so a change of mind (a component removed, an exception ended early) is a new record that names
-// the old one, and from then on the old one no longer counts.
+// the old one, and from then on the old one no longer counts. A record that only amends another ends nothing.
 function recordsInEffect() {
   const accepted = decisionRecords().filter((r) => /^accepted/i.test(r.status));
   const replaced = new Set(accepted.flatMap(supersededBy));
@@ -431,6 +436,14 @@ function check(strict) {
         if (!numbers.has(number)) errors.push(`${record.name} supersedes ${number}, and there is no decision record with that number`);
         if (number >= record.number) errors.push(`${record.name} supersedes ${number}, which is not an earlier record`);
       }
+      for (const number of amendedBy(record)) {
+        if (!numbers.has(number)) errors.push(`${record.name} amends ${number}, and there is no decision record with that number`);
+        if (number >= record.number) errors.push(`${record.name} amends ${number}, which is not an earlier record`);
+        if (supersededBy(record).includes(number)) errors.push(`${record.name} names ${number} on both the Supersedes and the Amends line. Supersedes replaces the whole record, Amends a part of it: keep one`);
+        // An amendment written after the record was replaced changes a record that no longer counts.
+        const replacedBy = decisionRecords().find((r) => /^accepted/i.test(r.status) && r.number < record.number && supersededBy(r).includes(number));
+        if (replacedBy) errors.push(`${record.name} amends ${number}, which ${replacedBy.name} already superseded. Amend ${replacedBy.number} instead`);
+      }
     }
     const sizing = readSizing();
     for (const problem of sizing.problems) errors.push(problem);
@@ -538,6 +551,13 @@ function report(asJson) {
   const records = decisionRecords();
   const inEffect = recordsInEffect();
   const exceptions = inEffect.filter((r) => r.exceptionTo && !/^none$/i.test(r.exceptionTo));
+  // For each record in effect, the records in effect that amend it: where to read on to know what holds today.
+  const amendments = {};
+  for (const record of inEffect) {
+    for (const number of amendedBy(record)) {
+      if (inEffect.some((r) => r.number === number)) (amendments[number] ||= []).push(record.number);
+    }
+  }
   const sizing = readSizing();
   const data = {
     profile: { scale: profile.tier, applicationSize: applicationSize(profile), assurance: profile.assurance, codebase: profile.codebase || 'not set' },
@@ -562,6 +582,8 @@ function report(asJson) {
     decisionsWaitingForAPerson: records.filter((r) => /^proposed/i.test(r.status)).length,
     decisionsInEffect: inEffect.length,
     decisionsSuperseded: records.filter((r) => /^accepted/i.test(r.status)).length - inEffect.length,
+    decisionsAmended: Object.keys(amendments).length,
+    amendments,
     baselines: readBaseline(),
   };
   if (asJson) return console.log(JSON.stringify(data, null, 2));
@@ -578,6 +600,7 @@ function report(asJson) {
   if (e.withoutACheck.length) console.log(`             missing: ${e.withoutACheck.join(', ')}`);
   console.log(`Exceptions   ${data.exceptions.open} open, ${data.exceptions.expiringWithin30Days.length} expiring within 30 days, ${data.exceptions.expired.length} expired`);
   console.log(`Decisions    ${data.decisionsInEffect} in effect, ${data.decisionsSuperseded} superseded, ${data.decisionsWaitingForAPerson} waiting for a person`);
+  for (const [number, by] of Object.entries(data.amendments).sort()) console.log(`             ${number} is amended by ${by.join(', ')}`);
   const baselines = Object.entries(data.baselines);
   console.log(`Baselines    ${baselines.length ? baselines.map(([id, n]) => `${id}: ${n}`).join(', ') : 'none (all hard rules hold from zero)'}`);
 }
