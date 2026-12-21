@@ -91,8 +91,34 @@ for (const file of texts.filter((name) => name.startsWith('guardrails/') && !nam
   check(!wowWords.test(read(file)), `${file} refers to the way of working. The guardrails must not.`);
 }
 
+// 7. The watch list: every source has its five lines, and the last review is not too old.
+const notes = [];
+if (exists('upstream/sources.md')) {
+  const fields = ['Kind', 'Where', 'Read', 'Bears on', 'Last reviewed'];
+  const sources = read('upstream/sources.md').split(/^### /m).slice(1);
+  check(sources.length > 0, 'upstream/sources.md lists no source.');
+  let newest = '';
+  let never = 0;
+  for (const block of sources) {
+    const key = block.split(/\r?\n/)[0].trim();
+    for (const field of fields) check(new RegExp(`^- ${field}: \\S`, 'm').test(block), `upstream/sources.md: source "${key}" has no "${field}" line.`);
+    const reviewed = block.match(/^- Last reviewed: (.*)$/m)?.[1].trim() || '';
+    const date = reviewed.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+    check(reviewed === 'never' || Boolean(date), `upstream/sources.md: source "${key}" needs "Last reviewed: never" or a date such as 2027-01-20 followed by the version or commit.`);
+    if (date) {
+      check(exists(`upstream/reviews/${date}.md`), `upstream/sources.md: source "${key}" was reviewed on ${date}, but upstream/reviews/${date}.md does not exist.`);
+      if (date > newest) newest = date;
+    } else never += 1;
+  }
+  const days = newest ? Math.floor((Date.now() - Date.parse(newest)) / 86400000) : null;
+  if (never) notes.push(`${never} of ${sources.length} upstream sources have never been reviewed. Run /upstream-review in this repository.`);
+  else if (days > 45) notes.push(`The last upstream review was ${days} days ago. Run /upstream-review in this repository.`);
+}
+check(exists('.claude/skills/upstream-review/SKILL.md') === exists('upstream/sources.md'), 'The upstream-review skill and upstream/sources.md belong together: one of them is missing.');
+
 if (problems.length) {
   for (const problem of problems) console.log(`FAIL  ${problem}`);
   process.exit(1);
 }
 console.log(`OK    ${packages.length} packages, ${ruleIds.size} rules, marketplace "${market.name}"`);
+for (const note of notes) console.log(`NOTE  ${note}`);
