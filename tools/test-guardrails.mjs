@@ -35,7 +35,7 @@ const active = (dir) => new Set([...run(dir, 'list').stdout.matchAll(/^([A-Z]{3}
 const json = (dir, ...args) => JSON.parse(run(dir, ...args, '--json').stdout);
 
 function record(dir, number, lines) {
-  const header = { Status: 'Accepted', 'Exception-to': 'none', Expires: 'none', Allows: 'none', Component: 'none', Supersedes: 'none', ...lines };
+  const header = { Status: 'Accepted', 'Exception-to': 'none', Expires: 'none', Allows: 'none', Component: 'none', Supersedes: 'none', Amends: 'none', ...lines };
   const body = Object.entries(header).map(([key, value]) => `- ${key}: ${value}`).join('\n');
   fs.writeFileSync(path.join(dir, 'docs', 'decisions', `${number}-test.md`), `# ${number} Test\n\n${body}\n`);
 }
@@ -147,6 +147,74 @@ test('superseding a record that does not exist, or a later one, fails the check'
   const result = run(dir, 'check');
   assert.equal(result.status, 1);
   assert.match(result.stdout, /supersedes 0009/);
+});
+
+test('a record that amends another leaves it in effect, with what it allows', () => {
+  const dir = project();
+  record(dir, '0002', { Component: 'cache', Allows: 'kafka' });
+  record(dir, '0003', { Amends: '0002' });
+  assert.ok(active(dir).has('SCL-07'));
+  assert.equal(hook(dir, 'npm install kafka').status, 0);
+  const report = json(dir, 'report');
+  assert.equal(report.decisionsInEffect, 2);
+  assert.equal(report.decisionsSuperseded, 0);
+  assert.equal(report.decisionsAmended, 1);
+  assert.deepEqual(report.amendments, { '0002': ['0003'] });
+  assert.match(run(dir, 'report').stdout, /0002 is amended by 0003/);
+  record(dir, '0004', { Supersedes: '0003' });
+  assert.deepEqual(json(dir, 'report').amendments, {}, 'an amendment that was itself superseded no longer amends');
+  fs.rmSync(path.join(dir, 'docs', 'decisions', '0004-test.md'));
+  run(dir, 'build');
+  assert.equal(run(dir, 'check').status, 0, run(dir, 'check').stdout);
+});
+
+test('an amendment adds its own component, and one that is only proposed is not counted', () => {
+  const dir = project();
+  record(dir, '0002', {});
+  record(dir, '0003', { Status: 'Proposed', Amends: '0002', Component: 'cache' });
+  assert.ok(!active(dir).has('SCL-07'));
+  assert.equal(json(dir, 'report').decisionsAmended, 0);
+  record(dir, '0003', { Amends: '0002', Component: 'cache' });
+  assert.ok(active(dir).has('SCL-07'));
+});
+
+test('superseding a record does not end the records that amended it', () => {
+  const dir = project();
+  record(dir, '0002', { Allows: 'kafka' });
+  record(dir, '0003', { Amends: '0002', Component: 'cache' });
+  record(dir, '0004', { Supersedes: '0002' });
+  assert.equal(hook(dir, 'npm install kafka').status, 2);
+  assert.ok(active(dir).has('SCL-07'));
+  const report = json(dir, 'report');
+  assert.equal(report.decisionsInEffect, 2);
+  assert.deepEqual(report.amendments, {});
+  run(dir, 'build');
+  assert.equal(run(dir, 'check').status, 0, run(dir, 'check').stdout);
+});
+
+test('amending a record that does not exist, a later one, or one named on both lines fails the check', () => {
+  const dir = project();
+  record(dir, '0002', { Amends: '0009' });
+  record(dir, '0003', { Amends: '0004' });
+  record(dir, '0004', {});
+  record(dir, '0005', { Amends: '0004', Supersedes: '0004' });
+  run(dir, 'build');
+  const result = run(dir, 'check');
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /0002-test\.md amends 0009, and there is no decision record/);
+  assert.match(result.stdout, /0003-test\.md amends 0004, which is not an earlier record/);
+  assert.match(result.stdout, /0005-test\.md names 0004 on both/);
+});
+
+test('amending a record that was already superseded fails the check and names the successor', () => {
+  const dir = project();
+  record(dir, '0002', {});
+  record(dir, '0003', { Supersedes: '0002' });
+  record(dir, '0004', { Status: 'Proposed', Amends: '0002' });
+  run(dir, 'build');
+  const result = run(dir, 'check');
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /0004-test\.md amends 0002, which 0003-test\.md already superseded\. Amend 0003 instead/);
 });
 
 test('numbers become sizes: a known request rate decides over the user count', () => {

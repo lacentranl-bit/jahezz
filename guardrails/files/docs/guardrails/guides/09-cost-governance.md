@@ -59,6 +59,7 @@
 - Options:
   - **The record**: context with the forces at play, the decision in active voice, its status, and its consequences including the negative ones [nygard-adr].
   - **Superseded, never edited**: a reversed decision stays, marked as superseded with a pointer to its successor [nygard-adr].
+  - **Amended in part**: when one part of a decision changes and the rest holds, a new record names the old one as amended and quotes the passages it replaces; the old record stays in effect. After several amendments, one record restates what holds and supersedes the lot. This part is this package's proposal.
   - **An exception to a rule**: the same record with the rule it breaks, the compensating measure and an expiry date. This part is this package's proposal.
 - Not when: the decision is cheap to reverse.
 - By scale: every scale.

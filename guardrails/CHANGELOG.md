@@ -1,5 +1,18 @@
 # Changelog: guardrails
 
+## 0.12.0 (2026-12-21)
+
+A decision record can change a part of an earlier record. In a real project, five records each replaced a few lines of two earlier ones. `Supersedes:` was the only line for that, the script read it as replacing the whole record, and `report` showed as no longer in effect the two records that still held the tenancy model, the roles and the module rules.
+
+- New header line `- Amends: 0001`. The amended record stays in effect, with its `Allows:`, `Component:` and `Exception-to:` lines. The amending record quotes the passages it replaces.
+- `check` fails when a record amends a record that does not exist, a later record, a record it also supersedes, or a record that was already superseded when the amendment was written.
+- `report` lists, for each record in effect, the records in effect that amend it, and its JSON has `decisionsAmended` and `amendments`.
+- `docs/decisions/README.md` says when to supersede and when to amend, and that a record amended three times is restated by one record that supersedes it. `/decision` has a step for an amendment. GOV-02 names both ways. The decision guide's entry on decision records has the option, marked as this package's proposal: Nygard's article has superseding only.
+
+A project that already used `Supersedes:` for a partial change is not repaired by this, because accepted records are not edited. It writes one record that supersedes the affected records and restates what holds, and uses `Amends:` from then on.
+
+No rule added or removed; 166 rules.
+
 ## 0.11.1 (2026-12-18)
 
 `/decision` keeps a record to the choice in its title. A question the choice raises about a part of the product nobody has specified yet (a business rule, a workflow, a screen, wording, a price) goes to the project's list of open questions and is named under Consequences as left open. It is asked during the decision only when the choice would come out differently with the answer and a wrong choice would be expensive to reverse. A choice that touches such a question neither rules an answer out nor adds anything for it (GOV-08). `/project-setup` says the same for setup, apart from its own questions. No rule changes; 166 rules.
