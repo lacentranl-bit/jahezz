@@ -1,5 +1,35 @@
 # Changelog: guardrails
 
+## 0.13.0 (2026-12-22)
+
+Learnings from a project whose first guard tasks took up to five review rounds. Its checks could be switched off in ways the cards did not name, and a size limit one unit over sent work back for little harm. The project recorded its readings in decision records of its own. This release puts them in the cards, in general form.
+
+A band for three code size limits (COD-01):
+
+- "Hard and soft" in the guide has a third kind: a hard rule with a band. Between the target and the edge a value passes and is a soft indicator: counted, reported and followed over time, with a cap on its share of a module. Above the edge, or above the cap, it fails. Never banded: the security, data and AI rules, performance budgets (noise is handled in how the test measures), and what makes code unsafe to change (a check switched off, a crossed boundary, a dropped error, an exception without its reason, a missing test).
+- Four optional profile keys: `fail-above-function-lines`, `fail-above-complexity`, `fail-above-file-lines` and `band-share-per-module`. Without them nothing changes. Nesting, parameters and injected services have no band.
+- COD-01's check: the lint fails at the edge, a second run of the same tool at the target counts the band, the totals per module are committed so the trend shows, and a test fails above the cap. A limit moves to its edge only in the change that adds its count. "Existing code and trends" in the guide says how the count is read.
+- The decision guide's `size-limits` entry has the band as an option, marked as this package's proposal.
+
+Grey areas made explicit:
+
+- COD-01: generated means made by a tool, decided by what the tool controls, never by a name, folder or mark a person can type.
+- COD-02: every way to turn a rule off or lower its severity counts as a disable comment (a pragma, a lint or lint-configuration comment, a suppression attribute or file, a settings-file switch, a generated-code mark on hand-written code). An exception reaches a line, member or file, never more. The reason starts `framework shape:` or `long by nature:` in every language; a placeholder or the rule's title is not a reason. A sample that must break another rule on purpose lives in a fixture folder on one pinned list, switched off there by one setting. Its Check line no longer says `report` counts the exceptions, because it does not: the test prints them.
+- COD-03: a handler that returns nothing, a null or a default without showing or logging the error drops it.
+- DLV-01: a product limit never rises to get a pass; a test harness's own time limit may, with the measured run written beside it.
+- DLV-10: a rule ID counts on a test's name or trait, or a step's name, and only where that test proves the rule. An ID in a configuration comment is not a check. The architecture-test guide and the short rule file for tests say the same, and their examples put the ID in the test and step names.
+- GOV-05: guard configuration is any file, list or value that sets what a check checks. The project names it in one place, and loosening it for the real code, not only for a sample, fails a test.
+
+No rule added or removed; 166 rules. The script does not change (known limits below).
+
+For a project that updates: sync, then `node scripts/guardrails.mjs build`. The profile is project-owned and is not overwritten: to use a band, take the paragraph "A band" under "Code size limits" from the package's copy, and a person types the keys. A project that wrote these readings or a band as its own decision records can supersede them once it has synced.
+
+Known limits:
+
+- `check` still counts a rule ID in any non-Markdown file outside `scripts/` as a check (DLV-10). The card now says only names and traits count, and review checks it until the script does.
+- `report` counts neither disable comments nor items in a band. The project's own tests print them.
+- The script does not read the band keys. The project's own checks do.
+
 ## 0.12.0 (2026-12-21)
 
 A decision record can change a part of an earlier record. In a real project, five records each replaced a few lines of two earlier ones. `Supersedes:` was the only line for that, the script read it as replacing the whole record, and `report` showed as no longer in effect the two records that still held the tenancy model, the roles and the module rules.

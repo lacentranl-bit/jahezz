@@ -16,6 +16,7 @@ The numbers every other file refers to. A project may change them here, and then
 | A block of build work | at most about an hour and a half | Lead Developer when planning |
 | A command run in the foreground | up to about 10 minutes | Every persona |
 | Routine fallback | after 2 failed or poor runs | Coordinator |
+| The cap on review rounds (`docs/workflow.md`) | after 2 re-reviews of one task | Coordinator, Lead Developer |
 
 These defaults suit a model with a very large context window. With a smaller window, scale the two token thresholds down in proportion, so that an agent hands over well before its window fills.
 

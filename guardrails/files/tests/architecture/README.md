@@ -2,7 +2,7 @@
 
 Tests that check the structure of the system, not a feature. They turn guardrails marked hard (test) into something the pipeline enforces.
 
-`node scripts/guardrails.mjs check` lists the active hard rules that have no test or pipeline step yet. A rule counts as covered when a source or pipeline file mentions its ID, so put the ID in the test name or in a comment.
+`node scripts/guardrails.mjs check` lists the active hard rules that have no test or pipeline step yet. A rule counts as covered when a source or pipeline file mentions its ID, so put the ID in the name of the test or pipeline step that proves it, and nowhere else outside the documentation: an ID in a configuration comment counts a check that does not exist (DLV-10).
 
 ## Start with these
 
@@ -38,23 +38,25 @@ Tests that check the structure of the system, not a feature. They turn guardrail
 | DAT-24 | Produces an outcome, publishes a changed rule, and works the old case out again from its record with the same result | Integration test against a real database |
 | DAT-19 | Changes the owner's value after the copy was built, starts the commitment, and expects the owner's value or a refusal | Integration test against a real database and the copy |
 
-Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Mention the rule ID in a comment on the stage. ACC-01 also needs a manual keyboard and screen-reader pass before a release, recorded with the release; no pipeline stage replaces it.
+Rules marked hard (pipeline), such as SEC-05, DLV-06, DAT-05 and ACC-01, are pipeline stages. Put the rule ID in the stage's name. ACC-01 also needs a manual keyboard and screen-reader pass before a release, recorded with the release; no pipeline stage replaces it.
 
 ## Code quality limits (COD-01 to COD-03)
 
-These are lint configuration, per language. For JavaScript and TypeScript the size limits are core ESLint rules. Take the numbers from the project profile, and mention the rule ID in a comment so the report counts the check:
+These are lint configuration, per language. For JavaScript and TypeScript the size limits are core ESLint rules. Take the numbers from the project profile. Put the rule IDs in the name of the pipeline step that runs the linter, for example `Lint (COD-01, COD-03)`, so the report counts the check where it runs:
 
 ```js
-// COD-01 size limits, from docs/guardrails/project-profile.md
+// size limits, from docs/guardrails/project-profile.md
 rules: {
   'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
   complexity: ['error', 10],
   'max-depth': ['error', 3],
   'max-params': ['error', 3],
   'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
-  'no-empty': ['error', { allowEmptyCatch: false }], // COD-03, plus a rule for do-nothing handlers
+  'no-empty': ['error', { allowEmptyCatch: false }], // a caught error is never dropped; add a rule for do-nothing handlers
 }
 ```
+
+With a band (COD-01), set the three banded rules at their edges here, and count the band with a second run of the linter at the targets, through its API, over the same files.
 
 On an existing code base, start these as warnings, count them, and hold the count with the ratchet (GOV-09):
 
@@ -67,8 +69,7 @@ Then turn the rules into errors one clean area at a time.
 ## Example shape
 
 ```
-// BND-02 One write owner per fact
-test('modules do not import each other\'s repositories', () => {
+test('BND-02 modules do not import each other\'s repositories', () => {
   // use the architecture test tool for this stack
 });
 ```

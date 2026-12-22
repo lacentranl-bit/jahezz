@@ -2,30 +2,30 @@
 
 Read when: writing, splitting or reviewing code. These rules hold for code written by a person or by an agent. The size limits, a caught error and the plain way hold on every size. The others follow the application size (how much there is to build), not the load, and high assurance switches them on as well.
 
-The size limits are numbers in the project profile, so a project can adjust them once, with a reason. Each project supplies the lint configuration for its own language. `tests/architecture/README.md` shows an example.
+The size limits are numbers in the project profile, so a project can adjust them once, with a reason. Three of them may also have a band, an edge above the target with what lies between counted (`README.md`, "Hard and soft"). Each project supplies the lint configuration for its own language. `tests/architecture/README.md` shows an example.
 
 ### COD-01 Functions and files stay small
 - Tiers: S M L
 - Stage: code
 - Type: hard (pipeline)
-- Rule: Production code stays within the limits in the profile: lines per function, complexity, nesting depth, parameters per function (more become one named object), lines per file, and services injected into one class. Blank lines and comments do not count. Tests, generated files and migrations are excluded.
-- Check: Lint stage in the pipeline with the profile's limits as errors. On an existing code base the count of findings is held by the ratchet (GOV-09).
+- Rule: Production code stays within the limits in the profile: lines per function, complexity, nesting depth, parameters per function (more become one named object), lines per file, and services injected into one class. Blank lines and comments do not count. Tests, generated files and migrations are excluded; generated means made by a tool, decided by what the tool controls (a compiler-made name, a migration tool's own output files), never by a name, a folder or a mark a person can type. Where the profile gives lines per function, complexity or lines per file a band, a value above the target and at most the edge passes and is counted, and a value above the edge fails.
+- Check: Lint stage in the pipeline with the profile's limits as errors. With a band, the lint fails at the edge, and a second run of the same tool at the target counts what lies in the band, so the count and the gate cannot disagree. That run prints each item, keeps the totals per module in a committed file, and fails when a module's share in the band passes `band-share-per-module`. A limit moves to its edge only in the change that adds its count. On an existing code base the count of findings is held by the ratchet (GOV-09).
 - Why: Small units can be read, tested and reviewed. An agent also works more reliably, and more cheaply, on small files.
 
 ### COD-02 An exception to a size limit has a fixed, written reason
 - Tiers: S M L
 - Stage: code, review
 - Type: hard (test)
-- Rule: Only code that is long by nature (a schema, a route table, a contract, a dispatch table) or whose shape a framework fixes may exceed a limit. Each exception is a disable comment on that line or file with its reason. A disable comment names only the size rules, never another rule. "Hard to split" is not a reason.
-- Check: Test over the code base fails on a disable comment without a reason, and on one that disables a rule outside the size rules. The number of exceptions is reported (`node scripts/guardrails.mjs report`).
+- Rule: Only code that is long by nature (a schema, a route table, a contract, a dispatch table) or whose shape a framework fixes may exceed a limit, or its band's edge. Each exception is a disable comment on one line, member or file, never on a folder, module, project or assembly; a file-wide one has its reason at the top of the file. The reason starts `framework shape:` or `long by nature:` and says what; every language in the project accepts these two openings and no other. "Hard to split", a placeholder or the rule's own title is not a reason. A disable comment names only the size rules, never another rule. Every way to turn a rule off or lower its severity for some code counts as a disable comment: a pragma, a lint or lint-configuration comment, a suppression attribute or file, a settings-file switch, a generated-code mark on hand-written code. A size rule takes only the comment form, and settings-file forms never reach production code. A sample that must break another rule on purpose, to prove a check, lives in a fixture folder on one pinned list, where one setting for that folder switches that rule off; a disable comment in a sample is only ever the known-bad input of this check.
+- Check: Test over the code base fails on a disable comment in any of these forms without a valid reason, on one that names a rule outside the size rules, and on one that reaches wider than a file. Each entry on the fixture-folder list is a full path, with no wildcard, to a folder that exists and holds no production code; every scan that leaves samples out reads that list and never a name pattern, and a test fails otherwise. The test prints the number of exceptions per module, beside the count in the band (COD-01).
 - Why: A limit with free exceptions is a suggestion. Counting them shows whether the limit is holding.
 
 ### COD-03 A caught error is never dropped
 - Tiers: S M L
 - Stage: code
 - Type: hard (pipeline)
-- Rule: Every caught error is either shown to the person who started the action, as a short message, or logged with an event name and identifiers only. An empty catch, or a handler that returns nothing, is not allowed.
-- Check: Lint rule in the pipeline that reports empty catch blocks and do-nothing failure handlers.
+- Rule: Every caught error is either shown to the person who started the action, as a short message, or logged with an event name and identifiers only. An empty catch is not allowed, nor a handler that returns nothing, a null or a default value without showing or logging the error.
+- Check: Lint rule in the pipeline that reports empty catch blocks and do-nothing failure handlers. Where no tool sees a handler that only returns a default, review does, and the project writes that down as a known limit of the check.
 - Why: A swallowed error turns a visible failure into a silent wrong result that surfaces days later.
 
 ### COD-04 One job per function, at one level of detail

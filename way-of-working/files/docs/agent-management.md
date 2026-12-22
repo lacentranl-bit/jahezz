@@ -58,6 +58,8 @@ Report: about 15 lines, detail in .work/<change>/<persona>-<task>.md, status lin
 
 An agent starts with an empty context. Everything it needs is in the files the brief points to.
 
+A build brief's Read line also names the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines, "When a check fails", and "Building a guard" when the task builds or changes a check. It says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line." (`docs/workflow.md`, "Right first time".)
+
 ## The report
 
 - About 15 lines to the Coordinator. The detail goes in a file under `.work/<change>/`, which is scratch: ignored by git and deleted when the change is done.
@@ -92,6 +94,7 @@ One lane is the default: one change at a time, in the project's checkout. A seco
 - Several builders inside one lane only on the person's word, and only for tasks that share no files or interfaces.
 - Every agent runs every command inside its own lane folder. The brief names it.
 - Two reviewers in one worktree take turns on mutations, because a mutation edits tracked files.
+- Mutations and attacks on a guard build the project again and again, and two such reviewers at once can run the machine out of memory. So one mutation-heavy reviewer runs at a time on the machine, whatever the lanes. Its builds run one at a time, in the foreground, with the build tool's node reuse and build servers off, and leftover build servers are stopped between batches once no build runs. The project names the commands in its `CLAUDE.md`.
 - A resource both lanes use (a test database, containers, a port, a heavy suite) is taken through one lock. The project provides the lock and names it in `CLAUDE.md`.
 - Before starting an agent or a lane, the Coordinator checks the machine has the free capacity the project's `CLAUDE.md` asks for. When it does not, the piece is queued.
 - A lane has at most one task waiting for review. The review a lane waits for is that lane's first dispatch of the next round.
@@ -116,6 +119,16 @@ A project can hold local copies of the personas and commands, or get them from C
 | `/project-setup`, `/decision` | `/guardrails:project-setup`, `/guardrails:decision` |
 
 Wherever a page or a persona names a command or a persona, use the form that exists in this project. As a plugin, the persona files keep the package's default model for each class and are not rewritten per project, so the model the Coordinator sets on each dispatch is what counts.
+
+## Changes to the shared packages
+
+A project sometimes learns something a package should say: a grey area in a card, a check that can be got round, a step that saves a round. Its agents may not change the package's files in the project (GOV-05), and a sync would overwrite them anyway.
+
+- The project writes the learning down first in its own files: a decision record, or a page outside the package markers.
+- No persona owns a change to a package, so none takes it. The Coordinator dispatches a fresh agent with no persona file, on the judgement class. The brief names the learning, the project files it comes from, and the package repository.
+- That agent works in a fresh clone outside the project, on a new branch. It writes the learning in general form: no product, client or personal detail. It follows the package repository's release steps and runs its checks, then opens a pull request and never merges it.
+- A fresh reviewer checks the pull request before it is merged. The package's owner approves the merge, unless the person has widened that in the project's `CLAUDE.md`.
+- Once the release arrives and the project has synced, the project's own record or page is superseded or removed where the package now says the same.
 
 ## Adding or changing a persona
 

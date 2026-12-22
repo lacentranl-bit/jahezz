@@ -10,8 +10,8 @@ It names no product, no technology and no operating system. Every command comes 
 
 | Path under `files/` | What |
 |---|---|
-| `docs/workflow.md` | Change classes, the ten stages, review classes, the fix ladder, test runs |
-| `docs/agent-management.md` | The Coordinator, model per task, the brief, the report, fresh agents, parallel work, skills |
+| `docs/workflow.md` | Change classes, the ten stages, right first time (the plan's three lines per task, the brief, the self-check, building a guard), review classes and the realistic bar, the fix ladder and the cap on review rounds, test runs |
+| `docs/agent-management.md` | The Coordinator, model per task, the brief, the report, fresh agents, parallel work, skills, changes to the shared packages |
 | `docs/session-management.md` | Exit points, the handover, starting a session, what needs the person, unattended runs |
 | `docs/token-management.md` | The thresholds in one table, twelve token rules, signs that something is wrong |
 | `dot-claude/agents/` | Four core personas and five optional ones (below) |

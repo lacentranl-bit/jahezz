@@ -10,7 +10,7 @@ One rule has one home. A persona file carries only the short form it needs while
 
 | Topic | Home |
 |---|---|
-| Stages, change classes, review classes, the fix ladder, test runs | This page |
+| Stages, change classes, review classes, right first time, building a guard, the review bar, the fix ladder and the cap on review rounds, test runs | This page |
 | Personas, the Coordinator, dispatch, model per task, parallel work | `docs/agent-management.md` |
 | Sessions, the handover, what needs the person, unattended runs | `docs/session-management.md` |
 | Token rules and their thresholds | `docs/token-management.md` |
@@ -79,10 +79,10 @@ Triggers that make a change significant:
 | 1. Spec | Business Analyst with the person | `docs/specs/<feature>.md`: goal, users, acceptance criteria, out of scope | The person confirms the acceptance criteria |
 | 2. Journey | UX Designer, only when a screen or a message changes | Journey, states and copy in the design doc | The person approves layouts, new states and behaviour |
 | 3. Design | Architect | `docs/designs/<feature>.md` from the template | Every guardrail area answered: applied, not applicable, or exception |
-| 4. Plan | Lead Developer | `docs/plans/<feature>.md`: tasks with files, tests, a Reuse line and a review class | Each hard rule in the design has a test in a task |
+| 4. Plan | Lead Developer | `docs/plans/<feature>.md`: tasks with files, tests, a Reuse line, a review class, and the Hard rules, Checklist and Known-bad cases lines ("Right first time") | Each hard rule in the design has a test in a task |
 | 5. Analysis | One fresh analyst; the Security Specialist's threat check beside it when a task is S-High | One report, with every question for the person in one list | No open hard-rule finding. **The person approves the plan. No code before this** |
-| 6. Build | Developer, a fresh one per block | Code and tests in small commits, with the failing run | The task's own tests pass, and `node scripts/guardrails.mjs check` |
-| 7. Review | Lead Developer, plus the reviewers the task's class calls for | Findings and the fix plan | No blocking finding left open (the fix ladder below) |
+| 6. Build | Developer, a fresh one per block | Code and tests in small commits, with the failing run and the Self-check | The task's own tests pass, and `node scripts/guardrails.mjs check` |
+| 7. Review | Lead Developer, plus the reviewers the task's class calls for | Findings and the fix plan | No blocking finding left open (the fix ladder and the cap on review rounds below) |
 | 8. Verify | QA, once per change | Verification report | Everything ran, and everything is green |
 | 9. Merge | Release and operations opens the pull request; the person merges into the main branch | Merged change | The person's yes |
 | 10. Accept | Product owner's assistant prepares the demo script; the person tries it. When screens changed, a person also goes through the main journeys with the keyboard alone and with a screen reader (ACC-01) | Accepted item, with the manual accessibility pass recorded | The person accepts against the acceptance criteria |
@@ -92,6 +92,39 @@ Triggers that make a change significant:
 **Nobody fills a gap with a default.** A question nobody has answered stays open until the person answers it. The person sees every open question once in one list, then answers them one at a time.
 
 **The Developer never changes the design silently.** When the plan and the code disagree, the Developer stops and the Lead Developer writes a ruling, with its cost if wrong. The person sees every ruling at the end.
+
+## Right first time
+
+Most rework is a review finding something the plan, the brief or the builder could have asked first. A check that can be got round is found again in every round, and a fix that closes only the ways it was told about leaves the next one open. So the reviewer's questions move forward. A standard change has no plan, so its brief carries the three lines.
+
+1. **The plan** (Lead Developer). Each task has three lines:
+   - `Hard rules:` the IDs that `node scripts/guardrails.mjs list --stage code --area <areas>` gives for the task's files, each with the test that proves it. A rule ID goes in a test's name or trait, or a pipeline step's name, only where that test proves it (DLV-10).
+   - `Checklist:` "When a check fails" (`CLAUDE.md`) for every task. "Building a guard" below as well when the task builds or changes a check, with its three kinds of test named for each guard.
+   - `Known-bad cases:` what the first review will try, written before any code. For a guard: line 6 of "Building a guard", made concrete for that tool. For product code: the plan's Review focus cases. And every open finding an earlier review routed to this task, by its ID. A routed finding that is not written down gets lost, and comes back as a later task's blocking finding.
+2. **The brief** (Coordinator). The Read line names the task's three lines, "When a check fails", and "Building a guard" when it applies. The brief says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line."
+3. **The self-check** (Developer). Before hand-off, the report has a `Self-check` section:
+   - each known-bad case run, with its result;
+   - for a guard, the attacks of line 6 of "Building a guard" on the real code, each failing a test;
+   - the diff searched for the forms in line 3 of "When a check fails": none, or each with its COD-02 reason;
+   - each rule ID in the diff backed by a test that proves it;
+   - what is still not caught, written in the guard's known limits.
+4. **The fix plan** (Lead Developer). "Building a guard" binds it too. A fix for a guard never adds one more forbidden spelling; it asks what the tool really sees.
+5. **The review** (Lead Developer). The reviewer re-runs a sample of the self-check, then probes beyond it, up to the realistic bar ("Review classes").
+
+### Building a guard
+
+A guard is any test, lint rule, analyser setting, scan or list that checks other code. Follow these lines whenever you build or change one.
+
+1. Test the outcome, not the spelling. Never add a list of forbidden forms; if forms must be listed, list the few allowed ones and refuse the rest.
+2. Known-bad first: a sample for each rule and each branch of it, and a known-bad control for the guard's own detection, so a guard that reports nothing fails.
+3. Reach the real code: run the same rule on the real target, with the set taken from the tool (the solution or project files, the build tool's evaluated settings, the registrations, the database catalog), never a folder list kept by hand. Add a positive control that names one real member.
+4. Make widening visible: check every severity, threshold, skip, exemption and allowed list by its effect on the real target, or by the value the tool really uses; otherwise pin it by exact equality. Each named exception must name something that exists.
+5. Decide skips by what the tool makes (a compiler-made name, a migration tool's exact output files), never by a name, folder pattern, comment or attribute a person can type.
+6. Attack it before hand-off: the editor's suppress quick fixes, the first web answers for "disable warning X", a settings file in a sub-folder, an imported or linked file, a generated-code mark, and a loosening of your own rule. Each must fail a test; list the results in your report.
+7. Write what is still not caught in the guard's known limits, one file the plan names, in plain words, with the layer that catches it instead (review, pipeline, hook).
+8. If the plan's acceptance asks only for tests on a sample, say so and add the test on the real target anyway.
+
+Lines 2, 3 and 4 are the three kinds of test every guard needs: the rule works on its known-bad samples, it reaches the real target, and its reach cannot be widened unseen (GOV-05).
 
 ## Review classes
 
@@ -108,7 +141,16 @@ The plan marks each task. The marks decide who reviews it, so that an expensive 
 
 A class is added only with evidence: the file, the rule or the contract that makes it so.
 
-**What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person.
+**What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person. A value inside a band the profile sets (COD-01) is not a finding: the reviewer reads its count and may comment, and a comment alone never makes a round.
+
+**The realistic bar.** A miss, or a way round a check, of one of these kinds is realistic. It blocks at the severity above:
+- what an editor writes on a quick fix, such as "Suppress" or "Configure severity", or a placeholder or the rule's title as the reason;
+- the first web answers to "disable warning X";
+- options documented on the rule's own page;
+- common accidents: a nested settings file, pasted generated code, a linked shared file, a copied project file;
+- any loosening of the guard's own code that no test notices.
+
+Outside the bar, and with no new round: forms that no editor writes and no common answer gives (an odd spacing of a directive, an alias of a suppression attribute), and switches outside the repository or the gate's configuration (the command line, a release-only setting, a file above the repository). Each gets one line in the guard's known limits, naming the layer that catches it instead: the pipeline, review or a hook.
 
 **The review ledger.** Each finding is logged with its reviewer, its severity, and whether it was unique or also found by another reviewer. A problem found later is an **escape**, logged against the review that missed it. A reviewer type with no unique High or Medium over several changes gets a narrower trigger; a unique High or an escape widens it. This is how the cost of reviewing stays tied to what reviewing finds.
 
@@ -126,6 +168,12 @@ A class is added only with evidence: the file, the rule or the contract that mak
 
 A new finding that a re-review discovers is not a repeat: it gets its own first attempt.
 
+**The cap on review rounds.** The ladder limits the attempts on one finding. The cap limits the rounds of one task, which new findings would otherwise keep open.
+- A re-review checks the fixes, re-runs the earlier probes, and hunts only in code the fix changed.
+- After two re-reviews (`docs/token-management.md`), when only Medium-or-lower findings remain, or variants of a closed class that fall outside the realistic bar, the task is approved. Those findings go to the deferred list. One that later work builds on names the task that must close it first, and goes on that task's `Known-bad cases:` line.
+- A new realistic High or Critical found in the second re-review or later does not start another round by itself. It goes to the person, through the Coordinator: one more round, or a known limit with a date.
+- Up to that point a new finding gets its first attempt as the ladder says, and a blocking finding that stays open climbs the ladder as before.
+
 ## Test runs
 
 - Each task runs only its own tests and the tests its change affects. The full suites run once per change, by QA, and once more before the merge only if code changed after that run.
@@ -140,3 +188,4 @@ A new finding that a re-review discovers is not a repeat: it gets its own first 
 2. Prefer the alternative the tier allows.
 3. If the rule really does not fit this project, run `/decision` to propose an exception, then stop and let the person decide.
 4. Never work around a block with a different command or a different file.
+5. A failing check is not a block to work around either: "When a check fails" in `CLAUDE.md` says what to do.

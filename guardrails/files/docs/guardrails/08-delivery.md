@@ -6,7 +6,7 @@ Read when: writing tests, changing the pipeline, preparing a release, or about t
 - Tiers: S M L
 - Stage: code
 - Type: hard (hook)
-- Rule: Tests and checks pass before a change is merged. Nobody bypasses them: no `--no-verify`, no disabled test, no weakened assertion, no deleted check to make a failure go away.
+- Rule: Tests and checks pass before a change is merged. Nobody bypasses them: no `--no-verify`, no disabled test, no weakened assertion, no deleted check to make a failure go away. A product limit (a timeout, a page size, a rate limit, a size limit) never rises to make a check pass; a test harness's own time limit may, with the measured run that needed it written beside the value.
 - Check: The pre-tool hook blocks commands that bypass verification. The pipeline blocks the merge on a failing check. Where tests are moved or split, a test-name inventory taken before and after shows that none was lost.
 - Why: A check that can be skipped under pressure protects nothing.
 
@@ -79,6 +79,6 @@ Read when: writing tests, changing the pipeline, preparing a release, or about t
 - Tiers: S M L
 - Stage: release
 - Type: hard (pipeline)
-- Rule: The test or pipeline step that enforces a hard guardrail mentions its rule ID in its name or in a comment.
-- Check: `node scripts/guardrails.mjs check` lists active hard rules that have no reference in the code base, and fails on them with `--strict`.
+- Rule: The test or pipeline step that enforces a hard guardrail names its rule ID in the test's name or trait, or in the step's name. A rule ID anywhere else (a configuration comment, a sample, a note) does not make a check, so outside the documentation an ID is written only where a test or step proves that rule.
+- Check: `node scripts/guardrails.mjs check` lists active hard rules that have no reference in the code base, and fails on them with `--strict`. It counts any mention outside the documentation and the script, so review checks that each ID it counts sits on a test or step that proves the rule.
 - Why: A hard rule with no check behind it is a soft rule that nobody knows is soft.

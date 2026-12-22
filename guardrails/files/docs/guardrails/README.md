@@ -35,9 +35,16 @@ Scale and assurance are separate on purpose. A product with little load and a lo
 
 - **hard (hook)**: blocked before it happens by `.claude/hooks/guard.mjs`. Works from day one.
 - **hard (test)** and **hard (pipeline)**: enforced by a test or a pipeline step that the project has to write. Until that check exists the rule is not yet enforced. `node scripts/guardrails.mjs check` lists the ones still missing.
+- **hard, with a band**: a hard rule about a number that a tool counts on a smooth scale, where one unit over does little harm. The profile sets a target and an edge. A value above the target and up to the edge passes, and it is a soft indicator: counted, reported and followed over time, with a cap on its share of a module. Above the edge, or above the cap, the check fails like any hard rule. The package offers a band for three code size limits only (COD-01).
 - **soft (review)**: a question the reviewer answers in writing. Used where judgment is needed.
 
 Anything that would really hurt if ignored should be hard. Promote a soft rule to hard as soon as a machine can check it.
+
+A band is not a quiet widening. The target stays the aim, and every value above it shows in the count. A project that wants a band for another rule writes an exception (GOV-03) that shows both conditions: little harm per unit, and a size a tool counts. Never banded:
+
+- the security, data and AI rules;
+- performance budgets: a measurement's noise is handled in how the test measures, such as a percentile over several runs, not by a band;
+- what makes code unsafe to change: a check switched off in any form (COD-02, DLV-01), a crossed module or layer boundary, a dropped error (COD-03), an exception without its reason, a missing test.
 
 ## The areas
 
@@ -71,8 +78,9 @@ The hook costs no tokens at all. It runs outside the model.
 ## Existing code and trends
 
 - **Ratchet (GOV-09).** A project that already has code records the current number of findings for a hard rule it cannot meet yet: `node scripts/guardrails.mjs ratchet <RULE-ID> <count>`. The pipeline runs the same command on every change. It fails when the count rises, and when it falls without the baseline being lowered in the same change (`--update`).
+- **Bands (COD-01).** The count of what lies in a band is the trend of a soft overshoot. The test that counts it prints each item and the totals per module, and the totals are kept in a committed file, so each change shows what it adds and the file's history is the trend. An item in the band is not a review finding. A total that rises from release to release is a reason to look at the items, and at the band itself.
 - **Sizes.** `node scripts/guardrails.mjs size` turns the numbers in `sizing.md` into S, M or L and compares them with the profile; `size --users 1500 --rps 25 --modules 8` does the same for numbers given in a conversation, and `size --ranges` shows what each size stands for. The script does the arithmetic so that every session classifies the same way. It never changes the profile.
-- **Report.** `node scripts/guardrails.mjs report` prints the numbers worth watching over time: rules active, the components in use, how many sizing numbers are known, estimated or past their review date, hard rules with and without a check, open and expiring exceptions, decisions in effect, superseded and waiting for a person, and the baselines. A guardrail is pass or fail. The report shows whether the guardrails are holding or being worked around.
+- **Report.** `node scripts/guardrails.mjs report` prints the numbers worth watching over time: rules active, the components in use, how many sizing numbers are known, estimated or past their review date, hard rules with and without a check, open and expiring exceptions, decisions in effect, superseded and waiting for a person, and the baselines. A guardrail is pass or fail. The report shows whether the guardrails are holding or being worked around. It does not yet count disable comments (COD-02) or items in a band: the project's own tests print those.
 
 ## What this package is, and is not
 

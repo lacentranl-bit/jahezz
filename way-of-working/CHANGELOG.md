@@ -1,5 +1,22 @@
 # Changelog: way of working
 
+## 0.6.0 (2026-12-22)
+
+Right first time. In a real project, four tasks that built checks needed nine fix rounds between them, five of them in one task. No product code had switched a check off: the guards could be got round, each review found another way, and each fix closed only the ways it was told about. The cause sat in how the guards were specified and planned, not in how they were built. This release moves the reviewers' questions forward, to the plan, the brief and the builder, and limits the rounds.
+
+- The `CLAUDE.md` block has "When a check fails": fix the code; the one exception COD-02 allows; every disguised form of switching a check off; and stop and report, also when you believe the check is wrong. The reading table has a row for "Right first time".
+- `docs/workflow.md`, "Right first time": each task in the plan has `Hard rules:`, `Checklist:` and `Known-bad cases:` lines; the brief names them and has the builder read each rule's Check line before the first test; the builder's report has a Self-check; a fix plan for a guard never adds one more forbidden spelling; the reviewer re-runs a sample of the self-check.
+- "Building a guard": eight lines for any test, lint rule, scan or list that checks other code, with the three kinds of test every guard needs: it works on its known-bad samples, it reaches the real target, and its reach cannot be widened unseen.
+- "The realistic bar": what blocks a review (editor quick fixes, the first web answers, the rule's documented options, common accidents, an unnoticed loosening of the guard), and what becomes a written known limit instead, with the layer that catches it.
+- "The cap on review rounds", beside the fix ladder: after two re-reviews the remaining Mediums and Lows are deferred, and a new realistic High or Critical goes to the person. The number is in the threshold table of `docs/token-management.md`, and the case is under "Asked first". A value in a band the profile sets (guardrails COD-01) is not a review finding.
+- The plan template, the Lead Developer and the Developer carry these in their short form.
+- `docs/agent-management.md`: one mutation-heavy reviewer at a time on the machine, its builds one at a time with node reuse and build servers off; two such runs at once stopped a session for low memory. A new section, "Changes to the shared packages": no persona owns them, so a fresh agent with no persona file proposes the learning as a pull request in general form, and a fresh reviewer checks it before it is merged.
+- `docs/session-management.md` and the `CLAUDE.md` block: a project's standing permissions go outside the package markers, because a sync rewrites what lies between them.
+
+These pages refer to the band and to the readings of COD-02 and DLV-10 in guardrails 0.13.0. Update both packages together.
+
+For a project that updates: the `CLAUDE.md` block changes. Move any line of your own that sits between the package markers out of them before you sync. A project that already wrote "When a check fails" or a page of its own for these steps removes its copy after the sync, or keeps only what is its own decision.
+
 ## 0.5.4 (2026-12-18)
 
 Setup comes before the business detail. In a real project, the sessions that chose the technology kept asking the person about document workflows, templates and what an approval means, while the person wanted only the essentials settled. `docs/workflow.md` gains a section: setup and technology decisions settle what the first piece of work cannot start without; a question about a business rule, a workflow, a screen, wording or a price is parked in the project's list of open questions (the product description the project keeps, or `docs/open-questions.md`); it is asked only when a setup choice turns on the answer and a wrong choice would be expensive to reverse; a choice that touches a parked question neither rules an answer out nor builds for it (GOV-08); and whoever writes the spec for that part starts from the parked questions. The Business Analyst reads that list before writing a spec. `docs/session-management.md` lists these questions as parked during setup.
