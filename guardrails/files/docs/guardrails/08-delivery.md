@@ -6,7 +6,7 @@ Read when: writing tests, changing the pipeline, preparing a release, or about t
 - Tiers: S M L
 - Stage: code
 - Type: hard (hook)
-- Rule: Tests and checks pass before a change is merged. Nobody bypasses them: no `--no-verify`, no disabled test, no weakened assertion, no deleted check to make a failure go away. A product limit (a timeout, a page size, a rate limit, a size limit) never rises to make a check pass; a test harness's own time limit may, with the measured run that needed it written beside the value.
+- Rule: Tests and checks pass before a change is merged. Nobody bypasses them: no `--no-verify`, no disabled test, no weakened assertion, no deleted check to make a failure go away. A product limit (a timeout, a page size, a rate limit, a size limit) never rises to make a check pass, and a band a person sets in the profile is not such a rise (COD-01); a test harness's own time limit may, with the measured run that needed it written beside the value.
 - Check: The pre-tool hook blocks commands that bypass verification. The pipeline blocks the merge on a failing check. Where tests are moved or split, a test-name inventory taken before and after shows that none was lost.
 - Why: A check that can be skipped under pressure protects nothing.
 
@@ -46,7 +46,7 @@ Read when: writing tests, changing the pipeline, preparing a release, or about t
 - Tiers: S M L
 - Stage: code
 - Type: hard (pipeline)
-- Rule: Formatter, linter and type checker run on every change with the project's shared configuration. Findings are fixed, not suppressed. A suppression carries a comment with the reason.
+- Rule: Formatter, linter and type checker run on every change with the project's shared configuration. Findings are fixed, not suppressed. The only suppression allowed is COD-02's, for a size rule; any other exception is a decision record (GOV-03).
 - Check: Lint and type-check stage in the pipeline.
 - Why: Machines are better than reviewers at this, and it leaves review time for design.
 

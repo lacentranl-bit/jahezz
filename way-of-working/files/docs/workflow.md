@@ -105,7 +105,7 @@ Most rework is a review finding something the plan, the brief or the builder cou
 3. **The self-check** (Developer). Before hand-off, the report has a `Self-check` section:
    - each known-bad case run, with its result;
    - for a guard, the attacks of line 6 of "Building a guard" on the real code, each failing a test;
-   - the diff searched for the forms in line 3 of "When a check fails": none, or each with its COD-02 reason;
+   - the diff searched for the forms in line 3 of "When a check fails": none, apart from size-rule exceptions with their COD-02 reason and samples in a listed fixture folder;
    - each rule ID in the diff backed by a test that proves it;
    - what is still not caught, written in the guard's known limits.
 4. **The fix plan** (Lead Developer). "Building a guard" binds it too. A fix for a guard never adds one more forbidden spelling; it asks what the tool really sees.
@@ -141,7 +141,7 @@ The plan marks each task. The marks decide who reviews it, so that an expensive 
 
 A class is added only with evidence: the file, the rule or the contract that makes it so.
 
-**What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person. A value inside a band the profile sets (COD-01) is not a finding: the reviewer reads its count and may comment, and a comment alone never makes a round.
+**What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on, until the cap on review rounds applies. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person. A value inside a band the profile sets (COD-01) is not a finding: the reviewer reads its count and may comment, and a comment alone never makes a round.
 
 **The realistic bar.** A miss, or a way round a check, of one of these kinds is realistic. It blocks at the severity above:
 - what an editor writes on a quick fix, such as "Suppress" or "Configure severity", or a placeholder or the rule's title as the reason;
@@ -150,7 +150,9 @@ A class is added only with evidence: the file, the rule or the contract that mak
 - common accidents: a nested settings file, pasted generated code, a linked shared file, a copied project file;
 - any loosening of the guard's own code that no test notices.
 
-Outside the bar, and with no new round: forms that no editor writes and no common answer gives (an odd spacing of a directive, an alias of a suppression attribute), and switches outside the repository or the gate's configuration (the command line, a release-only setting, a file above the repository). Each gets one line in the guard's known limits, naming the layer that catches it instead: the pipeline, review or a hook.
+Outside the bar, and with no new round: forms that no editor writes and no common answer gives (an odd spacing of a directive, an alias of a suppression attribute), and switches outside the repository (the command line, an environment variable, a file above the repository). Each gets one line in the guard's known limits, naming the layer that catches it instead: the pipeline, review or a hook. A settings-file switch inside the repository is always inside the bar, also one that only one build configuration reads, such as a release-only setting: COD-02 keeps settings-file forms out of production code.
+
+The bar decides only which attacks a guard must survive. A switch-off that is in the change under review always blocks, whatever its form (the Lead Developer's check 6).
 
 **The review ledger.** Each finding is logged with its reviewer, its severity, and whether it was unique or also found by another reviewer. A problem found later is an **escape**, logged against the review that missed it. A reviewer type with no unique High or Medium over several changes gets a narrower trigger; a unique High or an escape widens it. This is how the cost of reviewing stays tied to what reviewing finds.
 
@@ -170,9 +172,9 @@ A new finding that a re-review discovers is not a repeat: it gets its own first 
 
 **The cap on review rounds.** The ladder limits the attempts on one finding. The cap limits the rounds of one task, which new findings would otherwise keep open.
 - A re-review checks the fixes, re-runs the earlier probes, and hunts only in code the fix changed.
-- After two re-reviews (`docs/token-management.md`), when only Medium-or-lower findings remain, or variants of a closed class that fall outside the realistic bar, the task is approved. Those findings go to the deferred list. One that later work builds on names the task that must close it first, and goes on that task's `Known-bad cases:` line.
-- A new realistic High or Critical found in the second re-review or later does not start another round by itself. It goes to the person, through the Coordinator: one more round, or a known limit with a date.
-- Up to that point a new finding gets its first attempt as the ladder says, and a blocking finding that stays open climbs the ladder as before.
+- After two re-reviews (`docs/token-management.md`), when only Medium-or-lower findings remain, or variants of a closed class that fall outside the realistic bar, the task is approved. The findings go to the deferred list, and the variants outside the bar to the guard's known limits. A Medium that later work builds on no longer blocks then: it names the task that must close it first, and goes on that task's `Known-bad cases:` line.
+- A new realistic High or Critical found in the second re-review or later does not start another round by itself. It goes to the person, through the Coordinator, who decides: one more round, or, for a finding against a guardrail, an exception record (GOV-03) with its compensating measure and expiry date. A known limit with a date serves only a finding against no guardrail, because nothing checks its expiry.
+- Before that point a new finding gets its first attempt as the ladder says. The ladder still holds throughout: a blocking finding that stays open climbs to its third attempt, then goes to the person.
 
 ## Test runs
 

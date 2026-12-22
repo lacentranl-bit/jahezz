@@ -105,7 +105,7 @@ Then open Claude Code in the project and run `/project-setup`. Run `/hooks` once
 | `--update` | Take the package's newer version of files that changed |
 | `--dry-run` | Show what would happen and write nothing |
 
-The installer never overwrites a file that belongs to the project, merges into an existing `.claude/settings.json`, and keeps the filled-in profile when it updates `CLAUDE.md`. It is safe to run again.
+The installer never overwrites a file that belongs to the project, merges into an existing `.claude/settings.json`, and keeps the filled-in profile when it updates `CLAUDE.md`. It is safe to run again, with one exception: with `--update` it replaces each package's section of `CLAUDE.md` between its markers, keeping only the filled-in profile and commands, so a line of your own inside the markers is lost, and `--dry-run` shows only that the section differs. Move such lines to directly below the section's end marker first (the `sync` command says how).
 
 ### Way 2: plugin
 
@@ -148,7 +148,7 @@ Edit `.claude/model-classes.json` in the project. With a local install, run the 
 ## What a project ends up with
 
 ```
-CLAUDE.md                     One section per package, about 1,000 tokens together.
+CLAUDE.md                     One section per package, about 1,400 tokens together.
 docs/guardrails/              Profile, sizing page, thirteen cards, worked example, generated active list.
 docs/guardrails/guides/       The decision guide and its sources.
 docs/decisions/               Decision records and exceptions.

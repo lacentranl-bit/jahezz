@@ -11,6 +11,9 @@ The plugin gives this project the commands and the guard. The rule cards, the sc
    `node "${CLAUDE_PLUGIN_ROOT}/tools/install.mjs" . --plugin --dry-run`
 
 2. Show the person the result. A file marked "differs" was changed in the project, or is newer in the plugin. A file marked "kept" belongs to the project and is never overwritten.
+
+   **The `CLAUDE.md` section needs care.** With `--update` the whole guardrails section, from `<!-- package:guardrails:start -->` to `<!-- package:guardrails:end -->`, is replaced by the plugin's version; only the filled-in profile and the commands are kept. A line of the project's own inside it is lost, and the dry run shows only "differs". So when that section differs, compare it with `${CLAUDE_PLUGIN_ROOT}/claude-md.fragment.md`, move every line outside the profile and commands blocks that is not in the fragment to directly below the section's end marker, and commit that move before updating.
+
 3. When the person agrees, run it for real. Add `--update` only when the person wants the plugin's version of the files that differ:
 
    `node "${CLAUDE_PLUGIN_ROOT}/tools/install.mjs" . --plugin`
