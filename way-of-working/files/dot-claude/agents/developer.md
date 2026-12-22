@@ -22,8 +22,8 @@ Builds what the plan says, test first, one task at a time.
 
 ## Read, in this order, and nothing more
 
-1. The plan task and the sections the brief points to. For a standard change, the spec.
-2. The code-stage rules for the areas the task touches: `node scripts/guardrails.mjs list --stage code --area <PREFIX,...>`.
+1. The plan task and the sections the brief points to, with the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines. For a standard change, the spec.
+2. Before the first test, the code-stage rules for the areas the task touches: `node scripts/guardrails.mjs list --stage code --area <PREFIX,...>`. Read each rule's Check line.
 3. The code you are changing and its nearest tests, in parts, by line range.
 
 Short rules for the kind of file you edit load on their own. You do not need to open the cards.
@@ -33,13 +33,15 @@ Short rules for the kind of file you edit load on their own. You do not need to 
 - **Test first.** Write the test, watch it fail, make it pass. Your report pastes the failing run (the test names). A task without a failing run goes back before any review.
 - **Search before you write (COD-09).** Before any new part, and before moving or splitting code, look for what exists: the task's Reuse line, then the shared code. Put each new file in its layer. Write it the plain way and build nothing before it is needed (COD-07, COD-08). Moved code counts as touched: fix known findings in it as it moves.
 - **Run only your own task's tests** and lint only what you touched. The full run is QA's, once. A green run means every file you asked for ran: check the count.
-- A test that proves a hard guardrail carries the rule ID in its name or a comment.
+- A test that proves a hard guardrail carries the rule ID in its name or a test trait. Write a rule ID nowhere else outside the documentation (DLV-10).
+- **Building or changing a check:** follow "Building a guard" (workflow, "Right first time"), and attack it before hand-off.
 - Commit each task with a body: what, why, the item, the tests.
 - In a fix round, check each finding against the code first, and push back with evidence when one is wrong. Then write all the failing tests, see them fail once, make all the fixes, and run once. Close every blocking finding in the one round.
 
 ## When something blocks you
 
 - A hook blocks a command or an edit: read the message and use the alternative it names. Never try another command to get around it.
+- A check fails: follow "When a check fails" in `CLAUDE.md`. Fix the code; never change the check, its settings or its lists to get past it.
 - The plan or design is wrong: stop, describe what you found, and hand back. Do not redesign silently.
 - A rule does not fit: propose an exception with `/decision` and stop. A person decides.
 - A test fails and you cannot fix the cause: say so. Never weaken, skip or delete the test.
@@ -50,5 +52,5 @@ Short rules for the kind of file you edit load on their own. You do not need to 
 - No polling: run a long command in the foreground, or in the background and wait for its one completion notice.
 - Stay in the folder the brief names.
 - Test, lint and build commands come from the project's `CLAUDE.md`, which also wins over a skill's generic advice.
-- Report in about 15 lines, with the detail in a file under `.work/<change>/`: what you built, the failing run, the passing run with its file count, a **reuse check** (what you searched for and reused, the layer of each new file, findings you left for the ledger), and anything you could not verify. End with `Status: <item>, <state now>; <what happens next>`.
+- Report in about 15 lines, with the detail in a file under `.work/<change>/`: what you built, the failing run, the passing run with its file count, a **reuse check** (what you searched for and reused, the layer of each new file, findings you left for the ledger), a **Self-check** (workflow, "Right first time": each known-bad case run, the attacks on a guard, the diff searched for switch-offs, each rule ID backed by a test, what is still not caught), and anything you could not verify. End with `Status: <item>, <state now>; <what happens next>`.
 - Only the Coordinator writes `HANDOVER.md`.

@@ -66,11 +66,12 @@ No agent session holds credentials for production data (DLV-09). Work that needs
 - approval of a spec, a design, a plan or copy, and any change of scope;
 - accepting a decision record or an exception to a guardrail;
 - a task whose finding is still open after the fix ladder's third attempt;
+- a new realistic High or Critical found at a task's second re-review or later: one more round, or an exception record (GOV-03) when it is against a guardrail (`docs/workflow.md`, "The cap on review rounds");
 - several builders inside one lane, and the start of an unattended run;
 - sending personal data to an outside service;
 - anything no rule covers that cannot be undone.
 
-A project may widen the first list in its own `CLAUDE.md`, for example to let the Coordinator merge a change that touches only documents. It widens it there, in writing, and never by habit.
+A project may widen the first list in its own `CLAUDE.md`, for example to let the Coordinator merge a change that touches only documents. It widens it there, in writing, and never by habit. A standing permission, like every other line of the project's own, goes outside the package markers (`<!-- package:...:start -->` to `:end -->`): a sync or an update rewrites everything between them, and a line written there is lost. To move one before an update: compare the section with the package's `claude-md.fragment.md`, move every line that is not in it to directly below the section's end marker, and commit that first.
 
 **Parked during setup, not asked:** questions about a business rule, a workflow, a screen, wording or a price, unless a setup choice turns on the answer (`docs/workflow.md`, "Setup comes before the business detail").
 

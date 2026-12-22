@@ -1,6 +1,6 @@
 {
   "name": "guardrails",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "What must be true of the product: architecture, security, data, performance and code-quality rules, with the checks that enforce them.",
   "author": {
     "name": "Lacentra"

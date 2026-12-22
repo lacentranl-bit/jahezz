@@ -27,7 +27,7 @@ Nothing in either package names a product, a technology stack or an operating sy
 |---|---|
 | Thirteen rule cards | 166 rules in a fixed format: the rule, how it is checked, and why it exists |
 | Decision guide | 111 decisions: the signs of a situation, what to try first, which option fits which case, and when not to. Each one cites published sources (case studies, incidents, laws, studies, standards, reference guidance), 191 in all, and says how strong the evidence is. Every rule is named by a decision, and one command shows which rules rest on sources, on course material only, or on the package's own proposal |
-| Project profile | Filled in once per project, also when much is still unknown. Three switches decide which rules apply: size, assurance (standard or high), and the components the project actually runs, such as a cache, a broker or a gateway. Size has two dials that are kept apart: scale (S, M or L) for load, and application size (S, M or L) for how much there is to build. The numbers behind them sit on a separate sizing page with their basis and review date. Five flags (user interface, AI, multi-tenant, personal data, entitlements) refine that. It also holds the targets, the code size limits and the module map |
+| Project profile | Filled in once per project, also when much is still unknown. Three switches decide which rules apply: size, assurance (standard or high), and the components the project actually runs, such as a cache, a broker or a gateway. Size has two dials that are kept apart: scale (S, M or L) for load, and application size (S, M or L) for how much there is to build. The numbers behind them sit on a separate sizing page with their basis and review date. Five flags (user interface, AI, multi-tenant, personal data, entitlements) refine that. It also holds the targets, the code size limits with an optional band, and the module map |
 | The script | Lists the rules for one stage and one area, prints one decision from the guide with its sources, shows what a rule rests on, turns numbers into S, M or L and back, checks the project, reports guardrail health, and holds a count of findings that may only fall for existing code |
 | The guard | A hook that runs before Claude Code edits a file or runs a command. It blocks secrets in files, force pushes, destructive commands, technology above the project's architecture ceiling, and changes to the guardrails themselves |
 | Short rule files | Eight one-page summaries that load only when a matching kind of file is being edited |
@@ -55,8 +55,8 @@ More: [`guardrails/README.md`](guardrails/README.md), and the full guide a proje
 | Part | What it does |
 |---|---|
 | Nine personas | Architect, lead developer, developer and QA are the core. Business analyst, UX designer, security specialist, release and operations, and product owner's assistant are optional. Each has one job, a task table and a short reading list |
-| `docs/workflow.md` | Three sizes of change, ten stages from spec to acceptance, review classes that decide who reviews what, and the three-attempt fix ladder |
-| `docs/agent-management.md` | The coordinating session, the brief every agent receives, when an agent is replaced by a fresh one, and work in parallel lanes |
+| `docs/workflow.md` | Three sizes of change, ten stages from spec to acceptance, review classes that decide who reviews what, the steps that get a task right the first time, how to build a check that cannot be got round, a written bar for what blocks a review, and the three-attempt fix ladder with a cap on review rounds |
+| `docs/agent-management.md` | The coordinating session, the brief every agent receives, when an agent is replaced by a fresh one, work in parallel lanes, and how a project's learning goes back to the packages |
 | `docs/session-management.md` | When a session ends, the handover file, what may be done without asking, and what needs a person |
 | `docs/token-management.md` | Twelve rules and one table of thresholds that keep the cost of a piece of work down |
 | Model classes | Tasks name a class (judgement, build, routine). One file per project says which model stands behind each class |
@@ -67,6 +67,7 @@ More: [`guardrails/README.md`](guardrails/README.md), and the full guide a proje
 
 - A change is designed and planned before any code, and a person approves the plan.
 - Whoever finds a problem does not fix it, and nobody reviews what they wrote.
+- The plan, the brief and the builder ask the reviewer's questions first, and a review has a written bar and a cap on its rounds, so a task does not go round and round.
 - A new session starts from a sixty-line handover, not from rediscovering the project.
 - The expensive model is used for judgement and the cheap one for routine, by rule and not by habit.
 
@@ -104,7 +105,7 @@ Then open Claude Code in the project and run `/project-setup`. Run `/hooks` once
 | `--update` | Take the package's newer version of files that changed |
 | `--dry-run` | Show what would happen and write nothing |
 
-The installer never overwrites a file that belongs to the project, merges into an existing `.claude/settings.json`, and keeps the filled-in profile when it updates `CLAUDE.md`. It is safe to run again.
+The installer never overwrites a file that belongs to the project, merges into an existing `.claude/settings.json`, and keeps the filled-in profile when it updates `CLAUDE.md`. It is safe to run again, with one exception: with `--update` it replaces each package's section of `CLAUDE.md` between its markers, keeping only the filled-in profile and commands, so a line of your own inside the markers is lost, and `--dry-run` shows only that the section differs. Move such lines to directly below the section's end marker first (the `sync` command says how).
 
 ### Way 2: plugin
 
@@ -147,11 +148,11 @@ Edit `.claude/model-classes.json` in the project. With a local install, run the 
 ## What a project ends up with
 
 ```
-CLAUDE.md                     One section per package, about 1,000 tokens together.
+CLAUDE.md                     One section per package, about 1,400 tokens together.
 docs/guardrails/              Profile, sizing page, thirteen cards, worked example, generated active list.
 docs/guardrails/guides/       The decision guide and its sources.
 docs/decisions/               Decision records and exceptions.
-docs/workflow.md              Change classes, stages, review classes, the fix ladder.
+docs/workflow.md              Change classes, stages, right first time, review classes, the fix ladder.
 docs/agent-management.md      The coordinating session, model classes, briefs, parallel work.
 docs/session-management.md    Exit points, the handover, what needs a person.
 docs/token-management.md      Thresholds and token rules.

@@ -9,7 +9,8 @@
   - **Nesting**: "if you need more than 3 levels of indentation, you're screwed anyway, and should fix your program" [kernel-style]. The profile uses 3.
   - **Local state**: five to ten local variables at most [kernel-style].
   - **Parameters per function, lines per file, injected services**: no source was read for these numbers. They are this package's proposals.
-- Not when: code that is long by nature, such as a schema, a route table or a dispatch table. Each exception carries its reason on the line.
+  - **A band**: a target and an edge for function length, complexity and file length. Above the target and up to the edge passes and is counted, with a cap on its share of a module; above the edge fails. It fits a number on a smooth scale where one unit over does little harm, and keeps the target visible where raising the limit would hide it. For complexity the range above allows an edge up to 15 [ms-complexity]. The band, its cap and the edges for lines are this package's proposal.
+- Not when: code that is long by nature, such as a schema, a route table or a dispatch table. Each exception carries its reason on the line. A check switched off is never in a band: it removes the limit.
 - By scale: the same limits on every scale.
 - Evidence: [kernel-style] [ms-complexity] [eslint-complexity] [eslint-max-lines]
 - Strength: one long-lived project's standard, tool defaults, and a vendor's page citing the original publication, which itself was not read. None of these is a measured study of defects against size.

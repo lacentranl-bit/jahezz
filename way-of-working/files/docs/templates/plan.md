@@ -28,6 +28,9 @@ Small enough to review one at a time. Grouped into blocks of at most about an ho
 - Reuse: the existing pieces to use, with their paths
 - Review class: none / S-High / S-Med / A-High / A-Med / UX, because ...
 - Depends on:
+- Hard rules: the IDs that `node scripts/guardrails.mjs list --stage code --area <areas>` gives for these files, each with the test that proves it
+- Checklist: "When a check fails" (`CLAUDE.md`); "Building a guard" (`docs/workflow.md`) when the task builds or changes a check, with its three kinds of test named for each guard
+- Known-bad cases: what the first review will try, written before any code, and every open finding an earlier review routed to this task, by its ID
 
 ## Tasks that can run at the same time
 

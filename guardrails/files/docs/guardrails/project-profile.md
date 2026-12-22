@@ -66,6 +66,10 @@ Defaults for every project, whatever its scale tier (COD-01). Change a number on
 - max-file-lines: 300
 - max-injected-services: 6
 
+**A band (optional, COD-01).** Without it, each limit is one number. A person may add lines directly below the six above, in the same `- key: value` form, with nothing after the value: `fail-above-function-lines`, `fail-above-complexity` and `fail-above-file-lines`, each the edge for its limit as a whole number; and `band-share-per-module`, the largest share of a module's functions, and of its files, that may lie in the band, as a whole per cent with `%` after it. There is no default: the person chooses each number. An edge without `band-share-per-module` is invalid, because a band needs its cap.
+
+With an edge, a value above the target and at most the edge passes and is counted, and a value above the edge fails. The cap always allows at least one function and one file per module. An edge is never below its target, and a project's check fails closed when a line it reads is missing or not a number. Nesting, parameters and injected services have no band: one more is a large step, and guard clauses, one named object or a smaller class fix it. Write the reason in a plain sentence below the lines. The sources give complexity up to 15 for projects with strong practices; the edges for lines are a project's choice (`node scripts/guardrails.mjs guide size-limits`).
+
 `codebase` above is `new` or `existing`. A new code base meets the hard rules from the first day. An existing one records its current findings as a baseline that may only fall (GOV-09).
 
 ## Growth trigger

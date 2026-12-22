@@ -39,8 +39,8 @@ Read when: choosing a technology, deviating from a guardrail, or changing how th
 - Tiers: S M L
 - Stage: code
 - Type: hard (hook)
-- Rule: Guardrail cards, the set profile, the hooks, the settings and the guardrail script are changed by a person through review. An agent that finds a rule wrong for the project proposes an exception record and stops. An agent never sets a decision record to Accepted. Lint limits, ratchet baselines and other guard configuration count as guardrail files, and they have tests of their own so a loosened limit fails a check.
-- Check: The pre-tool hook blocks edits to protected paths and blocks writing an Accepted status, unless a person started the session with `GUARDRAILS_UNLOCK=1`.
+- Rule: Guardrail cards, the set profile, the hooks, the settings and the guardrail script are changed by a person through review. An agent that finds a rule wrong for the project proposes an exception record and stops. An agent never sets a decision record to Accepted. Lint limits, ratchet baselines and other guard configuration count as guardrail files: any file, list or value that sets what a check checks (its limits, exemptions, skips and allowed sets). The project names its guard configuration in one place, and each piece has tests of its own, so that loosening it for the real code, not only for a sample, fails a check.
+- Check: The pre-tool hook blocks edits to protected paths and blocks writing an Accepted status, unless a person started the session with `GUARDRAILS_UNLOCK=1`. A project's own guard configuration is protected by its tests and by review.
 - Why: An agent under pressure to finish will otherwise loosen the rule instead of fixing the work.
 
 ### GOV-06 Every module has a named owner

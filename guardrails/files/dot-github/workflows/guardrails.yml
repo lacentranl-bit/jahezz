@@ -1,5 +1,6 @@
 # Runs the mechanical guardrail check on every pull request.
-# Enforces GOV-03 (exceptions are valid and not expired) and DLV-10 (hard rules have a traceable check).
+# Checks that exceptions are valid and not expired, and that every hard rule has a traceable check.
+# The rule IDs are in the step name, where the check counts them.
 # Add --strict to the command once the project has written its architecture tests.
 name: guardrails
 
