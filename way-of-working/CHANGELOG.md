@@ -5,7 +5,7 @@
 An agent register. A real project wrote one page that lists, for each agent, eight fields: named owner, purpose, approved systems and tools, access boundaries, escalation, logging and audit, change review triggers, and retirement criteria. This release ships that page in general form, so every project starts with it.
 
 - New page `docs/agent-register.md`. One entry for each of the nine personas, and one for the agents with no persona file: the Coordinator, the author and the fresh reviewer of a package change, and an agent that a skill starts by itself. Shared sections hold what is the same for all: the systems, eighteen access boundaries, the records an agent leaves, and how a persona or a model changes.
-- Every field the package can know is filled from its own files: the persona files' task tables and `tools` lines, `.claude/model-classes.json`, `docs/session-management.md` for what is asked first, and the guardrails' guard and settings for what is enforced. Each boundary is marked enforced, instruction only, or no boundary in the package, with the limit of what enforces it.
+- Every field the package can know is filled from its own files: the persona files' task tables and `tools` lines, `.claude/model-classes.json`, `docs/session-management.md` for what is asked first, and the guardrails' guard and settings for what is enforced. Each boundary is marked enforced (or enforced in part), signal only, instruction only, or no boundary in the package. Where the guard covers only part of an action, the page says what it covers, and that the rest rests on instruction.
 - What only a project can know is a marked blank: the owner's name, the review dates, the versions checked, the project's systems and accounts, where records are kept and for how long, the change review triggers and the retirement criteria. The package sets no triggers and no retirement criteria. The page says so.
 - The page sets no rule. Each rule keeps its home, and the page names it.
 - The page is project-owned once installed (`metadata.projectOwned`), so a sync never overwrites the filled blanks.
@@ -19,7 +19,7 @@ For the owner, decided here and not settled by the sources:
 - The page is project-owned, so the project's filled fields survive a sync. The cost: a later package change to the page reaches a project only by hand.
 - The project's own register had a "Not covered today" note with a measure for several fields. The package page has a blank instead and proposes no measure.
 - One tension is recorded, not resolved: the settings fragment asks before every `git push`, and `docs/session-management.md` lists pushing a branch as done without asking. Boundary B7 leaves the answer to the project.
-- Some limits of the guard are stated from reading its code and patterns, not from a test: a call through a tool other than `Bash`, `Edit` and `Write` is not checked; a command written as `git -C <folder> push` does not match the git patterns; a guard that cannot run lets the call through. The guardrails package is unchanged. Whether to close them is for its owner.
+- The page marks B4, B5 and B6 as enforced in part, from reading the guard's code, not from a test. It says what the guard covers and names no form that passes. The guardrails package is unchanged. Whether to close those limits is for its owner.
 
 ## 0.7.1 (2026-12-23)
 

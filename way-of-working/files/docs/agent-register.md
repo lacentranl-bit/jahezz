@@ -4,7 +4,7 @@ One entry for each kind of agent that works on this project, with the same eight
 
 This page sets no rule. Each rule keeps its home: `CLAUDE.md`, `docs/workflow.md`, `docs/agent-management.md`, `docs/session-management.md`, `docs/token-management.md`, the persona files and the guardrails. Where this page and a home disagree, the home wins, and the page is corrected.
 
-The package fills every field it can know from its own files. A field only the project can know is a blank marked `(project)`. The page is the project's once installed: a sync never overwrites it. When the package changes a persona, the guard or this page, compare the new version with the project's copy and carry the change over by hand.
+The package fills every field it can know from its own files. A field only the project can know is a blank marked `(project)`. The page is the project's once installed: a sync never overwrites it. So a later change the package makes to a persona, the guard or this page does not reach the project's copy by itself; it reaches it only when someone carries it over.
 
 ## For the project to fill in
 
@@ -20,9 +20,10 @@ The package fills every field it can know from its own files. A field only the p
 - The **Coordinator** is the main session, the one the person talks to. It has no persona file (`docs/agent-management.md`).
 - These are **development agents**: they build the product. An AI feature inside the product is governed by the guardrails' AI rules, not by this page.
 
-Every boundary below has one of three marks:
+Every boundary below has one of four marks:
 
-- **Enforced:** a hook or a permission rule stops the action, within the limits named.
+- **Enforced:** a hook or a permission rule stops the action, within the limits named. **Enforced in part** means it stops some forms of the action, and the rest rests on instruction.
+- **Signal only:** a check reports the problem where people see it, and stops nothing by itself.
 - **Instruction only:** a page or a persona file says no, and nothing in the package stops the action.
 - **No boundary in the package:** the package says nothing. The project decides and writes it down.
 
@@ -33,7 +34,7 @@ What is the same for every entry. An entry repeats only what is special to it.
 | System | What the package says | The project fills in |
 |---|---|---|
 | Claude Code | Runs every agent. The package is laid out for it | The version in use, and who updates it `______` |
-| The model provider | `.claude/model-classes.json` names the model behind each class (judgement, build, routine), and no other page names one. A person edits the file; an agent does not (`docs/agent-management.md`) | The account or contract the models run under `______`. Whether the names in the file are pinned versions `______` |
+| The model provider | `.claude/model-classes.json` names the model behind each class (judgement, build, routine). No page names a model; each persona file has a fallback `model:` line, which a local install writes from this file. A person edits the file; an agent does not (`docs/agent-management.md`) | The account or contract the models run under `______`. Whether the names in the file are pinned versions `______` |
 | The shell and git | The package assumes git. Every other command comes from the project's `CLAUDE.md` | Which tools the shell may run `______` |
 | The code host | Pushing a branch and opening a pull request are done without asking. A merge into the main branch is asked first (`docs/session-management.md`) | Which host, which account or token the agents use, and what that token can reach `______` |
 | Documentation lookup | A builder confirms a library's behaviour in its documentation before relying on it (`docs/workflow.md`) | Which lookup tools or servers are approved `______` |
@@ -50,9 +51,9 @@ The guard is `guard.mjs` from the `guardrails` package. It is registered for the
 | B1 | Reading `.env`, `.env.*` and `secrets/` | **Enforced** for the read tool | Permission rules `Read(./.env)`, `Read(./.env.*)`, `Read(./secrets/**)` | The guard does not check reads. Key files (`*.pem`, `*.key`, `*.pfx`, `id_rsa*`, `credentials.json`) have no read rule. A shell command that reads a file is a different tool |
 | B2 | Writing a secret file | **Enforced** for `Edit` and `Write` | Guard, SEC-01, list `secretPaths` | A shell command that writes the file is not checked |
 | B3 | Changing guardrail cards, guides, the baseline, `.claude/hooks/`, `.claude/settings.json`, `scripts/guardrails.mjs`, the guardrails workflow file, and the guardrails plugin's own folder | **Enforced** for `Edit` and `Write` | Guard, GOV-05. Only `GUARDRAILS_UNLOCK=1`, set where Claude Code starts, opens it | A shell command that writes the file is not checked. The persona files, `.claude/model-classes.json`, `CLAUDE.md`, the way-of-working pages and this page are not on the list: that a person changes them is instruction only |
-| B4 | Setting a decision record to `Accepted`; changing the profile once its tier is set | **Enforced** for `Edit` and `Write` | Guard, GOV-05 | Same limit as B3 |
-| B5 | Adding technology above the tier's ceiling | **Enforced** for manifest files and for install commands in `Bash` | Guard, SCL-03 | Install commands through another tool are not checked |
-| B6 | Force push, `--no-verify`, `git reset --hard`, `git clean -f`, a recursive delete of the root, home or current folder, dropping a database, schema or table, destroying infrastructure | **Enforced** for the `Bash` tool | Guard, DLV-01, DLV-04, DLV-09 | Only the `Bash` tool. The git patterns match a command written as `git push` or `git reset`; the form `git -C <folder> push` does not match them (read from the patterns) |
+| B4 | Setting a decision record to `Accepted`; changing the profile once its tier is set | **Enforced in part** | Guard, GOV-05 | For a decision record, the guard stops an `Edit` or `Write` that writes the whole status line as `Accepted`. Any other way of setting the status rests on instruction. Otherwise the same limit as B3 |
+| B5 | Adding technology above the tier's ceiling | **Enforced in part**: for manifest files and for install commands in `Bash` | Guard, SCL-03 | The check needs the tier in the profile. Before the tier is set, it stops nothing. Install commands through another tool are not checked. Anything the guard does not see rests on instruction |
+| B6 | Force push, `--no-verify`, `git reset --hard`, `git clean -f`, a recursive delete of the root, home or current folder, dropping a database, schema or table, destroying infrastructure | **Enforced in part**, for the `Bash` tool | Guard, DLV-01, DLV-04, DLV-09 | The guard stops these commands in their plain form, in the `Bash` tool only. It protects the main branch more fully than other branches. Anything the guard does not see rests on instruction |
 | B7 | Any `git push` | **Enforced** as a question to the person | Permission rule `ask`: `Bash(git push *)` | Written for a command that starts with `git push`, in the `Bash` tool. `docs/session-management.md` lists pushing a branch as done without asking. Which of the two holds on this project's machines: `______` (project) |
 | B8 | A merge into the main branch | **Instruction only** | `docs/session-management.md`, "asked first". A project may widen that list in its own `CLAUDE.md` | Whether the code host protects the main branch, and which checks must pass before a merge: `______` (project) |
 | B9 | A production deploy, deleting data, holding production credentials | **Instruction only**, plus B6 for some commands | `docs/session-management.md`, DLV-09, the release and operations persona | Where production credentials live and who holds them: `______` (project) |
@@ -64,7 +65,7 @@ The guard is `guard.mjs` from the `guardrails` package. It is registered for the
 | B15 | No secret printed, no personal data in logs, errors or prompts | **Instruction only** | The guardrails' block in `CLAUDE.md`, rule 2 | Nothing in the package scans what an agent sends to the model |
 | B16 | The model per task | **Instruction only** | The Coordinator sets the class on each dispatch. A persona stops when its task or class differs from its table | Nothing in the package checks which model ran |
 | B17 | Limits on steps, time and cost | **Instruction only** for a watched session | Thresholds in `docs/token-management.md`. Rule 10 asks an unattended run to set a turn and a spending limit on the command line | No persona file sets a turn limit |
-| B18 | Checks on the code host | **Enforced** as a signal | The guardrails workflow file runs the guardrail check on each pull request and on the main branch | Whether a red check blocks a merge depends on the host's settings: `______` (project) |
+| B18 | Checks on the code host | **Signal only** | The guardrails workflow file runs the guardrail check on each pull request and on the main branch | Whether a red check blocks a merge depends on the host's settings: `______` (project) |
 
 **Permission mode.** The package's settings set no permission mode. Which mode the sessions run in, and who chooses it: `______` (project).
 
@@ -86,7 +87,7 @@ The package sets no period for keeping a record, no reader beyond those above, a
 
 ## Shared: change review and retirement
 
-- **How a persona changes.** Through a release of the package: a pull request with a new version and a changelog entry, checked by a fresh reviewer and approved by the package's owner (`docs/agent-management.md`, "Changes to the shared packages"). It reaches the project at the next sync, which shows a project's own edit to a package file as "differs".
+- **How a persona changes.** Through a release of the package: a pull request with a new version and a changelog entry, checked by a fresh reviewer and approved by the package's owner (`docs/agent-management.md`, "Changes to the shared packages"). It reaches the project with the plugin update, or, with a local install, with the installer's update run. The installer shows a project's own edit to a package file as "differs".
 - **How a model changes.** A person edits `.claude/model-classes.json` (`docs/agent-management.md`). That an agent does not edit it is instruction only (B3).
 - **What the package has that comes close to retirement.** The review ledger narrows the trigger of a reviewer type with no unique High or Medium over several changes (`docs/workflow.md`). For each optional persona, `docs/workflow.md` says who does its job when it is not installed.
 - **What the package does not set.** A list of events that force a new review of an agent, and criteria for retiring a persona or a model. Each entry has a blank for both.
@@ -105,7 +106,7 @@ The model classes and tools below are read from the persona files of the package
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage.
-  - **Never sets `Accepted`, never edits cards, the profile, hooks or settings:** **Enforced** for `Edit` and `Write` (B3, B4).
+  - **Never sets `Accepted`, never edits cards, the profile, hooks or settings:** **Enforced in part**, for `Edit` and `Write` (B3, B4).
   - **Never starts implementation; a review is reading only:** **instruction only** (B11). Its tools include `Write`, `Edit` and `Bash`.
   - B1 to B18 apply.
 - **Escalation:** stops and reports when its task is not in its table or the class differs. A choice that belongs to the person goes into the design as an open question, or into a decision record with status `Proposed`.
@@ -227,7 +228,7 @@ The model classes and tools below are read from the persona files of the package
   - **Tools:** no `tools` line, so every tool of the session.
   - **Skills and other systems:** `______` (project). Of all the personas it uses the code host most.
 - **Access boundaries:**
-  - **"Never without the person's explicit yes: a command that deletes data or volumes, a force-push, a merge into the main branch, a production deploy":** **Enforced** for the forms B6 covers, otherwise **instruction only** (B8, B9).
+  - **"Never without the person's explicit yes: a command that deletes data or volumes, a force-push, a merge into the main branch, a production deploy":** **Enforced in part**, for what B6 covers, otherwise **instruction only** (B8, B9).
   - **"Never look for another command that does the same":** **instruction only**.
   - **"No production credentials in your environment" (DLV-09):** **instruction only**.
   - B1 to B18 apply. B12 and B13 matter most here.
@@ -275,7 +276,7 @@ Four kinds of agent run with no persona file. They have no task table, so nothin
   - **Tools:** every tool of the session. With no persona file there is no `tools` line.
   - **Skills and other systems:** the shared table. The Coordinator uses the code host for pushes and pull requests, and the package repository for a package change. `______` (project)
 - **Access boundaries:**
-  - **The Coordinator may write:** `HANDOVER.md`, the progress ledger in `.work/<change>/`, the backlog statuses, and a trivial change. Everything on the "asked first" list in `docs/session-management.md` waits for the person, unless the project widened that list in its own `CLAUDE.md`: **Enforced** in part (B3, B4, B6, B7), otherwise **instruction only**.
+  - **The Coordinator may write:** `HANDOVER.md`, the progress ledger in `.work/<change>/`, the backlog statuses, and a trivial change. Everything on the "asked first" list in `docs/session-management.md` waits for the person, unless the project widened that list in its own `CLAUDE.md`: **Enforced in part** (B3, B4, B6), otherwise **instruction only**. Pushing a branch is on the "done without asking" list; B7 says how the permission rule bears on it.
   - **The Coordinator builds and reviews nothing itself:** **instruction only**.
   - **The author of a package change works outside the project, writes no product, client or personal detail, and never merges:** **instruction only**.
   - B1 to B18 apply to all four where the guard runs. The guard runs only where it is registered: in the project's settings, or through the guardrails plugin when the plugin is enabled for the session. Whether it runs in a clone outside the project: `______` (project).
