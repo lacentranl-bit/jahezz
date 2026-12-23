@@ -2,14 +2,16 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Edit|Write",
+        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
             "command": "node",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/files/dot-claude/hooks/guard.mjs"
-            ]
+            ],
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }

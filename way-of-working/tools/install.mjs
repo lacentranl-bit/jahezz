@@ -188,7 +188,13 @@ function mergeSettings() {
       settings.hooks[event] ??= [];
       for (const group of groups) {
         const signature = JSON.stringify(group.hooks);
-        if (!settings.hooks[event].some((g) => JSON.stringify(g.hooks) === signature)) settings.hooks[event].push(group);
+        if (settings.hooks[event].some((g) => g.matcher === group.matcher && JSON.stringify(g.hooks) === signature)) continue;
+        // An entry that runs the same script is the package's own, from an earlier version: --update replaces it.
+        const runs = (g) => JSON.stringify((g.hooks || []).map((h) => [h.command, h.args]));
+        const earlier = settings.hooks[event].findIndex((g) => runs(g) === runs(group));
+        if (earlier === -1) settings.hooks[event].push(group);
+        else if (flags.update) settings.hooks[event][earlier] = group;
+        else log.differs.push(`.claude/settings.json (the ${event} entry for ${group.hooks.map((h) => (h.args || []).join(' ')).join(', ')})`);
       }
     }
     if (settings.enabledPlugins?.[pluginId]) {

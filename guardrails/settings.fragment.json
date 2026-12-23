@@ -3,7 +3,16 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Read(./secrets/**)"
+      "Read(./secrets/**)",
+      "Read(//**/.env)",
+      "Read(.env.*)",
+      "Read(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Read(//**/*.pfx)",
+      "Read(//**/id_rsa*)",
+      "Read(//**/id_ed25519*)",
+      "Read(//**/credentials.json)",
+      "Read(//**/.aws/credentials)"
     ],
     "ask": [
       "Bash(git push *)"
@@ -12,14 +21,16 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Edit|Write",
+        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
             "command": "node",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs"
-            ]
+            ],
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }

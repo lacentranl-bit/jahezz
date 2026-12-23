@@ -1,5 +1,12 @@
 # Changelog: way of working
 
+## 0.9.1 (2026-12-23)
+
+Follows guardrails 0.14.0, which widens the guard.
+
+- `docs/agent-register.md`: the access boundaries B1 to B7 say what the guard and the permission rules now cover: both shells, `NotebookEdit`, git with its own options, the header of an accepted decision record, a failing or hung guard that blocks, and reads of secrets through deny rules on any path. B7 is marked enforced in part, as its rule does not see every form of a push. Boundary B19 is unchanged. The page is project-owned, so a project that installed it already compares its copy with the package's by hand.
+- The shared installer, with `--update`, replaces the guard's entry in `.claude/settings.json` from an earlier version instead of adding a second one. The same file is in both packages.
+
 ## 0.9.0 (2026-12-23)
 
 A tool limit for each persona. Until now only the Architect had a `tools` line. The other eight inherited every tool of the session: the web tools, the tool that starts further agents, notebook editing, and every connector and plugin of the user's account. An agent should have only the tools its job needs (OWASP LLM06:2025, "Minimize extensions"), and `docs/token-management.md`, rule 8, already says a persona file leaves out the tools that persona never uses.

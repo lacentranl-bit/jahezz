@@ -1,5 +1,38 @@
 # Changelog: guardrails
 
+## 0.14.0 (2026-12-23)
+
+A review of the guard found that it covered less than its rules assume. This release closes those gaps. Nothing the guard or the permission rules blocked before passes now.
+
+What the guard now covers:
+
+- Both shells. The guard runs before `Bash`, `PowerShell`, `Edit`, `Write` and `NotebookEdit` calls, and applies the same command checks to both shells. The Claude Code hooks reference says a hook that matches only `Bash` never fires where Claude routes shell commands through PowerShell.
+- Git with its own options. Every git check also matches when git's options come before the subcommand, such as `-C <folder>`, `-c name=value` and `--git-dir`. A plain `git -C <folder> status`, push without force, or commit still passes.
+- Force push on every branch (DLV-04, whose check reads "blocks force pushes"): `--force-with-lease`, a refspec that starts with `+`, and `--mirror` are blocked on any branch, not only on the main branch. Deleting the main branch on the remote is blocked.
+- Skipped checks (DLV-01): `git commit -n`, `--no-verify` on a rebase, and pointing git at other hooks through `core.hooksPath` are blocked, as `--no-verify` already was. The words of a commit message are not read as flags.
+- A recursive delete of the root, home or current folder (DLV-09) in PowerShell's forms as well: `Remove-Item` and its aliases with `-Recurse`, and `rd /s`, on `.`, `..`, `*`, `~`, `$HOME`, `$env:USERPROFILE`, a drive root and the like, also with a trailing wildcard or braces. Only a delete at the start of a command counts, on one line, so `git rm -r --cached .` passes.
+- Reading secrets (SEC-01) through the settings fragment's deny rules: `.env` and key files (`*.pem`, `*.key`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials.json`, `.aws/credentials`) anywhere on the machine, and `.env.*` at any depth under the folders a session works in. Example env files stay blocked, as before; a project that wants agents to read them adds the exception in its own settings. The guard does not check reads: deny rules are the documented way, cost nothing per call, and still hold when the guard is broken.
+- Writing secrets: the guard also guards `id_ed25519*` and `.aws/credentials`.
+- Accepting a decision record (GOV-05). The guard now looks at the result: it blocks a file edit after which a record is `Accepted` and before which it was not, whatever the size of the edit, for `Edit`, `Write` and `NotebookEdit`. It still blocks any edit whose text holds the `Accepted` status line, as before.
+- An accepted record's header (GOV-05 and `docs/decisions/README.md`: "An accepted record is not edited afterwards"). An edit that changes any `- Key: value` line above the first `## ` heading of a record that is `Accepted` before the edit is blocked. An edit of the body passes.
+- A failing guard blocks. When `guard.mjs` throws or cannot read its input or configuration, it exits with the blocking code and says so. The registration sets `"onFailure": "block"`, so that Claude Code also blocks the call when the script cannot start at all or times out, and `"timeout": 10`, so that a hung guard is stopped after ten seconds instead of the default ten minutes. `onFailure` needs Claude Code v2.1.295 or later; an older version ignores it, and there a guard that cannot start still lets the call through.
+
+The configuration has a new key, `patternParts`, for a shared piece of a pattern; a pattern names it as `{git}`. A pattern with `"ignoreMessages": true` is tested without the text of heredocs, here-strings and `-m` arguments. `bashDeny` keeps its name and now applies to both shells.
+
+The installer, with `--update`, replaces the guard's entry in `.claude/settings.json` from an earlier version instead of adding a second one. Without `--update` it reports that the entry differs.
+
+Unchanged on purpose:
+
+- SCL-03 before the tier is set. The card says the profile sets the ceiling and is silent on a profile without a tier, so the guard still blocks no technology until the tier is set. Listed for the owner.
+- The guard's own list of secret folders for writes (`secrets/` at any depth), as before.
+
+Known limits:
+
+- The guard reads command text. A command assembled at run time, run from a script file or through another command interpreter, or written with an escaped space in a path is not checked, and neither is a shell command that writes a decision record or a secret file. Unsetting the hooks path, an environment variable that switches off a hook tool, and the secrets files of particular tools are not covered. These rest on instruction and review.
+- PowerShell forms left out because no card names them: removing a project subfolder, deleting through a pipeline from `Get-ChildItem`, .NET calls that delete folders, and formatting or clearing a disk.
+
+No rule added or removed; 166 rules. A project gets the stricter guard only when it updates the package: as a plugin, update it; with a local install, run the installer with `--update`.
+
 ## 0.13.0 (2026-12-22)
 
 Learnings from a project whose first guard tasks took up to five review rounds. Its checks could be switched off in ways the cards did not name, and a size limit one unit over sent work back for little harm. The project recorded its readings in decision records of its own. This release puts them in the cards, in general form.
