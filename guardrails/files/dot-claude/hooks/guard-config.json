@@ -27,26 +27,39 @@
     "scripts/guardrails.mjs",
     ".github/workflows/guardrails.yml"
   ],
+  "patternParts": {
+    "git": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|]+)|--(?:git-dir|work-tree|namespace|exec-path|super-prefix|config-env)\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|]+)|-[^\\s;&|]*))*"
+  },
   "bashDeny": [
     {
-      "pattern": "\\bgit\\s+push\\b[^;&|]*\\s(--force(?!-with-lease)|-f|-[a-zA-Z]*f[a-zA-Z]*)(\\s|$)",
+      "pattern": "{git}\\s+push\\b[^;&|]*\\s(--force(-with-lease(=[^\\s;&|]*)?)?|--mirror|-[a-zA-Z]*f[a-zA-Z]*)(?=\\s|$)",
       "rule": "DLV-04",
       "message": "Force push rewrites shared history. Use a new commit, or ask a person to run it."
     },
     {
-      "pattern": "\\bgit\\s+push\\b[^;&|]*--force-with-lease[^;&|]*\\b(main|master)\\b",
+      "pattern": "{git}\\s+push\\b[^;&|]*\\s['\"]?\\+[^\\s;&|]",
       "rule": "DLV-04",
-      "message": "History on main is never rewritten."
+      "message": "A refspec that starts with + is a force push, and force push rewrites shared history. Ask a person to run it."
     },
     {
-      "pattern": "\\bgit\\s+push\\b[^;&|]*\\s\\+(main|master)\\b",
+      "pattern": "{git}\\s+push\\b[^;&|]*(\\s(--delete|-[a-zA-Z]*d[a-zA-Z]*)\\s([^;&|]*\\s)?|\\s['\"]?:)(refs/heads/)?(main|master)['\"]?(?=\\s|$)",
       "rule": "DLV-04",
-      "message": "History on main is never rewritten."
+      "message": "The main branch is never deleted. Ask a person."
     },
     {
-      "pattern": "\\bgit\\s+(commit|push|merge)\\b[^;&|]*--no-verify\\b",
+      "pattern": "{git}\\s+(commit|push|merge|rebase)\\b[^;&|]*--no-verify\\b",
       "rule": "DLV-01",
       "message": "Checks are not skipped. Fix the failing check, or record an exception with /decision."
+    },
+    {
+      "pattern": "{git}\\s+commit\\b[^;&|]*\\s-[a-zA-Z]*n[a-zA-Z]*(?=\\s|$)",
+      "rule": "DLV-01",
+      "message": "git commit -n skips the checks. Fix the failing check, or record an exception with /decision."
+    },
+    {
+      "pattern": "\\bgit(?:\\.exe)?\\s[^;&|]*-c\\s*['\"]?core\\.hookspath=|\\bgit(?:\\.exe)?\\s[^;&|]*\\bconfig\\b[^;&|]*\\score\\.hookspath\\s+['\"]?[^\\s;&|'\"-]",
+      "rule": "DLV-01",
+      "message": "Pointing git at other hooks skips the checks. Fix the failing check, or ask a person."
     },
     {
       "pattern": "\\brm\\s+(-[a-zA-Z]*\\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\\s+(-[a-zA-Z]*\\s+)*(/|~|\\$HOME|\\.|\\.\\.|\\*|\\./\\*|/\\*|~/\\*)(\\s|$)",
@@ -54,12 +67,17 @@
       "message": "Recursive delete of the root, home or project folder needs a person."
     },
     {
-      "pattern": "\\bgit\\s+reset\\s+[^;&|]*--hard\\b",
+      "pattern": "(^|[\\s;&|(])(Remove-Item|ri|rm|rmdir|rd|del|erase)(?=\\s)(?=[^;&|]*\\s(-r[a-z]*|/s)(?=[\\s:]|$))[^;&|]*\\s['\"]?(\\.|\\.\\.|\\*|~|~[/\\\\]\\*?|\\$HOME|\\$HOME[/\\\\]\\*?|\\$env:USERPROFILE|\\$env:HOMEDRIVE|\\$PWD|[/\\\\]|[/\\\\]\\*|\\.[/\\\\]|\\.[/\\\\]\\*|[a-z]:|[a-z]:[/\\\\]|[a-z]:[/\\\\]\\*)['\"]?(?=\\s|$)",
+      "rule": "DLV-09",
+      "message": "Recursive delete of the root, home or project folder needs a person."
+    },
+    {
+      "pattern": "{git}\\s+reset\\s+[^;&|]*--hard\\b",
       "rule": "DLV-09",
       "message": "A hard reset discards work. Ask a person to run it."
     },
     {
-      "pattern": "\\bgit\\s+clean\\s+[^;&|]*-[a-zA-Z]*f",
+      "pattern": "{git}\\s+clean\\s+[^;&|]*-[a-zA-Z]*f",
       "rule": "DLV-09",
       "message": "git clean deletes untracked files. Ask a person to run it."
     },

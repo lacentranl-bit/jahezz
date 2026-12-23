@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Pre-tool guard for Claude Code. Runs before Bash, Edit and Write calls.
+// Pre-tool guard for Claude Code. Runs before shell commands (Bash, PowerShell), file edits
+// (Edit, Write, MultiEdit, NotebookEdit) and file reads (Read, Grep).
 // Exit 2 blocks the call and shows the reason to the agent. Exit 0 lets it through.
+// When the guard itself fails it blocks as well: a guard that cannot check lets nothing through.
 // What it blocks is configured in guard-config.json, next to this file.
 // Rules enforced: SEC-01, GOV-05, SCL-03, DLV-01, DLV-04, DLV-09.
 
@@ -108,6 +110,34 @@ function checkTier(text, config, where) {
   );
 }
 
+const STATUS_ACCEPTED = /^- Status:\s*Accepted\b/im;
+const lf = (text) => String(text ?? '').replace(/\r\n/g, '\n');
+
+// The decision record as it would be after the call. An edit whose old text is not in the file is
+// counted as adding its new text, so the check never depends on the edit failing later.
+function afterWrite(tool, ti, before) {
+  if (tool === 'Write') return lf(ti.content);
+  const edits = tool === 'MultiEdit' && Array.isArray(ti.edits) ? ti.edits : [ti];
+  let text = before;
+  for (const e of edits) {
+    const from = lf(e.old_string);
+    const to = lf(e.new_string);
+    if (from && text.includes(from)) text = e.replace_all ? text.split(from).join(to) : text.replace(from, () => to);
+    else text = `${text}\n${to}`;
+  }
+  return text;
+}
+
+function checkSecretRead(input, config) {
+  const ti = input.tool_input || {};
+  const filePath = input.tool_name === 'Grep' ? ti.path : ti.file_path;
+  if (!filePath) return;
+  const rel = toRelative(filePath, input.cwd);
+  if (matchesAny(rel, config.secretPaths) && !matchesAny(rel, config.secretPathsAllow)) {
+    block('SEC-01', `${rel} is a secret location. The agent does not read secrets; a person sets them in the environment or the secret store.`);
+  }
+}
+
 function checkFileWrite(input, config) {
   const ti = input.tool_input || {};
   const filePath = ti.file_path || ti.notebook_path;
@@ -137,11 +167,18 @@ function checkFileWrite(input, config) {
   }
 
   // Only a person accepts a decision record, so an agent cannot unlock its own exception.
-  const written = [ti.content, ti.new_string, ...(Array.isArray(ti.edits) ? ti.edits.map((e) => e.new_string) : [])]
+  const written = [ti.content, ti.new_string, ti.new_source, ...(Array.isArray(ti.edits) ? ti.edits.map((e) => e.new_string) : [])]
     .filter(Boolean)
     .join('\n');
-  if (!unlocked && /^docs\/decisions\/\d{4}-.+\.md$/i.test(rel) && /^- Status:\s*Accepted\b/im.test(written)) {
-    block('GOV-05', 'Only a person accepts a decision record. Leave "- Status: Proposed" and ask the person to review it.');
+  if (!unlocked && /^docs\/decisions\/\d{4}-.+\.md$/i.test(rel)) {
+    // Blocked when the text written holds an Accepted line, or when the record after the call is
+    // Accepted and before it was not, however small the edit.
+    const abs = isAbsolute(filePath) ? filePath : resolve(input.cwd || ROOT, filePath);
+    const before = existsSync(abs) ? lf(readFileSync(abs, 'utf8')) : '';
+    const after = afterWrite(input.tool_name, ti, before);
+    if (STATUS_ACCEPTED.test(written) || (STATUS_ACCEPTED.test(after) && !STATUS_ACCEPTED.test(before))) {
+      block('GOV-05', 'Only a person accepts a decision record. Leave "- Status: Proposed" and ask the person to review it.');
+    }
   }
 
   if (matchesAny(rel, config.manifestFiles)) {
@@ -149,11 +186,17 @@ function checkFileWrite(input, config) {
   }
 }
 
-function checkBash(input, config) {
+// A pattern may name a shared part as {name}, defined under "patternParts" in the configuration.
+function expand(pattern, parts) {
+  return pattern.replace(/\{([a-zA-Z]+)\}/g, (whole, name) => (parts && name in parts ? parts[name] : whole));
+}
+
+// The same checks for every shell. "bashDeny" keeps its name for existing configurations.
+function checkCommand(input, config) {
   const command = input.tool_input?.command || '';
   if (!command) return;
   for (const entry of config.bashDeny || []) {
-    if (new RegExp(entry.pattern, 'i').test(command)) block(entry.rule, entry.message);
+    if (new RegExp(expand(entry.pattern, config.patternParts), 'i').test(command)) block(entry.rule, entry.message);
   }
   if (config.installCommand && new RegExp(config.installCommand, 'i').test(command)) {
     checkTier(command, config, 'This command');
@@ -163,11 +206,14 @@ function checkBash(input, config) {
 try {
   const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
   const config = JSON.parse(readFileSync(join(HERE, 'guard-config.json'), 'utf8'));
-  if (input.tool_name === 'Bash') checkBash(input, config);
+  if (['Bash', 'PowerShell'].includes(input.tool_name)) checkCommand(input, config);
   else if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(input.tool_name)) checkFileWrite(input, config);
+  else if (['Read', 'Grep'].includes(input.tool_name)) checkSecretRead(input, config);
   process.exit(0);
 } catch (error) {
-  // A broken guard should be visible, but should not stop all work.
-  process.stderr.write(`guard.mjs could not run: ${error.message}\n`);
-  process.exit(1);
+  // A guard that cannot check blocks the call. A person repairs the guard; the agent does not work round it.
+  process.stderr.write(
+    `BLOCKED: guard.mjs could not run (${error.message}). Nothing passes until a person repairs the guard or its configuration.\n`
+  );
+  process.exit(2);
 }

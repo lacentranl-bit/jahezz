@@ -284,3 +284,215 @@ test('the hook still blocks an agent from editing a profile that is set', () => 
   });
   assert.equal(sizingEdit.status, 0, sizingEdit.stderr);
 });
+
+// The guard as a tool call sees it: any tool name, any input, run inside a project folder.
+const guardEnv = (dir) => ({ ...process.env, CLAUDE_PROJECT_DIR: dir, CLAUDE_PLUGIN_ROOT: '', GUARDRAILS_UNLOCK: '' });
+const guard = (dir, tool_name, tool_input) =>
+  spawnSync('node', [path.join(dir, '.claude', 'hooks', 'guard.mjs')], {
+    input: JSON.stringify({ tool_name, tool_input, cwd: dir }),
+    encoding: 'utf8',
+    env: guardEnv(dir),
+  });
+const SHELLS = ['Bash', 'PowerShell'];
+function expectCommand(dir, command, status) {
+  for (const tool of SHELLS) {
+    const result = guard(dir, tool, { command });
+    assert.equal(result.status, status, `${tool}: ${command}\n${result.stderr}`);
+  }
+}
+
+test('the guard is registered for both shells, every file tool and reads, and blocks when it fails', () => {
+  const wanted = ['Bash', 'PowerShell', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Read', 'Grep'];
+  const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'hooks', 'hooks.json'), 'utf8'));
+  const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'settings.fragment.json'), 'utf8'));
+  for (const [name, config] of [['hooks.json', plugin], ['settings.fragment.json', fragment]]) {
+    const groups = config.hooks.PreToolUse.filter((g) => g.hooks.some((h) => (h.args || []).some((a) => a.endsWith('guard.mjs'))));
+    assert.equal(groups.length, 1, `${name}: one guard entry`);
+    const tools = groups[0].matcher.split('|');
+    for (const tool of wanted) assert.ok(tools.includes(tool), `${name}: the matcher names ${tool}`);
+    assert.match(groups[0].matcher, /^[A-Za-z|]+$/, `${name}: the matcher is a list of exact names`);
+    for (const h of groups[0].hooks) assert.equal(h.onFailure, 'block', `${name}: a failing guard blocks the call`);
+  }
+});
+
+test('the guard checks PowerShell commands as it checks Bash commands', () => {
+  const dir = project();
+  for (const command of [
+    'git push --force origin feature/x',
+    'git reset --hard HEAD~1',
+    'git clean -fd',
+    'git commit --no-verify -m "x"',
+    'psql -c "DROP TABLE users"',
+    'terraform destroy',
+    'npm install kafkajs',
+  ]) {
+    const result = guard(dir, 'PowerShell', { command });
+    assert.equal(result.status, 2, `PowerShell: ${command}\n${result.stderr}`);
+  }
+  assert.equal(guard(dir, 'PowerShell', { command: 'Get-ChildItem -Recurse' }).status, 0);
+});
+
+test('git commands are recognised with git options before the subcommand, in both shells', () => {
+  const dir = project();
+  const blocked = [
+    'push --force origin feature/x',
+    'push -f origin main',
+    'reset --hard',
+    'clean -fdx',
+    'commit --no-verify -m "x"',
+    'merge --no-verify feature/x',
+    'push --no-verify origin feature/x',
+  ];
+  const prefixes = ['git', 'git -C C:/work/app', 'git -C "C:/my work/app"', 'git -c user.name=test', 'git --git-dir=.git', 'git --no-pager -C ../app'];
+  for (const sub of blocked) for (const prefix of prefixes) expectCommand(dir, `${prefix} ${sub}`, 2);
+  for (const command of [
+    'git -C C:/work/app status',
+    'git -C C:/work/app push origin feature/x',
+    'git -C "C:/my work/app" push -u origin fix/guard-holes',
+    'git -C C:/work/app commit -m "Fix the reset of the form"',
+    'git -C C:/work/app commit --amend --no-edit',
+    'git -c user.name=test commit -m "x"',
+    'git -C C:/work/app log --oneline -5',
+    'git -C C:/work/app push --follow-tags origin feature/x',
+    'git -C C:/work/app reset HEAD file.txt',
+    'git -C C:/work/app clean -n',
+  ]) expectCommand(dir, command, 0);
+});
+
+test('git commit -n and a git option that points the hooks elsewhere skip the checks and are blocked', () => {
+  const dir = project();
+  expectCommand(dir, 'git commit -n -m "x"', 2);
+  expectCommand(dir, 'git -C C:/work/app commit -am "x" -n', 2);
+  expectCommand(dir, 'git -c core.hooksPath=/dev/null commit -m "x"', 2);
+  expectCommand(dir, 'git -c core.hookspath=nul -C C:/work/app push origin feature/x', 2);
+});
+
+test('every form of force push is blocked on every branch, and deleting the main branch is blocked', () => {
+  const dir = project();
+  for (const command of [
+    'git push --force-with-lease origin feature/x',
+    'git push --force-with-lease=feature/x:abc123 origin feature/x',
+    'git push origin +feature/x',
+    'git push origin +HEAD:feature/x',
+    'git push --mirror origin',
+    'git push origin --delete main',
+    'git push origin -d master',
+    'git push origin :main',
+    'git -C C:/work/app push --force-with-lease origin feature/x',
+  ]) expectCommand(dir, command, 2);
+  for (const command of ['git push origin feature/x', 'git push -u origin feature/x', 'git push origin --delete feature/x', 'git push origin HEAD:feature/x']) {
+    expectCommand(dir, command, 0);
+  }
+});
+
+test('PowerShell forms of a recursive delete of the root, home or current folder are blocked', () => {
+  const dir = project();
+  for (const command of [
+    'Remove-Item -Recurse -Force .',
+    'Remove-Item . -Recurse',
+    'Remove-Item -Path ~ -Recurse -Force',
+    'Remove-Item -Recurse -Force $HOME',
+    'Remove-Item -Recurse -Force $env:USERPROFILE',
+    'Remove-Item -Recurse -Force C:\\',
+    'Remove-Item -LiteralPath "C:/" -Recurse',
+    'rm -r -fo *',
+    'ri -Recurse ..',
+    'Remove-Item -Recurse -Force .\\*',
+    'cmd /c rd /s /q .',
+    'rmdir /s /q C:\\',
+  ]) expectCommand(dir, command, 2);
+  for (const command of [
+    'Remove-Item -Recurse -Force .\\dist',
+    'Remove-Item -Recurse -Force ./node_modules',
+    'Remove-Item .\\notes.txt',
+    'Remove-Item -Force .\\build\\out.log',
+  ]) expectCommand(dir, command, 0);
+});
+
+test('the guard blocks when it cannot read its input or its configuration', () => {
+  const dir = project();
+  const broken = spawnSync('node', [path.join(dir, '.claude', 'hooks', 'guard.mjs')], { input: '{not json', encoding: 'utf8', env: guardEnv(dir) });
+  assert.equal(broken.status, 2, broken.stderr);
+  assert.match(broken.stderr, /could not run/);
+  fs.writeFileSync(path.join(dir, '.claude', 'hooks', 'guard-config.json'), '{');
+  const noConfig = guard(dir, 'Bash', { command: 'ls' });
+  assert.equal(noConfig.status, 2, noConfig.stderr);
+});
+
+test('reading a secret file is blocked anywhere, and an example file is not', () => {
+  const dir = project();
+  for (const file of ['.env', 'api/.env', 'api/.env.local', 'secrets/db.txt', 'deploy/keys/server.pem', 'certs/site.key', 'C:/elsewhere/.env', '../other/.env.production']) {
+    const result = guard(dir, 'Read', { file_path: file });
+    assert.equal(result.status, 2, `Read ${file}\n${result.stderr}`);
+  }
+  assert.equal(guard(dir, 'Grep', { pattern: 'KEY', path: 'api/.env' }).status, 2);
+  for (const file of ['.env.example', 'api/.env.sample', 'src/environment.ts', 'docs/secrets-handling.md']) {
+    const result = guard(dir, 'Read', { file_path: file });
+    assert.equal(result.status, 0, `Read ${file}\n${result.stderr}`);
+  }
+  assert.equal(guard(dir, 'Grep', { pattern: 'x', path: 'src' }).status, 0);
+  assert.equal(guard(dir, 'Grep', { pattern: 'x' }).status, 0);
+});
+
+test('the permission rules deny reading secret files on any path', () => {
+  const deny = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'settings.fragment.json'), 'utf8')).permissions.deny;
+  for (const rule of ['Read(./.env)', 'Read(./.env.*)', 'Read(./secrets/**)', 'Read(//**/.env)', 'Read(.env.*)', 'Read(//**/secrets/**)', 'Read(//**/*.pem)', 'Read(//**/*.key)', 'Read(//**/*.pfx)', 'Read(//**/id_rsa*)', 'Read(//**/credentials.json)']) {
+    assert.ok(deny.includes(rule), `deny has ${rule}`);
+  }
+  // No carve-out: Read(./.env.*) always blocked .env.example too, and a carve-out would loosen it.
+  assert.ok(!deny.some((rule) => rule.startsWith('Read(!')), 'no rule carves an example file out');
+});
+
+test('setting a decision record to Accepted is blocked whatever the size of the edit', () => {
+  const dir = project();
+  record(dir, '0002', { Status: 'Proposed' });
+  const file = path.join(dir, 'docs', 'decisions', '0002-test.md');
+  const text = fs.readFileSync(file, 'utf8');
+  const cases = [
+    ['Edit', { file_path: file, old_string: '- Status: Proposed', new_string: '- Status: Accepted' }],
+    ['Edit', { file_path: file, old_string: 'Proposed', new_string: 'Accepted' }],
+    ['Edit', { file_path: file, old_string: 'Status: Proposed', new_string: 'Status: Accepted' }],
+    ['MultiEdit', { file_path: file, edits: [{ old_string: 'Propos', new_string: 'Accept' }] }],
+    ['Write', { file_path: file, content: text.replace('Proposed', 'Accepted') }],
+    ['Write', { file_path: path.join(dir, 'docs', 'decisions', '0003-new.md'), content: '# 0003 New\n\n- Status: Accepted\n' }],
+  ];
+  for (const [tool, input] of cases) {
+    const result = guard(dir, tool, input);
+    assert.equal(result.status, 2, `${tool} ${JSON.stringify(input)}\n${result.stderr}`);
+  }
+  assert.equal(guard(dir, 'Edit', { file_path: file, old_string: '# 0002 Test', new_string: '# 0002 A better title' }).status, 0);
+});
+
+test('an edit of an accepted record that leaves the status alone passes', () => {
+  const dir = project();
+  record(dir, '0002', {});
+  const file = path.join(dir, 'docs', 'decisions', '0002-test.md');
+  const result = guard(dir, 'Edit', { file_path: file, old_string: '# 0002 Test', new_string: '# 0002 Test, with a clearer title' });
+  assert.equal(result.status, 0, result.stderr);
+  // Text that writes the Accepted line itself stays blocked, as in earlier versions, also when the record was accepted already.
+  // So a rewrite of the header, such as its Allows line, still needs a person.
+  const rewrite = guard(dir, 'Write', { file_path: file, content: fs.readFileSync(file, 'utf8') + '\nA note.\n' });
+  assert.equal(rewrite.status, 2, rewrite.stderr);
+});
+
+test('an update replaces the guard entry of an earlier local install instead of adding a second one', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guardrails-install-'));
+  const old = {
+    hooks: {
+      PreToolUse: [
+        { matcher: 'Bash|Edit|Write', hooks: [{ type: 'command', command: 'node', args: ['${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs'] }] },
+        { matcher: 'Bash', hooks: [{ type: 'command', command: 'node', args: ['tools/own-hook.mjs'] }] },
+      ],
+    },
+  };
+  fs.mkdirSync(path.join(dir, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), JSON.stringify(old));
+  const result = spawnSync('node', [path.join(ROOT, 'guardrails', 'tools', 'install.mjs'), dir, '--update'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const groups = JSON.parse(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8')).hooks.PreToolUse;
+  const guards = groups.filter((g) => g.hooks.some((h) => (h.args || []).some((a) => a.endsWith('guard.mjs'))));
+  assert.equal(guards.length, 1);
+  assert.ok(guards[0].matcher.split('|').includes('PowerShell'));
+  assert.equal(guards[0].hooks[0].onFailure, 'block');
+  assert.ok(groups.some((g) => g.hooks[0].args[0] === 'tools/own-hook.mjs'), 'a hook of the project stays');
+});

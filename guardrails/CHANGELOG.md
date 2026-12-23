@@ -1,5 +1,36 @@
 # Changelog: guardrails
 
+## 0.14.0 (2026-12-23)
+
+A review of the guard found that it covered less than its rules assume. This release closes those gaps. Every change makes the guard stricter; nothing it blocked before passes now.
+
+What the guard now covers:
+
+- Both shells. The guard runs before `Bash` and `PowerShell` calls and applies the same command checks to both. It also runs before `MultiEdit`, `NotebookEdit`, `Read` and `Grep`. The Claude Code hooks reference says a hook that matches only `Bash` never fires where Claude routes shell commands through PowerShell.
+- Git with its own options. Every git check also matches when git's options come before the subcommand, such as `-C <folder>`, `-c name=value` and `--git-dir`. A plain `git -C <folder> status`, push without force, or commit still passes.
+- Force push on every branch (DLV-04, whose check reads "blocks force pushes"): `--force-with-lease`, a refspec that starts with `+`, and `--mirror` are blocked on any branch, not only on the main branch. Deleting the main branch on the remote is blocked.
+- Skipped checks (DLV-01): `git commit -n`, `--no-verify` on a rebase, and pointing git at other hooks through `core.hooksPath` are blocked, as `--no-verify` already was.
+- PowerShell's forms of a recursive delete of the root, home or current folder (DLV-09): `Remove-Item` and its aliases with `-Recurse`, and `rd /s`, on `.`, `..`, `*`, `~`, `$HOME`, `$env:USERPROFILE`, a drive root and the like.
+- Reading secrets (SEC-01). The guard blocks `Read` and `Grep` on the secret paths it already guarded for writes, on any path. The settings fragment adds deny rules for `.env` and key files anywhere on the machine, and for `.env.*` at any depth under the folders a session works in. The `.env.*` rule also denies `.env.example`, as the earlier `./.env.*` rule did: a carve-out would have loosened it.
+- Accepting a decision record (GOV-05). The guard now looks at the result: it blocks a file edit after which a record is `Accepted` and before which it was not, whatever the size of the edit, for `Edit`, `MultiEdit` and `Write`. It still blocks any edit whose text holds the `Accepted` status line, as before, so an accepted record's header is still changed by a person. An edit elsewhere in an accepted record passes.
+- A failing guard blocks. When `guard.mjs` throws or cannot read its input or configuration, it exits with the blocking code and says so. The registration sets `"onFailure": "block"`, so that Claude Code also blocks the call when the script cannot start at all or times out. That field needs Claude Code v2.1.295 or later; an older version ignores it, and there a guard that cannot start still lets the call through.
+- The `git push` question in the settings fragment also covers PowerShell.
+
+The configuration has a new key, `patternParts`, for a shared piece of a pattern; a pattern names it as `{git}`. `bashDeny` keeps its name and now applies to both shells.
+
+The installer, with `--update`, replaces the guard's entry in `.claude/settings.json` from an earlier version instead of adding a second one. Without `--update` it reports that the entry differs.
+
+Unchanged on purpose:
+
+- SCL-03 before the tier is set. The card says the profile sets the ceiling and is silent on a profile without a tier, so the guard still blocks no technology until the tier is set. Listed for the owner.
+
+Known limits:
+
+- The guard reads command text. A command assembled at run time or run from a script file is not checked, and a shell command that writes a decision record or a secret file is not checked. These rest on instruction and review.
+- PowerShell forms left out because no card names them: removing a project subfolder, deleting through a pipeline from `Get-ChildItem`, .NET calls that delete folders, and formatting or clearing a disk.
+
+No rule added or removed; 166 rules. A project gets the stricter guard only when it updates the package: as a plugin, update it; with a local install, run the installer with `--update`.
+
 ## 0.13.0 (2026-12-22)
 
 Learnings from a project whose first guard tasks took up to five review rounds. Its checks could be switched off in ways the cards did not name, and a size limit one unit over sent work back for little harm. The project recorded its readings in decision records of its own. This release puts them in the cards, in general form.

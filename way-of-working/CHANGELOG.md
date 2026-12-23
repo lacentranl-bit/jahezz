@@ -1,5 +1,12 @@
 # Changelog: way of working
 
+## 0.8.1 (2026-12-23)
+
+Follows guardrails 0.14.0, which widens the guard.
+
+- `docs/agent-register.md`: the access boundaries B1 to B7 say what the guard now covers: both shells, more file tools, reads of secrets, git with its own options, a failing guard that blocks. The page is project-owned, so a project that installed it already compares its copy with the package's by hand.
+- The shared installer, with `--update`, replaces the guard's entry in `.claude/settings.json` from an earlier version instead of adding a second one. The same file is in both packages.
+
 ## 0.8.0 (2026-12-23)
 
 An agent register. A real project wrote one page that lists, for each agent, eight fields: named owner, purpose, approved systems and tools, access boundaries, escalation, logging and audit, change review triggers, and retirement criteria. This release ships that page in general form, so every project starts with it.
