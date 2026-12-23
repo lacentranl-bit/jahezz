@@ -1,5 +1,33 @@
 # Changelog: way of working
 
+## 0.7.0 (2026-12-23)
+
+Keeping a review short, and fewer findings at the first review. Two learnings from a real project that works with the right-first-time steps of 0.6.0.
+
+The reviews of single tasks were slow, and most of that time was builds, not reading: the full gate ran three times for each task, by the builder, the reviewer and the Coordinator, and each review round also hunted outside its task. And most tasks still had several blocking findings at their first review, most of one kind: a loosening of a guard that no test notices. This release gives a task's review a scope, gives each run one owner, and moves the breakage tests in front of the build.
+
+Keeping a review short:
+
+- `docs/workflow.md`, "Keeping a review short", under "Right first time". A task's review covers the rules on the task's `Hard rules:` line, each with its test and one breakage test; the task's acceptance and its `Known-bad cases:` line; and what its review class adds. Nothing else is hunted: the whole-change review and QA do that once. Something seen in passing gets one line on the deferred list, with no probe and no new round. A breach of a rule that always holds, in the change itself, still blocks. That changes what a task's review finds: a rule the plan leaves off the line is first checked at the whole-change review, so the plan's lines must be complete.
+- "Test runs": the full gate is every check the project's pipeline runs. The Coordinator runs it once on the merged result, before it is pushed, and a red gate is not pushed. A reviewer does not repeat it, and runs a mutation against only the suite or test project it concerns. Before, the page named only QA's full run, once per change; that run stays.
+- Slow guard suites, the ones that build a copy of the code to prove a guard, run in the full gate, the pipeline and QA's full run, not in the everyday test run. A test pins the pipeline's command that runs them, so they cannot drop out unseen.
+- `docs/agent-management.md`: the Coordinator's list has the full gate; a review brief names the task's lines and its review class; builds take turns on a small machine, each lane checking the free memory before a build.
+- `docs/token-management.md`: rules 6 and 11, and the sign "a review costs more than the build", follow.
+
+Fewer findings at the first review:
+
+- `docs/workflow.md`, "Fewer findings at the first review", under "Right first time". The breakage list comes first: before a task with a hard rule is built, the Lead Developer writes a `Breakage list:` line in the plan, each entry one change to the code or to the guard and the named test that must then fail. The builder runs every entry before hand-off and quotes the results in the Self-check. The review runs a sample again and may add probes inside its scope. The plan template has the line.
+- Who builds: an S-High task is built on the judgement class, by a Lead Developer, and a fresh Lead Developer who did not build it reviews it. Every other task stays with the Developer. That changes who does what: the Lead Developer has a task row and a section for it, the Developer stops when a brief gives it an S-High task, and the fix ladder's first attempt names "the task's builder". Nothing else in the ladder changes. A Lead Developer who builds a task writes no ruling for it.
+- Depth by risk: an S-High or an A-High task keeps a breakage test for each of its rules at the review; for the other classes the reviewer's sample is enough, and a task with no class gets the light review.
+- Measuring what a review misses: the whole-change review and QA log each problem a task's review should have caught as an escape against that review, in the review ledger. After two escapes of one kind, a task's review covers that kind again: the Coordinator names it in the review briefs and tells the person. The number is in the threshold table of `docs/token-management.md`, and the step is under "Done without asking" in `docs/session-management.md`.
+- Look it up: a builder confirms how a library or a tool behaves in its documentation before relying on it. With no lookup tool, the report says "own knowledge" and a test confirms the behaviour.
+
+The Lead Developer, the Developer and QA carry both in their short form. The Lead Developer's review now separates a task's review, with its scope, from the review of the whole change, which keeps every active rule in the areas the change touches.
+
+The `CLAUDE.md` block does not change.
+
+For a project that updates: say in the project's own `CLAUDE.md` which command is the full gate, how much free memory a build needs, and which lookup tools a builder has. A project that keeps slow guard suites out of its everyday test command adds the test that pins the pipeline's command. A plan that is already approved gets its `Breakage list:` lines for the tasks not yet built. A project that already wrote a page of its own for these steps removes its copy after the sync, or keeps only what is its own decision.
+
 ## 0.6.0 (2026-12-22)
 
 Right first time. In a real project, four tasks that built checks needed nine fix rounds between them, five of them in one task. No product code had switched a check off: the guards could be got round, each review found another way, and each fix closed only the ways it was told about. The cause sat in how the guards were specified and planned, not in how they were built. This release moves the reviewers' questions forward, to the plan, the brief and the builder, and limits the rounds.

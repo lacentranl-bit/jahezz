@@ -55,7 +55,7 @@ More: [`guardrails/README.md`](guardrails/README.md), and the full guide a proje
 | Part | What it does |
 |---|---|
 | Nine personas | Architect, lead developer, developer and QA are the core. Business analyst, UX designer, security specialist, release and operations, and product owner's assistant are optional. Each has one job, a task table and a short reading list |
-| `docs/workflow.md` | Three sizes of change, ten stages from spec to acceptance, review classes that decide who reviews what, the steps that get a task right the first time, how to build a check that cannot be got round, a written bar for what blocks a review, and the three-attempt fix ladder with a cap on review rounds |
+| `docs/workflow.md` | Three sizes of change, ten stages from spec to acceptance, review classes that decide who reviews what, the steps that get a task right the first time, how to build a check that cannot be got round, what a task's review covers and who runs which checks, a breakage list written before the build and who builds the riskiest tasks, a written bar for what blocks a review, and the three-attempt fix ladder with a cap on review rounds |
 | `docs/agent-management.md` | The coordinating session, the brief every agent receives, when an agent is replaced by a fresh one, work in parallel lanes, and how a project's learning goes back to the packages |
 | `docs/session-management.md` | When a session ends, the handover file, what may be done without asking, and what needs a person |
 | `docs/token-management.md` | Twelve rules and one table of thresholds that keep the cost of a piece of work down |
@@ -67,7 +67,7 @@ More: [`guardrails/README.md`](guardrails/README.md), and the full guide a proje
 
 - A change is designed and planned before any code, and a person approves the plan.
 - Whoever finds a problem does not fix it, and nobody reviews what they wrote.
-- The plan, the brief and the builder ask the reviewer's questions first, and a review has a written bar and a cap on its rounds, so a task does not go round and round.
+- The plan, the brief and the builder ask the reviewer's questions first, and a review has a written scope, a written bar and a cap on its rounds, so a task does not go round and round.
 - A new session starts from a sixty-line handover, not from rediscovering the project.
 - The expensive model is used for judgement and the cheap one for routine, by rule and not by habit.
 
