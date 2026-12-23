@@ -1,6 +1,6 @@
 {
   "name": "way-of-working",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "How the work gets done: personas, the stages a change passes through, and the management of agents, sessions and tokens.",
   "author": {
     "name": "Lacentra"
@@ -28,6 +28,7 @@
       "docs/specs/README.md",
       "docs/designs/README.md",
       "docs/plans/README.md",
+      "docs/agent-register.md",
       ".claude/model-classes.json"
     ],
     "optional": {

@@ -140,3 +140,5 @@ A project sometimes learns something a package should say: a grey area in a card
 ## Adding or changing a persona
 
 A persona file has: one job in a sentence, a task table with a model class per task, a short reading list in order, one output, and the rules it needs while working. A rule that belongs to every persona is written here or in `docs/workflow.md` first, then carried into the file in one line.
+
+Who owns each agent, what it can reach, and which of its limits are enforced is recorded per agent in `docs/agent-register.md`.
