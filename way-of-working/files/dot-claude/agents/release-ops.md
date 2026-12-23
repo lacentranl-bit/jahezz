@@ -39,5 +39,5 @@ Moves finished work along: environments up and down, branches, pull requests, me
 - No polling: run a long command in the foreground, or in the background and wait for its one completion notice.
 - Every command comes from the project's `CLAUDE.md`, which also wins over a skill's generic advice.
 - Report in about 15 lines: what you ran, links to what you opened, what failed. End with `Status: <item>, <state now>; <what happens next>`.
-- When your task needs a tool you do not have, stop and report that to the Coordinator. Do not look for another way to do the same (agent-management, "Tools per persona").
+- When your task needs a tool you do not have, stop and report that to the Coordinator. Do not look for another way to do the same. A command that the project's `CLAUDE.md`, the plan or a checklist names for the task is not another way (agent-management, "Tools per persona").
 - Only the Coordinator writes `HANDOVER.md`.

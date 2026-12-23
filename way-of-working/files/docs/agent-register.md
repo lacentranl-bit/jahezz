@@ -38,7 +38,7 @@ What is the same for every entry. An entry repeats only what is special to it.
 | The shell and git | The package assumes git. Every other command comes from the project's `CLAUDE.md` | Which tools the shell may run `______` |
 | The code host | Pushing a branch and opening a pull request are done without asking. A merge into the main branch is asked first (`docs/session-management.md`) | Which host, which account or token the agents use, and what that token can reach `______` |
 | Documentation lookup | A builder confirms a library's behaviour in its documentation before relying on it (`docs/workflow.md`) | Which lookup tools or servers are approved `______` |
-| The web | A builder attacks a guard with the first web answers for "disable warning X" (`docs/workflow.md`, "Building a guard"). Only the Developer and the Lead Developer keep the web tools. The other persona files deny them, and the Architect's `tools` line leaves them out | Whether agents may fetch pages or search, and where `______` |
+| The web | A builder attacks a guard with the first web answers for "disable warning X" (`docs/workflow.md`, "Building a guard"). Only the Developer and the Lead Developer keep the two web tools (`WebFetch`, `WebSearch`). The other persona files deny them, and the Architect's `tools` line leaves them out. That holds for those two tools only: a shell and any inherited connector are not covered (B19) | Whether agents may fetch pages or search, and where `______` |
 | Skills | The project lists which skills each persona loads, and every brief repeats them (`docs/agent-management.md`, "Skills") | The list `______` |
 | Connectors and plugins of the account | The package approves none. The persona files deny none of them, because the package cannot know which servers a project uses, so every persona but the Architect still inherits them. Switch off the unused ones in the project's settings (`docs/token-management.md`, rule 8) | Which are allowed in this project, and how the others are turned off `______` |
 
@@ -66,6 +66,7 @@ The guard is `guard.mjs` from the `guardrails` package. It is registered for the
 | B16 | The model per task | **Instruction only** | The Coordinator sets the class on each dispatch. A persona stops when its task or class differs from its table | Nothing in the package checks which model ran |
 | B17 | Limits on steps, time and cost | **Instruction only** for a watched session | Thresholds in `docs/token-management.md`. Rule 10 asks an unattended run to set a turn and a spending limit on the command line | No persona file sets a turn limit |
 | B18 | Checks on the code host | **Signal only** | The guardrails workflow file runs the guardrail check on each pull request and on the main branch | Whether a red check blocks a merge depends on the host's settings: `______` (project) |
+| B19 | The tools named on a persona's deny line (`disallowedTools`), or left out of the Architect's `tools` line | **Enforced in part** | Claude Code removes those tools from the agent. Each persona entry below names them | It holds for the named tools only. A shell and any inherited connector are not covered, so past the named tools the limit rests on instruction. A tool Claude Code adds later is inherited until someone names it. It does not reach the Coordinator or an agent with no persona file |
 
 **Permission mode.** The package's settings set no permission mode. Which mode the sessions run in, and who chooses it: `______` (project).
 
@@ -102,13 +103,13 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** designs a significant change before any code, owns the constraints and the decision records, analyses a plan that crosses modules, reviews A-High work, and writes the deploy checklist and rollback plan. It produces design documents and decision records, not code.
 - **Approved systems and tools:**
   - **Model:** judgement class for every task.
-  - **Tools:** `Read, Grep, Glob, Write, Edit, Bash`. It is the only persona with a `tools` line, a list of what it may use. The line names no web tool, no `Skill` tool, no `Agent` tool, no `NotebookEdit` and no tool from a server.
+  - **Tools:** `Read, Grep, Glob, Write, Edit, Bash`. It is the only persona with a `tools` line, a list of what it may use. The line names no web tool, no `Skill` tool, no `Agent` tool, no `NotebookEdit` and no tool from a server. What it leaves out is boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage.
   - **Never sets `Accepted`, never edits cards, the profile, hooks or settings:** **Enforced in part**, for `Edit` and `Write` (B3, B4).
   - **Never starts implementation; a review is reading only:** **instruction only** (B11). Its tools include `Write`, `Edit` and `Bash`.
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** stops and reports when its task is not in its table or the class differs. A choice that belongs to the person goes into the design as an open question, or into a decision record with status `Proposed`.
 - **Logging and audit:** the design and the decision record in git; the review or analysis in `.work/<change>/`; the report.
 - **Change review triggers:** `______` (project)
@@ -120,13 +121,13 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** writes the build plan inside the design, analyses plans, reviews every task and the whole change, writes fix plans, makes rulings, builds the S-High tasks, and takes the second and third attempts of the fix ladder.
 - **Approved systems and tools:**
   - **Model:** judgement class for every task.
-  - **Tools:** `disallowedTools: Agent, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill`, the web tools and the account's connectors among them. It keeps the web tools because the pages tell it to look things up and to attack a guard with the first web answers (`docs/workflow.md`, "Look it up" and "Building a guard").
+  - **Tools:** `disallowedTools: Agent, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill`, the web tools and the account's connectors among them. It keeps the web tools because the pages tell it to look things up and to attack a guard with the first web answers (`docs/workflow.md`, "Look it up" and "Building a guard"). The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/plans/`, review reports and fix plans in `.work/<change>/`, the code and tests of an S-High task, and fix code on the ladder's later attempts.
   - **A review is reading only** ("change no file, and leave the worktree as you found it"): **instruction only** (B11). A breakage test edits tracked files and puts them back.
   - **Never reviews a task it built or a fix it wrote:** **instruction only**. The Coordinator sends a fresh agent.
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** a constraint change goes to the Architect. A weakened test, check, hook or guardrail file is always a blocking finding. A new realistic High or Critical at a task's second re-review goes to the person (`docs/workflow.md`, "The cap on review rounds").
 - **Logging and audit:** the plan in git; each review with its findings table and fix plan in `.work/<change>/`; commits for code it builds; the report.
 - **Change review triggers:** `______` (project)
@@ -138,13 +139,13 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** builds one task, or one block of tasks, of an approved plan test-first, writes the tests, and builds the fixes from a fix plan.
 - **Approved systems and tools:**
   - **Model:** build class for every task.
-  - **Tools:** `disallowedTools: Agent, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill`, the web tools and the account's connectors among them. It keeps the web tools because the pages tell it to look things up and to attack a guard with the first web answers (`docs/workflow.md`, "Look it up" and "Building a guard").
+  - **Tools:** `disallowedTools: Agent, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill`, the web tools and the account's connectors among them. It keeps the web tools because the pages tell it to look things up and to attack a guard with the first web answers (`docs/workflow.md`, "Look it up" and "Building a guard"). The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** code and tests in the folder the brief names: **instruction only** (B10).
   - **Never weakens, skips or deletes a test; never changes a check to get past it; never tries another command around a guard block:** **instruction only**. The guard itself is **enforced** for what it covers (B2 to B6).
   - **An S-High task is not its own:** **instruction only**. It stops and reports.
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** when the plan and the code disagree, it raises a question and stops. When a rule does not fit, it proposes `/decision` and stops. When a check fails, it follows "When a check fails" in `CLAUDE.md`. At its threshold in `docs/token-management.md` it finishes the step, commits, pushes, stops and reports.
 - **Logging and audit:** commits with a body; the failing run of each new test and the Self-check in its report; the detail file in `.work/<change>/`; what it could not verify.
 - **Change review triggers:** `______` (project)
@@ -156,12 +157,12 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** verifies a finished change once: the full run of every check, proof that each acceptance criterion and each hard rule has a test, and flaky-test checks. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** routine class for the runs, build class for checking the tests against the spec and the testing rules.
-  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **Fixes nothing, changes no file:** **instruction only** (B11).
   - **Every command comes from the project's `CLAUDE.md`; stays in the brief's folder:** **instruction only** (B10).
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** a failed check goes to the Coordinator, who routes it to the Lead Developer's fix plan. After two failed or poor routine runs the task goes one class up ("routine fallback").
 - **Logging and audit:** the verification report in `.work/<change>/`, with the number of test files that ran against the number asked for, and the escapes it names; the report.
 - **Change review triggers:** `______` (project)
@@ -173,12 +174,12 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** places work on the roadmap, shapes it into features and stories, writes the spec with the person, and checks that an item is ready to build.
 - **Approved systems and tools:**
   - **Model:** judgement class for roadmap, stories and spec; build class for applying a spec to the backlog; routine class for the readiness check and document links.
-  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/specs/`, the backlog.
   - **No design, no code:** **instruction only**.
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** an open question stays open for the person; it never fills a gap with a default. It stops and reports when its task or class does not match its table.
 - **Logging and audit:** the spec and the backlog in git; the report.
 - **Change review triggers:** `______` (project)
@@ -190,12 +191,12 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** maps the user journey, designs screens and states, writes the copy, owns the look of the design system, and reviews changes that build a new screen or message state.
 - **Approved systems and tools:**
   - **Model:** judgement class for journey, screens, copy, the design system and reviews; build class for the write-up; routine class for the design index.
-  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** the UX part of the design document, the design index.
   - **A review is reading only; finders fix nothing:** **instruction only** (B11).
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** gives the person options to choose from. Layouts, new states and behaviour need the person's approval; a wording-only change does not. Review findings go to the Coordinator.
 - **Logging and audit:** the design document in git; the review in `.work/<change>/`; the report.
 - **Change review triggers:** `______` (project)
@@ -207,13 +208,13 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** the threat check at the plan stage of a change with an S-High task, a security review of a surface no security rule covers, an active probe of the built change, the review of the deploy checklist, and a dependency audit with a scan for committed secrets. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** judgement class, except routine class for the audit and the scan.
-  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** section 7 of the design document, `docs/threat-checks.md`, findings in `.work/<change>/`.
   - **A review is reading only; finders fix nothing:** **instruction only** (B11).
   - **"Never print, copy or commit a secret you find. Report its file and line":** **instruction only**. The scan for secrets reads files that B1 blocks only in part.
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** findings go to the Coordinator, then to the Lead Developer's fix plan. After a fix it confirms its own High or Critical finding is closed.
 - **Logging and audit:** the threat check in git; probe results with the exact input in `.work/<change>/`; the report.
 - **Change review triggers:** `______` (project)
@@ -225,13 +226,13 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** runs the local environment, branches and worktrees, cleans up test resources, pushes and opens pull requests, merges a reviewed change that has a conflict, and later runs the deploys from the Architect's checklist.
 - **Approved systems and tools:**
   - **Model:** routine class for the environment, branches and clean-up; build class for push, pull request, a merge with a conflict and deploys.
-  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project). Of all the personas it uses the code host most.
 - **Access boundaries:**
   - **"Never without the person's explicit yes: a command that deletes data or volumes, a force-push, a merge into the main branch, a production deploy":** **Enforced in part**, for what B6 covers, otherwise **instruction only** (B8, B9).
   - **"Never look for another command that does the same":** **instruction only**.
   - **"No production credentials in your environment" (DLV-09):** **instruction only**.
-  - B1 to B18 apply. B12 and B13 matter most here.
+  - B1 to B19 apply. B12 and B13 matter most here.
 - **Escalation:** the person's yes each time for the actions above. After two failed or poor routine runs the task goes one class up.
 - **Logging and audit:** the pull request on the code host; commits; the report with links to what it opened.
 - **Change review triggers:** `______` (project)
@@ -243,12 +244,12 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** turns open decisions into plain questions with options and a recommendation, records the answers, writes the demo script, logs hand-check findings, and keeps the backlog statuses, the status report and the deferred-findings list current.
 - **Approved systems and tools:**
   - **Model:** judgement class for questions, the demo script and hand-check findings; build class for recording answers and the status report; routine class for statuses and the deferred list.
-  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** questions, answers as numbered decisions in the spec, the status report, backlog statuses, the deferred-findings list.
   - **"You prepare decisions. You never make one for the person, and you never accept work on their behalf":** **instruction only**.
-  - B1 to B18 apply.
+  - B1 to B19 apply.
 - **Escalation:** every decision goes to the person as a question. It stops and reports when its task or class does not match its table.
 - **Logging and audit:** the recorded answers and the backlog in git; the status report; the report.
 - **Change review triggers:** `______` (project)

@@ -83,5 +83,5 @@ A finding against a hard rule is at least High. Critical and High block; a Mediu
 - Stay in the folder the brief names.
 - The project's `CLAUDE.md`, guardrails and decision records win over a skill's generic advice.
 - Report in about 15 lines, with the detail in a file under `.work/<change>/`. End with `Status: <item>, <state now>; <what happens next>`.
-- When your task needs a tool you do not have, stop and report that to the Coordinator. Do not look for another way to do the same (agent-management, "Tools per persona").
+- When your task needs a tool you do not have, stop and report that to the Coordinator. Do not look for another way to do the same. A command that the project's `CLAUDE.md`, the plan or a checklist names for the task is not another way (agent-management, "Tools per persona").
 - Only the Coordinator writes `HANDOVER.md`.

@@ -117,7 +117,7 @@ A skill gives generic advice. The project decides.
 
 ## Tools per persona
 
-Each persona file limits the tools of its agent. The Architect's `tools` line lists what it may use. The other eight have a `disallowedTools` line, a denylist: it removes the tools no page tells that persona to use, and every other tool of the session is still inherited. All eight deny starting further agents, which is the Coordinator's job, and editing notebooks. All but the Developer and the Lead Developer also deny the web tools. When a task needs a tool its persona does not have, the agent stops and reports that to the Coordinator. It does not look for another way to do the same. `docs/agent-register.md` lists what each persona is denied.
+Each persona file limits the tools of its agent. The Architect's `tools` line lists what it may use. The other eight have a `disallowedTools` line, a denylist: it removes the tools no page tells that persona to use, and every other tool of the session is still inherited. All eight deny the tool that starts further agents (`Agent`), which is the Coordinator's job, and the notebook tool (`NotebookEdit`). All but the Developer and the Lead Developer also deny the two web tools (`WebFetch`, `WebSearch`). The limit holds for those named tools only. A shell and any inherited connector are not covered, so past the named tools the limit rests on instruction. When a task needs a tool its persona does not have, the agent stops and reports that to the Coordinator. It does not look for another way to do the same. A command that the project's `CLAUDE.md`, the plan or a checklist names for the task is not another way. `docs/agent-register.md` lists what each persona is denied, as boundary B19.
 
 ## Names when the packages are plugins
 
