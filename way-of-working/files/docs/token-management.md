@@ -17,6 +17,7 @@ The numbers every other file refers to. A project may change them here, and then
 | A command run in the foreground | up to about 10 minutes | Every persona |
 | Routine fallback | after 2 failed or poor runs | Coordinator |
 | The cap on review rounds (`docs/workflow.md`) | after 2 re-reviews of one task | Coordinator, Lead Developer |
+| A kind of problem comes back into the scope of a task's review (`docs/workflow.md`, "The review ledger") | after 2 escapes of that kind | Coordinator, Lead Developer, QA |
 
 These defaults suit a model with a very large context window. With a smaller window, scale the two token thresholds down in proportion, so that an agent hands over well before its window fills.
 
@@ -32,16 +33,16 @@ These defaults suit a model with a very large context window. With a smaller win
    - It runs on the build class while it coordinates building.
    - It hands over at its threshold or after about three rounds, whichever comes first.
 5. **A cheap survey before expensive planning.** A build-class agent first writes a survey file: sizes, line counts, where things are, what could be reused. The judgement-class planner works from that file and reads source by line range only.
-6. **Reviewers start from the diff** and open only what they need, by line range. They read the brief, not the whole plan. The reviews themselves stay on the judgement class.
+6. **Reviewers start from the diff** and open only what they need, by line range. They read the brief, not the whole plan. A task's review covers only what the plan names for the task (`docs/workflow.md`, "Keeping a review short"). The reviews themselves stay on the judgement class.
 7. **Point, do not paste.** A brief names the file and the heading. Nobody reads session transcripts or saved tool output to find something out.
 8. **A lean start for every agent.**
    - `CLAUDE.md` holds only what every session needs, and points to the rest.
    - Ask the guardrail script for the rules of the stage and area in hand (`node scripts/guardrails.mjs list --stage <stage> --area <PREFIX>`). Open a card only for its reasoning.
    - A persona file leaves out the tools that persona never uses. The project's settings switch off the skills, plugins and connectors the team does not use in this project.
    - Check against the current documentation what the tool can and cannot switch off before spending time on it, and write down what it cannot, so nobody tries again.
-9. **The smallest model class that does the task well** (`docs/agent-management.md`, "Model per task").
+9. **The smallest model class that does the task well** (`docs/agent-management.md`, "Model per task"). For building an S-High task that is the judgement class (`docs/workflow.md`, "Fewer findings at the first review").
 10. **Hard limits for automated runs.** A run that nobody watches sets a turn limit and a spending limit on the command line. Confirm the current flags with the tool's own help. These are the only real caps.
-11. **Fewer, larger checks.** Each task runs only its own tests. Mutations that hit different tests share one run. The full suites run once per change (`docs/workflow.md`, "Test runs").
+11. **Fewer, larger checks.** Each task runs only its own tests. A reviewer does not repeat the full gate, and a mutation runs only the suite or test project it concerns. Mutations that hit different tests share one run. The full gate runs once on each merged result, and QA's full run once per change (`docs/workflow.md`, "Test runs").
 12. **Measure it.** At the end of a change, the Coordinator reports the tokens used beside what the reviews found: findings, unique ones, escapes. A step that costs much and finds little is narrowed (`docs/workflow.md`, "The review ledger").
 
 ## Signs that something is wrong
@@ -51,6 +52,6 @@ These defaults suit a model with a very large context window. With a smaller win
 | The Coordinator's conversation grows fast | It reads plan sections or long reports itself | 4 |
 | A builder reaches its threshold in one block | The block is too large, or it reads whole files | 3, 7 |
 | Many short steps that only wait | Polling | 1 |
-| A review costs more than the build | The reviewer reads the plan and the code base, not the diff | 6 |
+| A review costs more than the build | The reviewer reads the plan and the code base, not the diff, hunts outside the task, or repeats the full gate | 6, 11 |
 | Planning costs more than building | No survey first | 5 |
 | A routine task fails twice | It needs judgement; move it up a class and change the table | 9 |

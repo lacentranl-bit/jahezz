@@ -55,6 +55,7 @@ The person's time goes to decisions, not to confirming what a rule already allow
 - starting a waiting review, a fix and its re-review, and each attempt of the fix ladder;
 - pushing a branch, opening a pull request, and merging a reviewed task into its feature branch;
 - moving a routine task one class up after two failed or poor runs;
+- bringing a kind of problem back into the scope of a task's review after two escapes of that kind (`docs/workflow.md`, "The review ledger");
 - starting the local environment for a run that needs it, and stopping it after;
 - choosing between two rules that disagree: the newer dated rule wins, the home of a rule wins over a summary of it, and the clash goes in the handover so the documents get fixed.
 

@@ -9,6 +9,7 @@ The Coordinator is the main session, the one the person talks to. It has no agen
 - classifies the change and picks the next work when a lane is free;
 - dispatches a persona for each task, with the task and the model class on the first lines of the brief;
 - waits for each agent to finish, and checks the result before accepting it;
+- runs the full gate once on each merged result before it is pushed, and pushes nothing red (`docs/workflow.md`, "Test runs");
 - routes results: review, UX, security and failed-check findings to the Lead Developer's fix plan; decisions to the person;
 - keeps the progress ledger in `.work/<change>/` and writes `HANDOVER.md`.
 
@@ -20,7 +21,7 @@ A persona does tasks of different difficulty, so the model is chosen per task. T
 
 | Model class | For |
 |---|---|
-| judgement | Design, plans, analysis, reviews, root causes, questions for the person |
+| judgement | Design, plans, analysis, reviews, root causes, building an S-High task, questions for the person |
 | build | Building from a plan, writing up, a merge with a conflict, a survey |
 | routine | Mechanical runs with a fixed checklist: the full pipeline run, status moves, audits |
 
@@ -38,6 +39,7 @@ A persona does tasks of different difficulty, so the model is chosen per task. T
 
 - Each persona file has a **task table** with the class for every task it may do.
 - A persona that finds its task missing from its table, or the class different, **stops and reports** without doing the task.
+- **An S-High task is built on the judgement class.** The Coordinator dispatches a Lead Developer to build it, and a fresh Lead Developer who did not build it to review it. Every other task is built by a Developer on the build class (`docs/workflow.md`, "Fewer findings at the first review").
 - **Routine fallback.** After two failed or poor routine runs, the same task goes to the same persona one class up, with the words "routine fallback" in the brief.
 - The Coordinator checks every routine result before accepting it.
 - The Coordinator itself runs on the build class while it coordinates building, and on the judgement class for refinement, plan questions and analysis. It checks its own model when a round starts and says so when it does not fit.
@@ -58,7 +60,9 @@ Report: about 15 lines, detail in .work/<change>/<persona>-<task>.md, status lin
 
 An agent starts with an empty context. Everything it needs is in the files the brief points to.
 
-A build brief's Read line also names the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines, "When a check fails", and "Building a guard" when the task builds or changes a check. It says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line." (`docs/workflow.md`, "Right first time".)
+A build brief's Read line also names the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines, its `Breakage list:` line when it has one, "When a check fails", and "Building a guard" when the task builds or changes a check. It says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line." (`docs/workflow.md`, "Right first time".)
+
+A review brief's Read line names the same lines of the task and its review class. They are the review's scope (`docs/workflow.md`, "Keeping a review short"). It also names each kind of problem that two escapes brought back into the scope (`docs/workflow.md`, "The review ledger").
 
 ## The report
 
@@ -72,10 +76,10 @@ A long conversation is expensive and loses the thread. An agent is replaced befo
 
 | Rule | Why |
 |---|---|
-| A fresh Developer for every block of a plan. Only a fix round goes back to the block's own builder | Each step re-reads the whole conversation |
+| A fresh Developer for every block of a plan, and a fresh Lead Developer for an S-High task. Only a fix round goes back to the block's own builder | Each step re-reads the whole conversation |
 | A builder that passes its threshold finishes its step, commits, pushes, stops and reports where it stopped. A fresh one takes the rest | The same |
 | A fresh reviewer for every task or small group of tasks. No reviewer is resumed across many | A reviewer judges only what is in the files |
-| Nobody reviews what they wrote: not a design, not a plan, not a fix | Independence |
+| Nobody reviews what they wrote: not a design, not a plan, not a task, not a fix | Independence |
 | A long-running judgement agent takes one area at a time and is replaced when it passes its threshold | Every brief stands on its own |
 | An agent that has reported is stopped when it still has runs of its own in the background | Leftover runs hold memory |
 
@@ -97,6 +101,7 @@ One lane is the default: one change at a time, in the project's checkout. A seco
 - Mutations and attacks on a guard build the project again and again, and two such reviewers at once can run the machine out of memory. So one mutation-heavy reviewer runs at a time on the machine, whatever the lanes. Its builds run one at a time, in the foreground, with the build tool's long-lived worker processes off (reused nodes, daemons, build servers), and leftover ones are stopped between batches once no build runs. The project names the flags and commands in its `CLAUDE.md`.
 - A resource both lanes use (a test database, containers, a port, a heavy suite) is taken through one lock. The project provides the lock and names it in `CLAUDE.md`.
 - Before starting an agent or a lane, the Coordinator checks the machine has the free capacity the project's `CLAUDE.md` asks for. When it does not, the piece is queued.
+- Builds take turns on a small machine, between lanes as well. Before a build, the agent in each lane checks the machine has the free memory the project's `CLAUDE.md` asks for. When it does not, the build waits.
 - A lane has at most one task waiting for review. The review a lane waits for is that lane's first dispatch of the next round.
 - Shared documents (the backlog, ledgers, coverage tables) are changed in one separate change after a merge, not inside each task's change, so parallel changes do not conflict.
 

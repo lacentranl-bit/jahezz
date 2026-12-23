@@ -10,7 +10,7 @@ It names no product, no technology and no operating system. Every command comes 
 
 | Path under `files/` | What |
 |---|---|
-| `docs/workflow.md` | Change classes, the ten stages, right first time (the plan's three lines per task, the brief, the self-check, building a guard), review classes and the realistic bar, the fix ladder and the cap on review rounds, test runs |
+| `docs/workflow.md` | Change classes, the ten stages, right first time (the plan's lines per task, the brief, the self-check, building a guard, keeping a review short, fewer findings at the first review), review classes and the realistic bar, the fix ladder and the cap on review rounds, test runs |
 | `docs/agent-management.md` | The Coordinator, model per task, the brief, the report, fresh agents, parallel work, skills, changes to the shared packages |
 | `docs/session-management.md` | Exit points, the handover, starting a session, what needs the person, unattended runs |
 | `docs/token-management.md` | The thresholds in one table, twelve token rules, signs that something is wrong |
@@ -26,7 +26,7 @@ Outside `files/`, for use as a Claude Code plugin and for installing: `.claude-p
 | Persona | Kind | One job |
 |---|---|---|
 | `architect` | Core | Designs before code, owns constraints and decision records. Reads the decision guide entry before choosing a pattern or component, and says when it relies on course material or an own proposal |
-| `lead-developer` | Core | Plans, analyses, reviews, writes fix plans, makes rulings |
+| `lead-developer` | Core | Plans, analyses, reviews, writes fix plans, makes rulings, builds the S-High tasks |
 | `developer` | Core | Builds test-first, one task at a time |
 | `qa` | Core | Verifies once at the end; finds, fixes nothing |
 | `business-analyst` | Optional | Shapes work into specs and stories |
