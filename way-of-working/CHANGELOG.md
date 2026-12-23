@@ -1,5 +1,25 @@
 # Changelog: way of working
 
+## 0.9.0 (2026-12-23)
+
+A tool limit for each persona. Until now only the Architect had a `tools` line. The other eight inherited every tool of the session: the web tools, the tool that starts further agents, notebook editing, and every connector and plugin of the user's account. An agent should have only the tools its job needs (OWASP LLM06:2025, "Minimize extensions"), and `docs/token-management.md`, rule 8, already says a persona file leaves out the tools that persona never uses.
+
+- Eight persona files gain a `disallowedTools` line, a denylist. A tool is denied only when no page of the package tells that persona to use it. Every other tool of the session is still inherited.
+- All eight deny `Agent` and `NotebookEdit`. Only the Coordinator starts agents, and no page mentions notebooks.
+- The Business Analyst, the UX Designer, QA, the Security Specialist, release and operations, and the product owner's assistant also deny `WebFetch` and `WebSearch`. The Developer and the Lead Developer keep them: `docs/workflow.md` tells a builder to look things up ("Look it up") and to attack a guard with the first web answers ("Building a guard", line 6).
+- No persona denies a shell, `Skill`, the file tools or the tool an agent reports with.
+- The Architect's `tools` line is unchanged.
+- Every persona file gains one rule: when a task needs a tool the agent does not have, it stops and reports that to the Coordinator, and does not look for another way. `docs/agent-management.md` has a short section, "Tools per persona", that says the same.
+- `docs/agent-register.md`: each persona's tools field says what is denied and that the rest is still inherited. The rows for the web and for connectors say what the package now does.
+
+For a project that updates: the persona files change with the update, also as a plugin. `docs/agent-register.md` is project-owned, so a sync does not overwrite it: carry the new tools fields over by hand. A project that needs a denied tool for a persona, for example a skill that starts agents of its own, or notebooks in the product, copies that persona file into `.claude/agents/` and changes the line there.
+
+For the owner, decided here and not settled by the sources:
+
+- A denylist and not an allowlist. The package cannot name a project's servers or skills, and an allowlist would take them away. A denylist lets a new tool through until someone lists it.
+- The Security Specialist and release and operations lose the web tools, because no page tells them to use them. A dependency audit or a health check that needs a web page would need the tools back.
+- Account connectors are not listed. They are better switched off in the project's settings.
+
 ## 0.8.0 (2026-12-23)
 
 An agent register. A real project wrote one page that lists, for each agent, eight fields: named owner, purpose, approved systems and tools, access boundaries, escalation, logging and audit, change review triggers, and retirement criteria. This release ships that page in general form, so every project starts with it.

@@ -115,6 +115,10 @@ A skill gives generic advice. The project decides.
 - The project's `CLAUDE.md`, guardrails, decision records and approved designs win over a skill's generic advice.
 - When a skill starts extra agents of its own, it is used once per change at most, and the project says where.
 
+## Tools per persona
+
+Each persona file limits the tools of its agent. The Architect's `tools` line lists what it may use. The other eight have a `disallowedTools` line, a denylist: it removes the tools no page tells that persona to use, and every other tool of the session is still inherited. All eight deny starting further agents, which is the Coordinator's job, and editing notebooks. All but the Developer and the Lead Developer also deny the web tools. When a task needs a tool its persona does not have, the agent stops and reports that to the Coordinator. It does not look for another way to do the same. `docs/agent-register.md` lists what each persona is denied.
+
 ## Names when the packages are plugins
 
 A project can hold local copies of the personas and commands, or get them from Claude Code plugins. The files are the same. Only the names carry the package name in front:

@@ -38,9 +38,9 @@ What is the same for every entry. An entry repeats only what is special to it.
 | The shell and git | The package assumes git. Every other command comes from the project's `CLAUDE.md` | Which tools the shell may run `______` |
 | The code host | Pushing a branch and opening a pull request are done without asking. A merge into the main branch is asked first (`docs/session-management.md`) | Which host, which account or token the agents use, and what that token can reach `______` |
 | Documentation lookup | A builder confirms a library's behaviour in its documentation before relying on it (`docs/workflow.md`) | Which lookup tools or servers are approved `______` |
-| The web | The package says nothing | Whether agents may fetch pages or search, and where `______` |
+| The web | A builder attacks a guard with the first web answers for "disable warning X" (`docs/workflow.md`, "Building a guard"). Only the Developer and the Lead Developer keep the web tools. The other persona files deny them, and the Architect's `tools` line leaves them out | Whether agents may fetch pages or search, and where `______` |
 | Skills | The project lists which skills each persona loads, and every brief repeats them (`docs/agent-management.md`, "Skills") | The list `______` |
-| Connectors and plugins of the account | The package approves none | Which are allowed in this project, and how the others are turned off `______` |
+| Connectors and plugins of the account | The package approves none. The persona files deny none of them, because the package cannot know which servers a project uses, so every persona but the Architect still inherits them. Switch off the unused ones in the project's settings (`docs/token-management.md`, rule 8) | Which are allowed in this project, and how the others are turned off `______` |
 
 ## Shared: access boundaries
 
@@ -102,7 +102,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** designs a significant change before any code, owns the constraints and the decision records, analyses a plan that crosses modules, reviews A-High work, and writes the deploy checklist and rollback plan. It produces design documents and decision records, not code.
 - **Approved systems and tools:**
   - **Model:** judgement class for every task.
-  - **Tools:** `Read, Grep, Glob, Write, Edit, Bash`. It is the only persona with a `tools` line. The line names no web tool, no `Skill` tool and no tool from a server.
+  - **Tools:** `Read, Grep, Glob, Write, Edit, Bash`. It is the only persona with a `tools` line, a list of what it may use. The line names no web tool, no `Skill` tool, no `Agent` tool, no `NotebookEdit` and no tool from a server.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage.
@@ -120,7 +120,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** writes the build plan inside the design, analyses plans, reviews every task and the whole change, writes fix plans, makes rulings, builds the S-High tasks, and takes the second and third attempts of the fix ladder.
 - **Approved systems and tools:**
   - **Model:** judgement class for every task.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill`, the web tools and the account's connectors among them. It keeps the web tools because the pages tell it to look things up and to attack a guard with the first web answers (`docs/workflow.md`, "Look it up" and "Building a guard").
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/plans/`, review reports and fix plans in `.work/<change>/`, the code and tests of an S-High task, and fix code on the ladder's later attempts.
@@ -138,7 +138,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** builds one task, or one block of tasks, of an approved plan test-first, writes the tests, and builds the fixes from a fix plan.
 - **Approved systems and tools:**
   - **Model:** build class for every task.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill`, the web tools and the account's connectors among them. It keeps the web tools because the pages tell it to look things up and to attack a guard with the first web answers (`docs/workflow.md`, "Look it up" and "Building a guard").
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** code and tests in the folder the brief names: **instruction only** (B10).
@@ -156,7 +156,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** verifies a finished change once: the full run of every check, proof that each acceptance criterion and each hard rule has a test, and flaky-test checks. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** routine class for the runs, build class for checking the tests against the spec and the testing rules.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **Fixes nothing, changes no file:** **instruction only** (B11).
@@ -173,7 +173,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** places work on the roadmap, shapes it into features and stories, writes the spec with the person, and checks that an item is ready to build.
 - **Approved systems and tools:**
   - **Model:** judgement class for roadmap, stories and spec; build class for applying a spec to the backlog; routine class for the readiness check and document links.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** `docs/specs/`, the backlog.
@@ -190,7 +190,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** maps the user journey, designs screens and states, writes the copy, owns the look of the design system, and reviews changes that build a new screen or message state.
 - **Approved systems and tools:**
   - **Model:** judgement class for journey, screens, copy, the design system and reviews; build class for the write-up; routine class for the design index.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** the UX part of the design document, the design index.
@@ -207,7 +207,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** the threat check at the plan stage of a change with an S-High task, a security review of a surface no security rule covers, an active probe of the built change, the review of the deploy checklist, and a dependency audit with a scan for committed secrets. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** judgement class, except routine class for the audit and the scan.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** section 7 of the design document, `docs/threat-checks.md`, findings in `.work/<change>/`.
@@ -225,7 +225,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** runs the local environment, branches and worktrees, cleans up test resources, pushes and opens pull requests, merges a reviewed change that has a conflict, and later runs the deploys from the Architect's checklist.
 - **Approved systems and tools:**
   - **Model:** routine class for the environment, branches and clean-up; build class for push, pull request, a merge with a conflict and deploys.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
   - **Skills and other systems:** `______` (project). Of all the personas it uses the code host most.
 - **Access boundaries:**
   - **"Never without the person's explicit yes: a command that deletes data or volumes, a force-push, a merge into the main branch, a production deploy":** **Enforced in part**, for what B6 covers, otherwise **instruction only** (B8, B9).
@@ -243,7 +243,7 @@ The model classes and tools below are read from the persona files of the package
 - **Purpose:** turns open decisions into plain questions with options and a recommendation, records the answers, writes the demo script, logs hand-check findings, and keeps the backlog statuses, the status report and the deferred-findings list current.
 - **Approved systems and tools:**
   - **Model:** judgement class for questions, the demo script and hand-check findings; build class for recording answers and the status report; routine class for statuses and the deferred list.
-  - **Tools:** no `tools` line, so every tool of the session.
+  - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
   - **May write:** questions, answers as numbered decisions in the spec, the status report, backlog statuses, the deferred-findings list.
