@@ -4,7 +4,7 @@
 
 Follows guardrails 0.14.0, which widens the guard.
 
-- `docs/agent-register.md`: the access boundaries B1 to B7 say what the guard now covers: both shells, more file tools, reads of secrets, git with its own options, a failing guard that blocks. The page is project-owned, so a project that installed it already compares its copy with the package's by hand.
+- `docs/agent-register.md`: the access boundaries B1 to B7 say what the guard and the permission rules now cover: both shells, `NotebookEdit`, git with its own options, the header of an accepted decision record, a failing or hung guard that blocks, and reads of secrets through deny rules on any path. B7 is marked enforced in part, as its rule does not see every form of a push. Boundary B19 is unchanged. The page is project-owned, so a project that installed it already compares its copy with the package's by hand.
 - The shared installer, with `--update`, replaces the guard's entry in `.claude/settings.json` from an earlier version instead of adding a second one. The same file is in both packages.
 
 ## 0.9.0 (2026-12-23)

@@ -8,12 +8,17 @@
     "**/*.key",
     "**/*.pfx",
     "**/id_rsa*",
-    "**/credentials.json"
+    "**/credentials.json",
+    "**/id_ed25519*",
+    "**/.aws/credentials"
   ],
   "secretPathsAllow": [
     "**/.env.example",
     "**/.env.sample",
-    "**/.env.template"
+    "**/.env.template",
+    "**/.env*.example",
+    "**/.env*.sample",
+    "**/.env*.template"
   ],
   "protectedPaths": [
     "docs/guardrails/??-*.md",
@@ -32,7 +37,7 @@
   },
   "bashDeny": [
     {
-      "pattern": "{git}\\s+push\\b[^;&|]*\\s(--force(-with-lease(=[^\\s;&|]*)?)?|--mirror|-[a-zA-Z]*f[a-zA-Z]*)(?=\\s|$)",
+      "pattern": "{git}\\s+push\\b[^;&|]*\\s(--force(-with-lease(=[^\\s;&|]*)?)?|--mirror|-[a-zA-Z]*f[a-zA-Z]*)(?=[\\s;&|)]|$)",
       "rule": "DLV-04",
       "message": "Force push rewrites shared history. Use a new commit, or ask a person to run it."
     },
@@ -52,9 +57,10 @@
       "message": "Checks are not skipped. Fix the failing check, or record an exception with /decision."
     },
     {
-      "pattern": "{git}\\s+commit\\b[^;&|]*\\s-[a-zA-Z]*n[a-zA-Z]*(?=\\s|$)",
+      "pattern": "{git}\\s+commit\\b[^;&|\\n]*\\s-[a-zA-Z]*n[a-zA-Z]*(?=[\\s;&|)]|$)",
       "rule": "DLV-01",
-      "message": "git commit -n skips the checks. Fix the failing check, or record an exception with /decision."
+      "message": "git commit -n skips the checks. Fix the failing check, or record an exception with /decision.",
+      "ignoreMessages": true
     },
     {
       "pattern": "\\bgit(?:\\.exe)?\\s[^;&|]*-c\\s*['\"]?core\\.hookspath=|\\bgit(?:\\.exe)?\\s[^;&|]*\\bconfig\\b[^;&|]*\\score\\.hookspath\\s+['\"]?[^\\s;&|'\"-]",
@@ -67,7 +73,7 @@
       "message": "Recursive delete of the root, home or project folder needs a person."
     },
     {
-      "pattern": "(^|[\\s;&|(])(Remove-Item|ri|rm|rmdir|rd|del|erase)(?=\\s)(?=[^;&|]*\\s(-r[a-z]*|/s)(?=[\\s:]|$))[^;&|]*\\s['\"]?(\\.|\\.\\.|\\*|~|~[/\\\\]\\*?|\\$HOME|\\$HOME[/\\\\]\\*?|\\$env:USERPROFILE|\\$env:HOMEDRIVE|\\$PWD|[/\\\\]|[/\\\\]\\*|\\.[/\\\\]|\\.[/\\\\]\\*|[a-z]:|[a-z]:[/\\\\]|[a-z]:[/\\\\]\\*)['\"]?(?=\\s|$)",
+      "pattern": "(?:^|[;&|({\\n]|\\bcmd(?:\\.exe)?[ \\t]+/[ck])[ \\t]*(?:Remove-Item|ri|rm|rmdir|rd|del|erase)(?=[ \\t])(?=[^;&|\\n]*[ \\t](?:-r[a-z]*|/s)(?=[ \\t:;&|)]|\\n|$))[^;&|\\n]*[ \\t]['\"]?(?:\\.|\\.\\.|\\*|~(?:[/\\\\]\\*?)?|\\$\\{?HOME\\}?(?:[/\\\\]\\*?)?|\\$env:USERPROFILE(?:[/\\\\]\\*?)?|\\$env:HOMEDRIVE(?:[/\\\\]\\*?)?|\\$\\{?PWD\\}?(?:[/\\\\]\\*?)?|[/\\\\]\\*?|\\.[/\\\\]\\*?|[a-z]:(?:[/\\\\]\\*?)?)['\"]?(?=[ \\t;&|)]|\\n|$)",
       "rule": "DLV-09",
       "message": "Recursive delete of the root, home or project folder needs a person."
     },

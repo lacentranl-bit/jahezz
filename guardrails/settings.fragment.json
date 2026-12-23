@@ -6,22 +6,25 @@
       "Read(./secrets/**)",
       "Read(//**/.env)",
       "Read(.env.*)",
-      "Read(//**/secrets/**)",
       "Read(//**/*.pem)",
       "Read(//**/*.key)",
       "Read(//**/*.pfx)",
       "Read(//**/id_rsa*)",
-      "Read(//**/credentials.json)"
+      "Read(//**/id_ed25519*)",
+      "Read(//**/credentials.json)",
+      "Read(//**/.aws/credentials)",
+      "Read(!.env*.example)",
+      "Read(!.env*.sample)",
+      "Read(!.env*.template)"
     ],
     "ask": [
-      "Bash(git push *)",
-      "PowerShell(git push *)"
+      "Bash(git push *)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|Read|Grep",
+        "matcher": "Bash|PowerShell|Edit|Write|NotebookEdit",
         "hooks": [
           {
             "type": "command",
@@ -29,6 +32,7 @@
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs"
             ],
+            "timeout": 10,
             "onFailure": "block"
           }
         ]

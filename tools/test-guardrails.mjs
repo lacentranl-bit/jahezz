@@ -301,8 +301,8 @@ function expectCommand(dir, command, status) {
   }
 }
 
-test('the guard is registered for both shells, every file tool and reads, and blocks when it fails', () => {
-  const wanted = ['Bash', 'PowerShell', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit', 'Read', 'Grep'];
+test('the guard is registered for both shells and the file tools, blocks when it fails, and has a short timeout', () => {
+  const wanted = ['Bash', 'PowerShell', 'Edit', 'Write', 'NotebookEdit'];
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'hooks', 'hooks.json'), 'utf8'));
   const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'settings.fragment.json'), 'utf8'));
   for (const [name, config] of [['hooks.json', plugin], ['settings.fragment.json', fragment]]) {
@@ -310,6 +310,8 @@ test('the guard is registered for both shells, every file tool and reads, and bl
     assert.equal(groups.length, 1, `${name}: one guard entry`);
     const tools = groups[0].matcher.split('|');
     for (const tool of wanted) assert.ok(tools.includes(tool), `${name}: the matcher names ${tool}`);
+    assert.deepEqual([...tools].sort(), [...wanted].sort(), `${name}: the matcher names these tools and no others`);
+    for (const h of groups[0].hooks) assert.ok(h.timeout > 0 && h.timeout <= 15, `${name}: a hung guard is stopped within seconds`);
     assert.match(groups[0].matcher, /^[A-Za-z|]+$/, `${name}: the matcher is a list of exact names`);
     for (const h of groups[0].hooks) assert.equal(h.onFailure, 'block', `${name}: a failing guard blocks the call`);
   }
@@ -365,6 +367,25 @@ test('git commit -n and a git option that points the hooks elsewhere skip the ch
   expectCommand(dir, 'git -C C:/work/app commit -am "x" -n', 2);
   expectCommand(dir, 'git -c core.hooksPath=/dev/null commit -m "x"', 2);
   expectCommand(dir, 'git -c core.hookspath=nul -C C:/work/app push origin feature/x', 2);
+  expectCommand(dir, 'git config core.hooksPath /dev/null', 2);
+  expectCommand(dir, 'git -C C:/work/app config --local core.hooksPath .nohooks', 2);
+  expectCommand(dir, 'git rebase --no-verify main', 2);
+  expectCommand(dir, 'git -C C:/work/app rebase -i --no-verify main', 2);
+});
+
+test('the words of a commit message are not read as flags', () => {
+  const dir = project();
+  for (const command of [
+    'git commit -m "Support the -n and -name options"',
+    "git commit -m 'Add an -only switch, and -nn'",
+    'git -C C:/work/app commit -am "Explain -n in the README"',
+    'git commit --message="Document -none"',
+    "git commit -F - <<'EOF'\nAdd the -n switch\n\nAlso -name.\nEOF",
+    "git commit -m \"$(cat <<'EOF'\nUse -n here\nEOF\n)\"",
+    "git commit -m @'\nAdd -n to the script\n'@",
+  ]) expectCommand(dir, command, 0);
+  expectCommand(dir, 'git commit -m "Add -n" -n', 2);
+  expectCommand(dir, "git commit -n -F - <<'EOF'\nmessage\nEOF", 2);
 });
 
 test('every form of force push is blocked on every branch, and deleting the main branch is blocked', () => {
@@ -406,7 +427,32 @@ test('PowerShell forms of a recursive delete of the root, home or current folder
     'Remove-Item -Recurse -Force ./node_modules',
     'Remove-Item .\\notes.txt',
     'Remove-Item -Force .\\build\\out.log',
+    'git rm -r --cached .',
+    'git -C C:/work/app rm -r --cached .',
+    'Remove-Item .\\old.txt\nGet-ChildItem -Recurse\nSet-Location .',
+    'rm notes.txt\nls -R .',
+    'echo rd -r .',
   ]) expectCommand(dir, command, 0);
+});
+
+test('a recursive delete of home or the current folder with a trailing wildcard or braces is blocked', () => {
+  const dir = project();
+  for (const command of [
+    'rm -r -f $HOME/*',
+    'rm -r -f "${HOME}"',
+    'Remove-Item -Recurse -Force ${HOME}',
+    'Remove-Item -Recurse -Force "$HOME\\*"',
+    'Remove-Item -Recurse -Force ~\\*',
+    'Remove-Item -Recurse -Force $env:USERPROFILE\\*',
+    'Remove-Item -Recurse -Force $PWD\\*',
+  ]) expectCommand(dir, command, 2);
+});
+
+test('a force flag directly followed by a separator is blocked', () => {
+  const dir = project();
+  for (const command of ['git push -f;', 'git push --force&& echo done', 'git push origin feature/x --force|tee log.txt', 'git push --force-with-lease)']) {
+    expectCommand(dir, command, 2);
+  }
 });
 
 test('the guard blocks when it cannot read its input or its configuration', () => {
@@ -419,28 +465,39 @@ test('the guard blocks when it cannot read its input or its configuration', () =
   assert.equal(noConfig.status, 2, noConfig.stderr);
 });
 
-test('reading a secret file is blocked anywhere, and an example file is not', () => {
+test('reads are left to the permission rules, and the guard does not check them', () => {
   const dir = project();
-  for (const file of ['.env', 'api/.env', 'api/.env.local', 'secrets/db.txt', 'deploy/keys/server.pem', 'certs/site.key', 'C:/elsewhere/.env', '../other/.env.production']) {
-    const result = guard(dir, 'Read', { file_path: file });
-    assert.equal(result.status, 2, `Read ${file}\n${result.stderr}`);
+  for (const [tool, input] of [['Read', { file_path: '.env' }], ['Grep', { pattern: 'KEY', path: '.env' }]]) {
+    assert.equal(guard(dir, tool, input).status, 0, `${tool} is not the guard's to check`);
   }
-  assert.equal(guard(dir, 'Grep', { pattern: 'KEY', path: 'api/.env' }).status, 2);
-  for (const file of ['.env.example', 'api/.env.sample', 'src/environment.ts', 'docs/secrets-handling.md']) {
-    const result = guard(dir, 'Read', { file_path: file });
-    assert.equal(result.status, 0, `Read ${file}\n${result.stderr}`);
+});
+
+test('writing an example env file passes, whatever its middle part, and the key files of common tools are guarded', () => {
+  const dir = project();
+  for (const file of ['api/.env.local.example', '.env.production.sample', 'config/.env.dev.template', '.env.example']) {
+    const result = guard(dir, 'Write', { file_path: path.join(dir, file), content: 'KEY=' });
+    assert.equal(result.status, 0, `${file}\n${result.stderr}`);
   }
-  assert.equal(guard(dir, 'Grep', { pattern: 'x', path: 'src' }).status, 0);
-  assert.equal(guard(dir, 'Grep', { pattern: 'x' }).status, 0);
+  for (const file of ['api/.env.local', '.env.example.local', 'home/.ssh/id_ed25519', 'home/.aws/credentials']) {
+    const result = guard(dir, 'Write', { file_path: path.join(dir, file), content: 'x' });
+    assert.equal(result.status, 2, `${file}\n${result.stderr}`);
+  }
 });
 
 test('the permission rules deny reading secret files on any path', () => {
   const deny = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'settings.fragment.json'), 'utf8')).permissions.deny;
-  for (const rule of ['Read(./.env)', 'Read(./.env.*)', 'Read(./secrets/**)', 'Read(//**/.env)', 'Read(.env.*)', 'Read(//**/secrets/**)', 'Read(//**/*.pem)', 'Read(//**/*.key)', 'Read(//**/*.pfx)', 'Read(//**/id_rsa*)', 'Read(//**/credentials.json)']) {
+  for (const rule of ['Read(./.env)', 'Read(./.env.*)', 'Read(./secrets/**)', 'Read(//**/.env)', 'Read(.env.*)', 'Read(//**/*.pem)', 'Read(//**/*.key)', 'Read(//**/*.pfx)', 'Read(//**/id_rsa*)', 'Read(//**/id_ed25519*)', 'Read(//**/credentials.json)', 'Read(//**/.aws/credentials)']) {
     assert.ok(deny.includes(rule), `deny has ${rule}`);
   }
-  // No carve-out: Read(./.env.*) always blocked .env.example too, and a carve-out would loosen it.
-  assert.ok(!deny.some((rule) => rule.startsWith('Read(!')), 'no rule carves an example file out');
+  // A folder named secrets deep in the source is not the secrets folder of SEC-01.
+  assert.ok(!deny.some((rule) => /\*\*\/secrets/i.test(rule)), 'no rule for a secrets folder at any depth');
+  // Example env files are carved out, after every .env.* rule they carve from (a carve-out reaches only rules before it).
+  const at = (rule) => deny.indexOf(rule);
+  for (const example of ['Read(!.env*.example)', 'Read(!.env*.sample)', 'Read(!.env*.template)']) {
+    assert.ok(at(example) > at('Read(.env.*)') && at(example) > at('Read(./.env.*)'), `${example} follows the .env.* rules`);
+  }
+  const ask = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'settings.fragment.json'), 'utf8')).permissions.ask;
+  assert.deepEqual(ask, ['Bash(git push *)'], 'the ask list is as before');
 });
 
 test('setting a decision record to Accepted is blocked whatever the size of the edit', () => {
@@ -469,10 +526,47 @@ test('an edit of an accepted record that leaves the status alone passes', () => 
   const file = path.join(dir, 'docs', 'decisions', '0002-test.md');
   const result = guard(dir, 'Edit', { file_path: file, old_string: '# 0002 Test', new_string: '# 0002 Test, with a clearer title' });
   assert.equal(result.status, 0, result.stderr);
-  // Text that writes the Accepted line itself stays blocked, as in earlier versions, also when the record was accepted already.
-  // So a rewrite of the header, such as its Allows line, still needs a person.
-  const rewrite = guard(dir, 'Write', { file_path: file, content: fs.readFileSync(file, 'utf8') + '\nA note.\n' });
-  assert.equal(rewrite.status, 2, rewrite.stderr);
+  const body = guard(dir, 'Write', { file_path: file, content: fs.readFileSync(file, 'utf8') + '\nA note.\n' });
+  // A Write that holds the Accepted line stays blocked, as in earlier versions, even when the header does not change.
+  assert.equal(body.status, 2, body.stderr);
+});
+
+test('an accepted record is not edited in its header: any header line, by any file tool', () => {
+  const dir = project();
+  record(dir, '0002', {});
+  const file = path.join(dir, 'docs', 'decisions', '0002-test.md');
+  fs.appendFileSync(file, '\n## Context\n\nWhy it was needed.\n\n- A list item: in the body\n');
+  const text = fs.readFileSync(file, 'utf8');
+  for (const [tool, input] of [
+    ['Edit', { file_path: file, old_string: '- Allows: none', new_string: '- Allows: kafka' }],
+    ['Edit', { file_path: file, old_string: 'none\n- Component', new_string: 'kafka\n- Component' }],
+    ['Edit', { file_path: file, old_string: 'Accepted', new_string: 'Superseded' }],
+    ['Edit', { file_path: file, old_string: '- Amends: none', new_string: '- Amends: none\n- Allows: redis' }],
+    ['MultiEdit', { file_path: file, edits: [{ old_string: '- Expires: none', new_string: '- Expires: 2099-01-01' }] }],
+  ]) {
+    const result = guard(dir, tool, input);
+    assert.equal(result.status, 2, `${tool} ${JSON.stringify(input)}\n${result.stderr}`);
+  }
+  for (const input of [
+    { file_path: file, old_string: 'Why it was needed.', new_string: 'Why it was needed, with the measurement.' },
+    { file_path: file, old_string: '- A list item: in the body', new_string: '- A list item: in the body, reworded' },
+  ]) {
+    const result = guard(dir, 'Edit', input);
+    assert.equal(result.status, 0, `${JSON.stringify(input)}\n${result.stderr}`);
+  }
+  // A record that is only proposed is still the agent's to edit.
+  record(dir, '0003', { Status: 'Proposed' });
+  const proposed = path.join(dir, 'docs', 'decisions', '0003-test.md');
+  assert.equal(guard(dir, 'Edit', { file_path: proposed, old_string: '- Allows: none', new_string: '- Allows: kafka' }).status, 0);
+  assert.equal(text, fs.readFileSync(file, 'utf8'));
+});
+
+test('a NotebookEdit whose new source writes an Accepted line on a decision record is blocked', () => {
+  const dir = project();
+  record(dir, '0002', { Status: 'Proposed' });
+  const file = path.join(dir, 'docs', 'decisions', '0002-test.md');
+  const result = guard(dir, 'NotebookEdit', { notebook_path: file, new_source: '- Status: Accepted' });
+  assert.equal(result.status, 2, result.stderr);
 });
 
 test('an update replaces the guard entry of an earlier local install instead of adding a second one', () => {

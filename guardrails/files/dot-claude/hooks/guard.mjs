@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Pre-tool guard for Claude Code. Runs before shell commands (Bash, PowerShell), file edits
-// (Edit, Write, MultiEdit, NotebookEdit) and file reads (Read, Grep).
+// Pre-tool guard for Claude Code. Runs before shell commands (Bash, PowerShell) and file edits
+// (Edit, Write, NotebookEdit). Reads of secrets are stopped by the deny rules in the settings, not here.
 // Exit 2 blocks the call and shows the reason to the agent. Exit 0 lets it through.
 // When the guard itself fails it blocks as well: a guard that cannot check lets nothing through.
 // What it blocks is configured in guard-config.json, next to this file.
@@ -128,14 +128,14 @@ function afterWrite(tool, ti, before) {
   return text;
 }
 
-function checkSecretRead(input, config) {
-  const ti = input.tool_input || {};
-  const filePath = input.tool_name === 'Grep' ? ti.path : ti.file_path;
-  if (!filePath) return;
-  const rel = toRelative(filePath, input.cwd);
-  if (matchesAny(rel, config.secretPaths) && !matchesAny(rel, config.secretPathsAllow)) {
-    block('SEC-01', `${rel} is a secret location. The agent does not read secrets; a person sets them in the environment or the secret store.`);
-  }
+// The header of a decision record: its "- Key: value" lines above the first "## " heading.
+function header(text) {
+  const top = text.split(/^## /m)[0];
+  return top
+    .split('\n')
+    .filter((line) => /^- [A-Za-z][\w -]*:/.test(line))
+    .map((line) => line.trim())
+    .join('\n');
 }
 
 function checkFileWrite(input, config) {
@@ -179,6 +179,10 @@ function checkFileWrite(input, config) {
     if (STATUS_ACCEPTED.test(written) || (STATUS_ACCEPTED.test(after) && !STATUS_ACCEPTED.test(before))) {
       block('GOV-05', 'Only a person accepts a decision record. Leave "- Status: Proposed" and ask the person to review it.');
     }
+    // An accepted record is not edited afterwards (docs/decisions/README.md). Its body may be, its header not.
+    if (STATUS_ACCEPTED.test(before) && header(before) !== header(after)) {
+      block('GOV-05', 'This record is accepted, and its header is changed only by a person. Propose a new record that supersedes or amends it.');
+    }
   }
 
   if (matchesAny(rel, config.manifestFiles)) {
@@ -191,12 +195,23 @@ function expand(pattern, parts) {
   return pattern.replace(/\{([a-zA-Z]+)\}/g, (whole, name) => (parts && name in parts ? parts[name] : whole));
 }
 
+// The command without the text of its messages: heredoc and here-string bodies, and the quoted
+// argument of -m or --message. Used by a pattern that sets "ignoreMessages", so that words in a
+// message are not read as flags.
+function withoutMessages(command) {
+  return command
+    .replace(/(<<-?[ \t]*(['"]?)([A-Za-z_][\w-]*)\2[^\n]*\n)[\s\S]*?^[ \t]*\3[ \t]*$/gm, (all, start, q, word) => `${start}${word}`)
+    .replace(/@(['"])\r?\n[\s\S]*?\r?\n\1@/g, "@''@")
+    .replace(/(\s(?:-[a-zA-Z]*m|--message)(?:=|\s*))("(?:[^"\\]|\\.)*"|'[^']*')/g, '$1""');
+}
+
 // The same checks for every shell. "bashDeny" keeps its name for existing configurations.
 function checkCommand(input, config) {
   const command = input.tool_input?.command || '';
   if (!command) return;
   for (const entry of config.bashDeny || []) {
-    if (new RegExp(expand(entry.pattern, config.patternParts), 'i').test(command)) block(entry.rule, entry.message);
+    const text = entry.ignoreMessages ? withoutMessages(command) : command;
+    if (new RegExp(expand(entry.pattern, config.patternParts), 'i').test(text)) block(entry.rule, entry.message);
   }
   if (config.installCommand && new RegExp(config.installCommand, 'i').test(command)) {
     checkTier(command, config, 'This command');
@@ -208,7 +223,6 @@ try {
   const config = JSON.parse(readFileSync(join(HERE, 'guard-config.json'), 'utf8'));
   if (['Bash', 'PowerShell'].includes(input.tool_name)) checkCommand(input, config);
   else if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(input.tool_name)) checkFileWrite(input, config);
-  else if (['Read', 'Grep'].includes(input.tool_name)) checkSecretRead(input, config);
   process.exit(0);
 } catch (error) {
   // A guard that cannot check blocks the call. A person repairs the guard; the agent does not work round it.
