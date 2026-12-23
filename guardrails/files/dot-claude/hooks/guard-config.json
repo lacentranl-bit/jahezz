@@ -15,10 +15,7 @@
   "secretPathsAllow": [
     "**/.env.example",
     "**/.env.sample",
-    "**/.env.template",
-    "**/.env*.example",
-    "**/.env*.sample",
-    "**/.env*.template"
+    "**/.env.template"
   ],
   "protectedPaths": [
     "docs/guardrails/??-*.md",
@@ -96,6 +93,36 @@
       "pattern": "\\b(terraform|tofu)\\s+destroy\\b|\\bpulumi\\s+destroy\\b|\\bkubectl\\s+delete\\s+(ns|namespace)\\b",
       "rule": "DLV-09",
       "message": "Destroying infrastructure needs a person."
+    },
+    {
+      "pattern": "\\bgit\\s+push\\b[^;&|]*\\s(--force(?!-with-lease)|-f|-[a-zA-Z]*f[a-zA-Z]*)(\\s|$)",
+      "rule": "DLV-04",
+      "message": "Force push rewrites shared history. Use a new commit, or ask a person to run it."
+    },
+    {
+      "pattern": "\\bgit\\s+push\\b[^;&|]*--force-with-lease[^;&|]*\\b(main|master)\\b",
+      "rule": "DLV-04",
+      "message": "History on main is never rewritten."
+    },
+    {
+      "pattern": "\\bgit\\s+push\\b[^;&|]*\\s\\+(main|master)\\b",
+      "rule": "DLV-04",
+      "message": "History on main is never rewritten."
+    },
+    {
+      "pattern": "\\bgit\\s+(commit|push|merge)\\b[^;&|]*--no-verify\\b",
+      "rule": "DLV-01",
+      "message": "Checks are not skipped. Fix the failing check, or record an exception with /decision."
+    },
+    {
+      "pattern": "\\bgit\\s+reset\\s+[^;&|]*--hard\\b",
+      "rule": "DLV-09",
+      "message": "A hard reset discards work. Ask a person to run it."
+    },
+    {
+      "pattern": "\\bgit\\s+clean\\s+[^;&|]*-[a-zA-Z]*f",
+      "rule": "DLV-09",
+      "message": "git clean deletes untracked files. Ask a person to run it."
     }
   ],
   "installCommand": "\\b(npm|pnpm|yarn|bun)\\s+(i|install|add)\\b|\\bpip3?\\s+install\\b|\\bpoetry\\s+add\\b|\\buv\\s+(add|pip\\s+install)\\b|\\bdotnet\\s+add\\b|\\bgo\\s+get\\b|\\bcargo\\s+add\\b|\\bcomposer\\s+require\\b|\\bgem\\s+install\\b|\\bhelm\\s+(install|upgrade)\\b|\\bdocker\\s+(run|pull)\\b|\\bkubectl\\s+(apply|create)\\b",

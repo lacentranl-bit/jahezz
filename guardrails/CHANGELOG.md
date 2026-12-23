@@ -2,7 +2,7 @@
 
 ## 0.14.0 (2026-12-23)
 
-A review of the guard found that it covered less than its rules assume. This release closes those gaps. Nothing the guard blocked before passes now, with one exception on purpose: an example env file (a name that starts with `.env` and ends in `.example`, `.sample` or `.template`) may be written and read, because it holds no secret.
+A review of the guard found that it covered less than its rules assume. This release closes those gaps. Nothing the guard or the permission rules blocked before passes now.
 
 What the guard now covers:
 
@@ -11,7 +11,7 @@ What the guard now covers:
 - Force push on every branch (DLV-04, whose check reads "blocks force pushes"): `--force-with-lease`, a refspec that starts with `+`, and `--mirror` are blocked on any branch, not only on the main branch. Deleting the main branch on the remote is blocked.
 - Skipped checks (DLV-01): `git commit -n`, `--no-verify` on a rebase, and pointing git at other hooks through `core.hooksPath` are blocked, as `--no-verify` already was. The words of a commit message are not read as flags.
 - A recursive delete of the root, home or current folder (DLV-09) in PowerShell's forms as well: `Remove-Item` and its aliases with `-Recurse`, and `rd /s`, on `.`, `..`, `*`, `~`, `$HOME`, `$env:USERPROFILE`, a drive root and the like, also with a trailing wildcard or braces. Only a delete at the start of a command counts, on one line, so `git rm -r --cached .` passes.
-- Reading secrets (SEC-01) through the settings fragment's deny rules: `.env` and key files (`*.pem`, `*.key`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials.json`, `.aws/credentials`) anywhere on the machine, and `.env.*` at any depth under the folders a session works in, except example env files. The guard does not check reads: deny rules are the documented way, cost nothing per call, and still hold when the guard is broken.
+- Reading secrets (SEC-01) through the settings fragment's deny rules: `.env` and key files (`*.pem`, `*.key`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials.json`, `.aws/credentials`) anywhere on the machine, and `.env.*` at any depth under the folders a session works in. Example env files stay blocked, as before; a project that wants agents to read them adds the exception in its own settings. The guard does not check reads: deny rules are the documented way, cost nothing per call, and still hold when the guard is broken.
 - Writing secrets: the guard also guards `id_ed25519*` and `.aws/credentials`.
 - Accepting a decision record (GOV-05). The guard now looks at the result: it blocks a file edit after which a record is `Accepted` and before which it was not, whatever the size of the edit, for `Edit`, `Write` and `NotebookEdit`. It still blocks any edit whose text holds the `Accepted` status line, as before.
 - An accepted record's header (GOV-05 and `docs/decisions/README.md`: "An accepted record is not edited afterwards"). An edit that changes any `- Key: value` line above the first `## ` heading of a record that is `Accepted` before the edit is blocked. An edit of the body passes.

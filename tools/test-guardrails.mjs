@@ -472,13 +472,14 @@ test('reads are left to the permission rules, and the guard does not check them'
   }
 });
 
-test('writing an example env file passes, whatever its middle part, and the key files of common tools are guarded', () => {
+test('env files are guarded for writes as before, example files included where they were, and the key files of common tools too', () => {
   const dir = project();
-  for (const file of ['api/.env.local.example', '.env.production.sample', 'config/.env.dev.template', '.env.example']) {
+  // As on main: the three exact example names pass, and every other .env.* name is stopped.
+  for (const file of ['.env.example', 'api/.env.sample', 'config/.env.template']) {
     const result = guard(dir, 'Write', { file_path: path.join(dir, file), content: 'KEY=' });
     assert.equal(result.status, 0, `${file}\n${result.stderr}`);
   }
-  for (const file of ['api/.env.local', '.env.example.local', 'home/.ssh/id_ed25519', 'home/.aws/credentials']) {
+  for (const file of ['api/.env.local', 'api/.env.local.example', '.env.production.sample', '.env.example.local', 'home/.ssh/id_ed25519', 'home/.aws/credentials']) {
     const result = guard(dir, 'Write', { file_path: path.join(dir, file), content: 'x' });
     assert.equal(result.status, 2, `${file}\n${result.stderr}`);
   }
@@ -491,11 +492,8 @@ test('the permission rules deny reading secret files on any path', () => {
   }
   // A folder named secrets deep in the source is not the secrets folder of SEC-01.
   assert.ok(!deny.some((rule) => /\*\*\/secrets/i.test(rule)), 'no rule for a secrets folder at any depth');
-  // Example env files are carved out, after every .env.* rule they carve from (a carve-out reaches only rules before it).
-  const at = (rule) => deny.indexOf(rule);
-  for (const example of ['Read(!.env*.example)', 'Read(!.env*.sample)', 'Read(!.env*.template)']) {
-    assert.ok(at(example) > at('Read(.env.*)') && at(example) > at('Read(./.env.*)'), `${example} follows the .env.* rules`);
-  }
+  // No carve-out: Read(./.env.*) on main stops .env.example, and a "!" rule would carve from it.
+  assert.ok(!deny.some((rule) => rule.startsWith('Read(!')), 'no rule carves an example env file out');
   const ask = JSON.parse(fs.readFileSync(path.join(ROOT, 'guardrails', 'settings.fragment.json'), 'utf8')).permissions.ask;
   assert.deepEqual(ask, ['Bash(git push *)'], 'the ask list is as before');
 });
