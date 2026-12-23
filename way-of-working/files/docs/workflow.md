@@ -111,7 +111,7 @@ Most rework is a review finding something the plan, the brief or the builder cou
    - each rule ID in the diff backed by a test that proves it;
    - what is still not caught, written in the guard's known limits.
 4. **The fix plan** (Lead Developer). "Building a guard" binds it too. A fix for a guard never adds one more forbidden spelling; it asks what the tool really sees.
-5. **The review** (Lead Developer). The reviewer re-runs a sample of the self-check and of the breakage list, then probes beyond them, inside the task's scope ("Keeping a review short") and up to the realistic bar ("Review classes"). A task with no class gets the light review instead ("Review classes").
+5. **The review** (Lead Developer). The reviewer re-runs a sample of the self-check and of the breakage list, then probes beyond them, inside the task's scope ("Keeping a review short") and up to the realistic bar ("Review classes"). A task with no class gets the light review instead, unless it builds or changes a guard ("Review classes").
 
 ### Building a guard
 
@@ -156,7 +156,7 @@ The steps above do not empty the first review. Most of what it still finds is of
 
 - **The breakage list comes first.** Before a task with a hard rule is built, the Lead Developer writes its `Breakage list:` line in the plan. Each entry is one change to the code or to the guard, and the named test that must then fail. Each rule has at least one entry. The builder runs every entry before hand-off and quotes each result in the Self-check. An entry whose test stays green is a gap: the builder closes it before hand-off. The review runs the list again as deep as the task's class asks ("Depth by risk" below), and may add probes of its own inside its scope ("Keeping a review short").
 - **Who builds.** An S-High task is built on the judgement class, by a Lead Developer, as the fix ladder's second attempt already is. A fresh Lead Developer who did not build it reviews it. Every other task stays with the Developer, on the build class.
-- **Depth by risk.** How deep a task's review goes follows its review class ("Review classes"). An S-High or an A-High task keeps a breakage test for each of its rules at the review. For the other classes the reviewer runs a sample of the list. A task with no class gets the light review, which runs no breakage tests.
+- **Depth by risk.** How deep a task's review goes follows its review class ("Review classes"). An S-High or an A-High task keeps a breakage test for each of its rules at the review. For the other classes the reviewer runs a sample of the list. A task with no class gets the light review, which runs no breakage tests. A task that builds or changes a guard keeps a sample of its breakage tests, whatever its class.
 - **Measuring what a review misses.** A narrow review is right only while it misses little. A problem found later in a task's own change is an escape of that task's review, inside the review's scope or not. Two escapes of one kind widen the scope for that kind again ("The review ledger").
 - **Look it up.** A builder confirms how a library or a tool behaves in its documentation before relying on it. With no lookup tool, the report says "own knowledge" and a test confirms the behaviour.
 
@@ -175,7 +175,7 @@ The plan marks each task. The marks decide who reviews it and, for an S-High tas
 
 A class is added only with evidence: the file, the rule or the contract that makes it so.
 
-**The light review.** A task with no class gets it. The reviewer reads the change, checks that each rule on the task's `Hard rules:` line has a test, and runs the task's own tests. It runs no breakage tests. Where the task has a breakage list, the builder ran every entry.
+**The light review.** A task with no class gets it. The reviewer reads the change, checks that each rule on the task's `Hard rules:` line has a test, and runs the task's own tests. It runs no breakage tests. Where the task has a breakage list, the builder ran every entry. One exception: a task that builds or changes a guard keeps a sample of its breakage tests at the review, whatever its class ("Building a guard").
 
 **What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on, until the cap on review rounds applies. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person. A value inside a band the profile sets (COD-01) is not a finding: the reviewer reads its count and may comment, and a comment alone never makes a round. What a task's reviewer sees outside the task's scope is not a finding of that review either. It gets one line on the deferred list, with no probe, unless it is a breach of a rule that always holds in the change itself ("Keeping a review short").
 
@@ -192,7 +192,7 @@ The bar decides only which attacks a guard must survive. A switch-off that is in
 
 **The review ledger.** Each finding is logged with its reviewer, its severity, and whether it was unique or also found by another reviewer. A problem found later is an **escape**, logged against the review that missed it. A reviewer type with no unique High or Medium over several changes gets a narrower trigger; a unique High or an escape widens it. This is how the cost of reviewing stays tied to what reviewing finds.
 
-The scope of a task's review is measured the same way. A problem found later in a task's own change is an escape of that task's review, whether it lay inside the review's scope or not. It is logged against that review, with its kind. The whole-change review and QA name the task and the kind in their reports, and need no knowledge of the task's lines for that. After two escapes of one kind (`docs/token-management.md`), a task's review covers that kind again. The kinds brought back are kept in the review ledger. The Coordinator names each in every review brief until the change's whole-change review, and tells the person.
+The scope of a task's review is measured the same way. A problem found later in a task's own change is an escape of that task's review, whether it lay inside the review's scope or not. It is logged against that review, with its kind. The whole-change review and QA name the task and the kind in their reports, and need no knowledge of the task's lines for that. After two escapes of one kind (`docs/token-management.md`), a task's review covers that kind again. The kinds brought back are kept in the review ledger. The Coordinator names each in every review brief, and tells the person. A kind is carried into the next change's review briefs, and ends when a whole change finishes with no escape of that kind.
 
 ## The fix ladder
 

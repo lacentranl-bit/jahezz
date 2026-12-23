@@ -62,7 +62,7 @@ An agent starts with an empty context. Everything it needs is in the files the b
 
 A build brief's Read line also names the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines, its `Breakage list:` line when it has one, "When a check fails", and "Building a guard" when the task builds or changes a check. It says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line." (`docs/workflow.md`, "Right first time".)
 
-A review brief's Read line names the same lines of the task and its review class. They are the review's scope (`docs/workflow.md`, "Keeping a review short"). It also names each kind of problem the review ledger lists as brought back into the scope, until the change's whole-change review (`docs/workflow.md`, "The review ledger").
+A review brief's Read line names the same lines of the task and its review class. They are the review's scope (`docs/workflow.md`, "Keeping a review short"). It also names each kind of problem the review ledger lists as brought back into the scope. A kind is carried into the next change's review briefs, and ends when a whole change finishes with no escape of that kind (`docs/workflow.md`, "The review ledger").
 
 A brief for work that builds names the free-memory line, the waiting interval and the waiting limit ("Parallel work").
 

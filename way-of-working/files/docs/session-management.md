@@ -54,9 +54,9 @@ The person's time goes to decisions, not to confirming what a rule already allow
 - starting the next round, the next task of an approved plan, and a second lane when the machine allows;
 - starting a waiting review, a fix and its re-review, and each attempt of the fix ladder;
 - pushing a branch and opening a pull request;
-- merging a reviewed task into its feature branch, and pushing the result once the Coordinator's full gate is green on it (`docs/workflow.md`, "Test runs"). That merge runs the gate, not `/guardrail-check`, which comes before the merge into the main branch;
+- merging a reviewed task into its feature branch, and pushing the merged result once the Coordinator's full gate is green on it (`docs/workflow.md`, "Test runs"). The gate follows that merge. `/guardrail-check` does not: it comes before the merge into the main branch;
 - moving a routine task one class up after two failed or poor runs;
-- bringing a kind of problem back into the scope of a task's review after two escapes of that kind, until the change's whole-change review (`docs/workflow.md`, "The review ledger");
+- bringing a kind of problem back into the scope of a task's review after two escapes of that kind, and ending it when a whole change finishes with no escape of that kind (`docs/workflow.md`, "The review ledger");
 - starting the local environment for a run that needs it, and stopping it after;
 - choosing between two rules that disagree: the newer dated rule wins, the home of a rule wins over a summary of it, and the clash goes in the handover so the documents get fixed.
 
