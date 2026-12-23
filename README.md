@@ -156,6 +156,7 @@ docs/workflow.md              Change classes, stages, right first time, review c
 docs/agent-management.md      The coordinating session, model classes, briefs, parallel work.
 docs/session-management.md    Exit points, the handover, what needs a person.
 docs/token-management.md      Thresholds and token rules.
+docs/agent-register.md        Owner, systems and boundaries of each agent. The project fills the blanks.
 docs/templates/               Spec, design, plan, handover.
 scripts/guardrails.mjs        build, check, list, guide (also --rule and --coverage), report, ratchet, size.
 .claude/rules/                Eight short rule files, loaded only for matching files.

@@ -12,6 +12,7 @@ One rule has one home. A persona file carries only the short form it needs while
 |---|---|
 | Stages, change classes, review classes, right first time, building a guard, keeping a review short, fewer findings at the first review, the review bar, the fix ladder and the cap on review rounds, test runs | This page |
 | Personas, the Coordinator, dispatch, model per task, parallel work | `docs/agent-management.md` |
+| Each agent's owner, systems, boundaries and their status, records. A record, not a rule | `docs/agent-register.md` |
 | Sessions, the handover, what needs the person, unattended runs | `docs/session-management.md` |
 | Token rules and their thresholds | `docs/token-management.md` |
 | Rules about the product: architecture, security, data, code quality | The guardrails (`docs/guardrails/`) |

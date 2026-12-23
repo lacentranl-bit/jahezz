@@ -1,5 +1,26 @@
 # Changelog: way of working
 
+## 0.8.0 (2026-12-23)
+
+An agent register. A real project wrote one page that lists, for each agent, eight fields: named owner, purpose, approved systems and tools, access boundaries, escalation, logging and audit, change review triggers, and retirement criteria. This release ships that page in general form, so every project starts with it.
+
+- New page `docs/agent-register.md`. One entry for each of the nine personas, and one for the agents with no persona file: the Coordinator, the author and the fresh reviewer of a package change, and an agent that a skill starts by itself. Shared sections hold what is the same for all: the systems, eighteen access boundaries, the records an agent leaves, and how a persona or a model changes.
+- Every field the package can know is filled from its own files: the persona files' task tables and `tools` lines, `.claude/model-classes.json`, `docs/session-management.md` for what is asked first, and the guardrails' guard and settings for what is enforced. Each boundary is marked enforced (or enforced in part), signal only, instruction only, or no boundary in the package. Where the guard covers only part of an action, the page says what it covers, and that the rest rests on instruction.
+- What only a project can know is a marked blank: the owner's name, the review dates, the versions checked, the project's systems and accounts, where records are kept and for how long, the change review triggers and the retirement criteria. The package sets no triggers and no retirement criteria. The page says so.
+- The page sets no rule. Each rule keeps its home, and the page names it.
+- The page is project-owned once installed (`metadata.projectOwned`), so a sync never overwrites the filled blanks.
+- Links: a row in the `CLAUDE.md` block's reading table, a row in "Where each topic lives" in `docs/workflow.md`, one line in `docs/agent-management.md`, and the file lists in both READMEs.
+
+For a project that updates: the `CLAUDE.md` block gains one row. Before you sync with `--update`, move every line of your own that sits between the package markers to directly below the section's end marker, as the 0.6.0 entry says. The new page is added, not overwritten. A project that already keeps a register of its own can keep it in place of the package's page, or carry its filled fields over and remove its copy.
+
+For the owner, decided here and not settled by the sources:
+
+- The version is 0.8.0, a minor step, because the release adds a page and a row in the `CLAUDE.md` block. The README names no rule for minor or patch.
+- The page is project-owned, so the project's filled fields survive a sync. The cost: a later package change to the page reaches a project only by hand.
+- The project's own register had a "Not covered today" note with a measure for several fields. The package page has a blank instead and proposes no measure.
+- One tension is recorded, not resolved: the settings fragment asks before every `git push`, and `docs/session-management.md` lists pushing a branch as done without asking. Boundary B7 leaves the answer to the project.
+- The page marks B4, B5 and B6 as enforced in part, from reading the guard's code, not from a test. It says what the guard covers and names no form that passes. The guardrails package is unchanged. Whether to close those limits is for its owner.
+
 ## 0.7.1 (2026-12-23)
 
 Follow-up to 0.7.0, from an independent review of that release. The review judged it sound and listed points where two pages pulled against each other, or where one thing was said in several ways. This release says each once and brings the pages in line. Three lines are new wording and are marked.

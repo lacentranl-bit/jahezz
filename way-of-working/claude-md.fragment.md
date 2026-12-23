@@ -13,6 +13,7 @@
 | Unsure about a stage, a review class or the fix ladder | `docs/workflow.md` |
 | Writing a plan, a brief, a fix plan or a review; building or reviewing a check | `docs/workflow.md`, "Right first time" |
 | Dispatching a persona, or running work in parallel | `docs/agent-management.md` |
+| Who owns an agent, what it can reach, what is enforced | `docs/agent-register.md` |
 | Ending a session, an unattended run, what needs the person | `docs/session-management.md` |
 | The conversation is getting large or costly | `docs/token-management.md` |
 

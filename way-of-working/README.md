@@ -14,6 +14,7 @@ It names no product, no technology and no operating system. Every command comes 
 | `docs/agent-management.md` | The Coordinator, model per task, the brief, the report, fresh agents, parallel work, skills, changes to the shared packages |
 | `docs/session-management.md` | Exit points, the handover, starting a session, what needs the person, unattended runs |
 | `docs/token-management.md` | The thresholds in one table, twelve token rules, signs that something is wrong |
+| `docs/agent-register.md` | One entry per agent with eight fields: owner, purpose, systems and tools, access boundaries, escalation, logging, change review, retirement. Each boundary is marked enforced (or enforced in part), signal only, instruction only, or no boundary in the package. Blanks for what only the project knows. Project-owned once installed |
 | `dot-claude/agents/` | Four core personas and five optional ones (below) |
 | `dot-claude/model-classes.json` | The model for each class, per source. Project-owned once installed |
 | `dot-claude/skills/` | `/start-session`, `/design`, `/design-review`, `/guardrail-check`, `/handover` |
