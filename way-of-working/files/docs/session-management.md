@@ -53,9 +53,10 @@ The person's time goes to decisions, not to confirming what a rule already allow
 
 - starting the next round, the next task of an approved plan, and a second lane when the machine allows;
 - starting a waiting review, a fix and its re-review, and each attempt of the fix ladder;
-- pushing a branch, opening a pull request, and merging a reviewed task into its feature branch;
+- pushing a branch and opening a pull request;
+- merging a reviewed task into its feature branch, and pushing the result once the Coordinator's full gate is green on it (`docs/workflow.md`, "Test runs"). That merge runs the gate, not `/guardrail-check`, which comes before the merge into the main branch;
 - moving a routine task one class up after two failed or poor runs;
-- bringing a kind of problem back into the scope of a task's review after two escapes of that kind (`docs/workflow.md`, "The review ledger");
+- bringing a kind of problem back into the scope of a task's review after two escapes of that kind, until the change's whole-change review (`docs/workflow.md`, "The review ledger");
 - starting the local environment for a run that needs it, and stopping it after;
 - choosing between two rules that disagree: the newer dated rule wins, the home of a rule wins over a summary of it, and the clash goes in the handover so the documents get fixed.
 
@@ -84,6 +85,6 @@ A run while the person is away (overnight, for example) follows the same rules, 
 - **It runs until the session is full.** The three-round limit does not apply.
 - **A decision for the person is parked.** The task is set aside with its question written down, and the lane takes the next ready task that does not build on it. A lane with no such task stops.
 - **A stop on a usage limit is resumed** after the limit resets.
-- **After a restart nothing resumes by itself.** The next session first checks `git status` in every worktree, reverts a half-done mutation, checks for leftover test resources, and only then resumes.
+- **After a restart nothing resumes by itself.** The next session first checks `git status` in every worktree, reverts a half-done breakage test, checks for leftover test resources, and only then resumes.
 - **One notice, only when the run stops early.** A normal run sends nothing.
 - **The morning report** is the last message, beside `HANDOVER.md`: what was built, the pull requests waiting with their links, the parked questions, the rulings made, and what went wrong.

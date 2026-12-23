@@ -1,5 +1,22 @@
 # Changelog: way of working
 
+## 0.7.1 (2026-12-23)
+
+Follow-up to 0.7.0, from an independent review of that release. The review judged it sound and listed points where two pages pulled against each other, or where one thing was said in several ways. This release says each once and brings the pages in line. Two lines are new wording and are marked.
+
+- **The light review** is said once, in `docs/workflow.md`, "Review classes": the reviewer reads the change, checks that each rule on the task's `Hard rules:` line has a test, and runs the task's own tests. It runs no breakage tests. A task with no class gets it. The class table, "Depth by risk" and the Lead Developer agree.
+- **An escape** is a problem found later in a task's own change, inside the task review's scope or not. It is logged against that task's review. QA needs no knowledge of the task's plan lines to name one.
+- **`/guardrail-check` runs before the merge into the main branch**, not before every merge. A task's merge into the change's branch runs the Coordinator's full gate. The skill's step 2 does not repeat a full run that is already green on the same commit. The `CLAUDE.md` block changes in this one phrase.
+- **One way to wait for free memory**, in `docs/agent-management.md`, "Parallel work": check before the build; under the brief's line, wait a fixed interval and check again; after the brief's limit, run anyway, one build at a time. It is the one wait the "No polling" rule allows, and token rule 1 says so. The Developer, the Lead Developer and QA point to it.
+- **One word, "breakage test".** It is "also called a mutation" once, in "Keeping a review short". Every other page now says breakage test.
+- **The breakage list**: each rule has at least one entry, and an entry whose test stays green is a gap the builder closes before hand-off. That line is now in its home and in the Lead Developer's builder section, not only in the Developer.
+- **Brought in line**: the review-class marks decide who reviews and, for S-High, who builds. An S-High task is in no Developer's block (the plan template, "Fresh agents", the Lead Developer). A push or a merge of a task follows the gate (the Coordinator's row, "Done without asking", release and operations). QA's full runs always take every suite and the slow guard suites; only its other checks run just the suites the change affects. The Security Specialist's breakage tests run only the suite they concern, with no full gate.
+- **New wording, for the package's owner to confirm.** The fix ladder's second attempt on a task a Lead Developer built goes to another Lead Developer, one who did not build it. And a kind of problem that two escapes brought back stays in the review briefs until the change's whole-change review; the review ledger is where the kinds are kept.
+
+Correction to the 0.7.0 entry below: it names token rules 6 and 11. Rule 9 changed in 0.7.0 as well.
+
+For a project that updates: the `CLAUDE.md` block changes in one phrase. Before you sync with `--update`, move every line of your own that sits between the package markers to directly below the section's end marker, as the 0.6.0 entry says. Say in the project's own `CLAUDE.md` the free-memory line, the waiting interval and the waiting limit for a build, so that a brief can name them.
+
 ## 0.7.0 (2026-12-23)
 
 Keeping a review short, and fewer findings at the first review. Two learnings from a real project that works with the right-first-time steps of 0.6.0.

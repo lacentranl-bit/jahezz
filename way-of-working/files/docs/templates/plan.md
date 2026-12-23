@@ -18,7 +18,7 @@ The inputs and failures most likely to hurt a real person, each pinned to a test
 
 ## Tasks
 
-Small enough to review one at a time. Grouped into blocks of at most about an hour and a half of build work.
+Small enough to review one at a time. Grouped into blocks of at most about an hour and a half of build work. An S-High task is in no Developer's block: a Lead Developer builds it alone.
 
 ### Task 1: <name>
 
@@ -31,7 +31,7 @@ Small enough to review one at a time. Grouped into blocks of at most about an ho
 - Hard rules: the IDs that `node scripts/guardrails.mjs list --stage code --area <areas>` gives for these files, each with the test that proves it
 - Checklist: "When a check fails" (`CLAUDE.md`); "Building a guard" (`docs/workflow.md`) when the task builds or changes a check, with its three kinds of test named for each guard
 - Known-bad cases: what the first review will try, written before any code, and every open finding an earlier review routed to this task, by its ID
-- Breakage list: for a task with a hard rule, written before any code: for each rule, one change to the code or to the guard, and the named test that must then fail
+- Breakage list: for a task with a hard rule, written before any code: for each rule, at least one change to the code or to the guard, and the named test that must then fail
 
 ## Tasks that can run at the same time
 

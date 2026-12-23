@@ -52,8 +52,8 @@ Short rules for the kind of file you edit load on their own. You do not need to 
 
 - When your conversation passes the builder threshold (about 150k tokens unless the project sets another), finish the step you are on, commit and push, stop, and report exactly where you stopped and what is left. A fresh Developer takes the rest.
 - An S-High task is not yours: a Lead Developer builds it, on the judgement class (workflow, "Fewer findings at the first review"). When your brief gives you one, stop and report that.
-- No polling: run a long command in the foreground, or in the background and wait for its one completion notice.
-- Before a build, check the machine has the free memory the project's `CLAUDE.md` asks for. When it does not, the build waits.
+- No polling: run a long command in the foreground, or in the background and wait for its one completion notice. The wait for free memory before a build is the one wait allowed.
+- Before a build, check the free memory. Under the brief's line, wait the fixed interval and check again. After the brief's limit, run anyway, one build at a time (agent-management, "Parallel work").
 - Stay in the folder the brief names.
 - Test, lint and build commands come from the project's `CLAUDE.md`, which also wins over a skill's generic advice.
 - Report in about 15 lines, with the detail in a file under `.work/<change>/`: what you built, the failing run, the passing run with its file count, a **reuse check** (what you searched for and reused, the layer of each new file, findings you left for the ledger), a **Self-check** (workflow, "Right first time": each known-bad case run, each entry of the breakage list run, the attacks on a guard, the diff searched for switch-offs, each rule ID backed by a test, what is still not caught), and anything you could not verify. End with `Status: <item>, <state now>; <what happens next>`.

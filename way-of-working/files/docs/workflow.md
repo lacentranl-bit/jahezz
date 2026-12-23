@@ -22,7 +22,7 @@ One rule has one home. A persona file carries only the short form it needs while
 | Who | Kind | One job | Writes |
 |---|---|---|---|
 | The person | The product owner | Decides what is built, approves specs, designs and plans, merges into the main branch, accepts the result | Decisions |
-| Coordinator | The main session | Classifies, dispatches, routes results, keeps the handover. Builds and reviews nothing beyond a trivial change | `HANDOVER.md` |
+| Coordinator | The main session | Classifies, dispatches, routes results, runs the full gate before a task's merge is pushed, keeps the handover. Builds and reviews nothing beyond a trivial change | `HANDOVER.md` |
 | Architect | Core persona | Designs before code, owns constraints and decision records | `docs/designs/`, `docs/decisions/` |
 | Lead Developer | Core persona | Plans, analyses, reviews, writes fix plans, makes rulings, builds the S-High tasks | `docs/plans/`, review reports, the code and tests of an S-High task |
 | Developer | Core persona | Builds test-first, one task at a time | Code and tests |
@@ -101,7 +101,7 @@ Most rework is a review finding something the plan, the brief or the builder cou
    - `Hard rules:` the IDs that `node scripts/guardrails.mjs list --stage code --area <areas>` gives for the task's files, each with the test that proves it. A rule ID goes in a test's name or trait, or a pipeline step's name, only where that test proves it (DLV-10).
    - `Checklist:` "When a check fails" (`CLAUDE.md`) for every task. "Building a guard" below as well when the task builds or changes a check, with its three kinds of test named for each guard.
    - `Known-bad cases:` what the first review will try, written before any code. For a guard: line 6 of "Building a guard", made concrete for that tool. For product code: the plan's Review focus cases. And every open finding an earlier review routed to this task, by its ID. A routed finding that is not written down gets lost, and comes back as a later task's blocking finding.
-   - `Breakage list:` for a task whose `Hard rules:` line names a rule, written before any code. For each rule: one change to the code or to the guard, and the named test that must then fail ("Fewer findings at the first review").
+   - `Breakage list:` for a task whose `Hard rules:` line names a rule, written before any code. For each rule: at least one change to the code or to the guard, and the named test that must then fail ("Fewer findings at the first review").
 2. **The brief** (Coordinator). The Read line names the task's three lines and its breakage list, "When a check fails", and "Building a guard" when it applies. The brief says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line."
 3. **The self-check** (the builder). Before hand-off, the report has a `Self-check` section:
    - each known-bad case run, with its result;
@@ -111,7 +111,7 @@ Most rework is a review finding something the plan, the brief or the builder cou
    - each rule ID in the diff backed by a test that proves it;
    - what is still not caught, written in the guard's known limits.
 4. **The fix plan** (Lead Developer). "Building a guard" binds it too. A fix for a guard never adds one more forbidden spelling; it asks what the tool really sees.
-5. **The review** (Lead Developer). The reviewer re-runs a sample of the self-check and of the breakage list, then probes beyond them, inside the task's scope ("Keeping a review short") and up to the realistic bar ("Review classes").
+5. **The review** (Lead Developer). The reviewer re-runs a sample of the self-check and of the breakage list, then probes beyond them, inside the task's scope ("Keeping a review short") and up to the realistic bar ("Review classes"). A task with no class gets the light review instead ("Review classes").
 
 ### Building a guard
 
@@ -133,7 +133,7 @@ Lines 2, 3 and 4 are the three kinds of test every guard needs: the rule works o
 A slow review is mostly builds, not reading. When the builder, the reviewer and the Coordinator each run the full gate, a task pays for it three times. A reviewer who hunts through the whole change repeats what the end of the change does once. So a task's review has a scope, and each run has one owner.
 
 **What a task's review covers.**
-- **The task's rules.** The guardrail rules on the task's `Hard rules:` line. Each is checked against its test and one breakage test: a change that must make that test fail. The plan lists the breakage tests, the builder runs them all, and the review runs them again as deep as the task's class asks ("Fewer findings at the first review").
+- **The task's rules.** The guardrail rules on the task's `Hard rules:` line. Each is checked against its test and one breakage test, also called a mutation: a change that must make that test fail. The plan lists the breakage tests, the builder runs them all, and the review runs them again as deep as the task's class asks ("Fewer findings at the first review").
 - **The task's acceptance,** and its `Known-bad cases:` line.
 - **The task's review class.** What its row under "Review classes" adds, and no more.
 - **The bar.** Inside this scope the realistic bar applies as before.
@@ -148,32 +148,34 @@ The plan's lines are the scope, so they must be complete. A rule the `Hard rules
 - **The reviewer** does not repeat the full gate. A breakage test runs against only the suite or test project it concerns. The report names each command and quotes its result.
 - **The Coordinator** runs the full gate once on the merged result, before it is pushed. A red gate is not pushed ("Test runs").
 - **Slow guard suites** run in the full gate, the pipeline and QA's full run, not in the everyday test run ("Test runs").
-- **Builds take turns** on a small machine: each lane checks the free memory before a build (`docs/agent-management.md`, "Parallel work").
+- **Builds take turns** on a small machine: each lane checks the free memory before a build, and waits the one way `docs/agent-management.md` names ("Parallel work").
 
 ### Fewer findings at the first review
 
 The steps above do not empty the first review. Most of what it still finds is of one kind: a loosening of the code or of a guard that no test notices. A reviewer finds it by making the change and seeing every test stay green. So that work moves forward as well, and the riskiest tasks are built on the judgement class.
 
-- **The breakage list comes first.** Before a task with a hard rule is built, the Lead Developer writes its `Breakage list:` line in the plan. Each entry is one change to the code or to the guard, and the named test that must then fail. The builder runs every entry before hand-off and quotes each result in the Self-check. The review runs a sample of the list again, and may add probes of its own inside its scope ("Keeping a review short").
+- **The breakage list comes first.** Before a task with a hard rule is built, the Lead Developer writes its `Breakage list:` line in the plan. Each entry is one change to the code or to the guard, and the named test that must then fail. Each rule has at least one entry. The builder runs every entry before hand-off and quotes each result in the Self-check. An entry whose test stays green is a gap: the builder closes it before hand-off. The review runs the list again as deep as the task's class asks ("Depth by risk" below), and may add probes of its own inside its scope ("Keeping a review short").
 - **Who builds.** An S-High task is built on the judgement class, by a Lead Developer, as the fix ladder's second attempt already is. A fresh Lead Developer who did not build it reviews it. Every other task stays with the Developer, on the build class.
-- **Depth by risk.** How deep a task's review goes follows its review class ("Review classes"). An S-High or an A-High task keeps a breakage test for each of its rules at the review. For the other classes the reviewer's sample is enough, and a task with no class gets the light review the table names.
-- **Measuring what a review misses.** A narrow review is right only while it misses little. The whole-change review and QA log each problem a task's review should have caught as an escape against that review. Two escapes of one kind widen the scope for that kind again ("The review ledger").
+- **Depth by risk.** How deep a task's review goes follows its review class ("Review classes"). An S-High or an A-High task keeps a breakage test for each of its rules at the review. For the other classes the reviewer runs a sample of the list. A task with no class gets the light review, which runs no breakage tests.
+- **Measuring what a review misses.** A narrow review is right only while it misses little. A problem found later in a task's own change is an escape of that task's review, inside the review's scope or not. Two escapes of one kind widen the scope for that kind again ("The review ledger").
 - **Look it up.** A builder confirms how a library or a tool behaves in its documentation before relying on it. With no lookup tool, the report says "own knowledge" and a test confirms the behaviour.
 
 ## Review classes
 
-The plan marks each task. The marks decide who reviews it, so that an expensive reviewer is used only where it finds something.
+The plan marks each task. The marks decide who reviews it and, for an S-High task, who builds it, so that an expensive reviewer or builder is used only where the risk asks for it.
 
 | Class | When | Review |
 |---|---|---|
-| **S-High** | Sign-in and sessions, access rights, tenant isolation, a migration run with elevated rights, deleting stored data, links sent in messages, data shown to another party, a new entry point | A Lead Developer builds the task. A fresh Lead Developer who did not build it reviews it, checking each security rule's test and mutation. Security Specialist only for what the threat check did not foresee |
+| **S-High** | Sign-in and sessions, access rights, tenant isolation, a migration run with elevated rights, deleting stored data, links sent in messages, data shown to another party, a new entry point | A Lead Developer builds the task. A fresh Lead Developer who did not build it reviews it, checking each security rule's test and breakage test. Security Specialist only for what the threat check did not foresee |
 | **S-Med** | A sensitive area changed behind guards that already exist | Lead Developer, with the threat check's list |
 | **A-High** | A new or changed decision record, a new library or piece of infrastructure, a change to the tenancy pattern, a shared helper, a contract other modules depend on | Architect beside the Lead Developer: once after the task's first piece, a light confirmation at its end |
 | **A-Med** | An additive contract change, files another change also touches | Lead Developer checks the architecture rules |
 | UX | A task that builds a new layout, a new state or new copy | UX Designer, reading only. Smaller screen and copy changes wait for the whole-change review |
-| None | Everything else | Lead Developer only. A small task gets a light review, and two small tasks share one |
+| None | Everything else | Lead Developer only, with the light review below. Two small tasks share one |
 
 A class is added only with evidence: the file, the rule or the contract that makes it so.
+
+**The light review.** A task with no class gets it. The reviewer reads the change, checks that each rule on the task's `Hard rules:` line has a test, and runs the task's own tests. It runs no breakage tests. Where the task has a breakage list, the builder ran every entry.
 
 **What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on, until the cap on review rounds applies. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person. A value inside a band the profile sets (COD-01) is not a finding: the reviewer reads its count and may comment, and a comment alone never makes a round. What a task's reviewer sees outside the task's scope is not a finding of that review either. It gets one line on the deferred list, with no probe, unless it is a breach of a rule that always holds in the change itself ("Keeping a review short").
 
@@ -190,7 +192,7 @@ The bar decides only which attacks a guard must survive. A switch-off that is in
 
 **The review ledger.** Each finding is logged with its reviewer, its severity, and whether it was unique or also found by another reviewer. A problem found later is an **escape**, logged against the review that missed it. A reviewer type with no unique High or Medium over several changes gets a narrower trigger; a unique High or an escape widens it. This is how the cost of reviewing stays tied to what reviewing finds.
 
-The scope of a task's review is measured the same way. The whole-change review and QA log each problem that a task's review should have caught as an escape against that review, with its kind. After two escapes of one kind (`docs/token-management.md`), a task's review covers that kind again: the Coordinator names it in the review briefs from then on, and tells the person.
+The scope of a task's review is measured the same way. A problem found later in a task's own change is an escape of that task's review, whether it lay inside the review's scope or not. It is logged against that review, with its kind. The whole-change review and QA name the task and the kind in their reports, and need no knowledge of the task's lines for that. After two escapes of one kind (`docs/token-management.md`), a task's review covers that kind again. The kinds brought back are kept in the review ledger. The Coordinator names each in every review brief until the change's whole-change review, and tells the person.
 
 ## The fix ladder
 
@@ -200,7 +202,7 @@ The scope of a task's review is measured the same way. The whole-change review a
 |---|---|---|
 | Fix plan | Lead Developer, inside the review report | The cause, the files, the change, the test that must fail first |
 | First | The task's builder | Fixes every blocking finding in one round, test first. A fresh Lead Developer re-reviews; another finder confirms only its own High or Critical finding |
-| Second | A Lead Developer builds the fix | When the same finding is still open, or the fix broke something. A fresh Lead Developer, who did not write it, reviews it |
+| Second | A Lead Developer builds the fix. When a Lead Developer built the task, another one, who did not build it | When the same finding is still open, or the fix broke something. A fresh Lead Developer, who did not write it, reviews it |
 | Third | A fresh Lead Developer writes the root cause first | Why two fixes missed it. The Architect gives input when the cause lies in the design. A fix is then built from it and reviewed fresh |
 | After the third | The Coordinator asks the person | The task stops there |
 
