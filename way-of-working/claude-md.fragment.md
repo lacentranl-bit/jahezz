@@ -16,7 +16,7 @@
 | Ending a session, an unattended run, what needs the person | `docs/session-management.md` |
 | The conversation is getting large or costly | `docs/token-management.md` |
 
-Skills: `/start-session` · `/design <feature>` · `/design-review <design doc>` · `/guardrail-check` before every merge · `/handover`. When they come from the plugin, the names start with `way-of-working:`.
+Skills: `/start-session` · `/design <feature>` · `/design-review <design doc>` · `/guardrail-check` before the merge into the main branch · `/handover`. When they come from the plugin, the names start with `way-of-working:`.
 
 ### When a check fails
 

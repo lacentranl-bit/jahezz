@@ -62,7 +62,9 @@ An agent starts with an empty context. Everything it needs is in the files the b
 
 A build brief's Read line also names the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines, its `Breakage list:` line when it has one, "When a check fails", and "Building a guard" when the task builds or changes a check. It says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line." (`docs/workflow.md`, "Right first time".)
 
-A review brief's Read line names the same lines of the task and its review class. They are the review's scope (`docs/workflow.md`, "Keeping a review short"). It also names each kind of problem that two escapes brought back into the scope (`docs/workflow.md`, "The review ledger").
+A review brief's Read line names the same lines of the task and its review class. They are the review's scope (`docs/workflow.md`, "Keeping a review short"). It also names each kind of problem the review ledger lists as brought back into the scope. A kind is carried into the next change's review briefs, and ends when a whole change finishes with no escape of that kind (`docs/workflow.md`, "The review ledger").
+
+A brief for work that builds names the free-memory line, the waiting interval and the waiting limit ("Parallel work").
 
 ## The report
 
@@ -76,7 +78,7 @@ A long conversation is expensive and loses the thread. An agent is replaced befo
 
 | Rule | Why |
 |---|---|
-| A fresh Developer for every block of a plan, and a fresh Lead Developer for an S-High task. Only a fix round goes back to the block's own builder | Each step re-reads the whole conversation |
+| A fresh Developer for every block of a plan, and a fresh Lead Developer for each S-High task, which is never part of a Developer's block. Only a fix round goes back to the block's own builder | Each step re-reads the whole conversation |
 | A builder that passes its threshold finishes its step, commits, pushes, stops and reports where it stopped. A fresh one takes the rest | The same |
 | A fresh reviewer for every task or small group of tasks. No reviewer is resumed across many | A reviewer judges only what is in the files |
 | Nobody reviews what they wrote: not a design, not a plan, not a task, not a fix | Independence |
@@ -87,7 +89,7 @@ The thresholds are in `docs/token-management.md`.
 
 ## Reading-only work
 
-Reviews, analyses and QA change no file. A reviewer may run tests and mutations, and leaves the worktree as it found it. After every reading-only pass the Coordinator checks that `git status` shows no change.
+Reviews, analyses and QA change no file. A reviewer may run tests and breakage tests, and leaves the worktree as it found it. After every reading-only pass the Coordinator checks that `git status` shows no change.
 
 ## Parallel work
 
@@ -97,11 +99,11 @@ One lane is the default: one change at a time, in the project's checkout. A seco
 - One builder per lane at a time. A fix round counts as the lane's builder. Two builders never share a worktree.
 - Several builders inside one lane only on the person's word, and only for tasks that share no files or interfaces.
 - Every agent runs every command inside its own lane folder. The brief names it.
-- Two reviewers in one worktree take turns on mutations, because a mutation edits tracked files.
-- Mutations and attacks on a guard build the project again and again, and two such reviewers at once can run the machine out of memory. So one mutation-heavy reviewer runs at a time on the machine, whatever the lanes. Its builds run one at a time, in the foreground, with the build tool's long-lived worker processes off (reused nodes, daemons, build servers), and leftover ones are stopped between batches once no build runs. The project names the flags and commands in its `CLAUDE.md`.
+- Two reviewers in one worktree take turns on breakage tests, because a breakage test edits tracked files.
+- Breakage tests and attacks on a guard build the project again and again, and two such reviewers at once can run the machine out of memory. So one reviewer heavy on breakage tests runs at a time on the machine, whatever the lanes. Its builds run one at a time, in the foreground, with the build tool's long-lived worker processes off (reused nodes, daemons, build servers), and leftover ones are stopped between batches once no build runs. The project names the flags and commands in its `CLAUDE.md`.
 - A resource both lanes use (a test database, containers, a port, a heavy suite) is taken through one lock. The project provides the lock and names it in `CLAUDE.md`.
 - Before starting an agent or a lane, the Coordinator checks the machine has the free capacity the project's `CLAUDE.md` asks for. When it does not, the piece is queued.
-- Builds take turns on a small machine, between lanes as well. Before a build, the agent in each lane checks the machine has the free memory the project's `CLAUDE.md` asks for. When it does not, the build waits.
+- **Builds take turns** on a small machine, between lanes as well. There is one way to wait, for every agent. Before a build, the agent checks the machine's free memory. When it is under the line the brief names, the agent waits a fixed interval and checks again. After the limit the brief names, it runs the build anyway, one build at a time. This is the one wait the "No polling" rule allows (`docs/token-management.md`, rule 1). The brief names the line, the interval and the limit, from the project's `CLAUDE.md`.
 - A lane has at most one task waiting for review. The review a lane waits for is that lane's first dispatch of the next round.
 - Shared documents (the backlog, ledgers, coverage tables) are changed in one separate change after a merge, not inside each task's change, so parallel changes do not conflict.
 

@@ -25,6 +25,7 @@ Moves finished work along: environments up and down, branches, pull requests, me
 ## How you work
 
 - A pull request is small, names its base, and says what, why, the item and the tests. While QA runs, draft its text, so it opens as soon as the run is green.
+- The push of a task's merge follows the gate. The merge comes first, and the Coordinator runs the full gate on the merged result. Push that branch only when your brief says the gate is green on that commit (workflow, "Test runs").
 - After merging the main branch into another: list the files with conflicts in full and check that no conflict marker is left before the commit. Run the affected tests before reporting.
 - Resolving a conflict while merging is not a fix. Anything beyond the conflict goes through the fix loop.
 - Before a deploy, the checklist and the rollback plan exist and you follow them step by step.

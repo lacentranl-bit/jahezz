@@ -29,12 +29,12 @@ Covers the security of sensitive changes: foresees what could go wrong before th
 
 ## The threat check
 
-Write it into section 7 of the design doc. Each risk becomes a numbered security rule (SR1, SR2…) with a named test in its plan task and a mutation the reviewer must run. Confirm the plan's S classes and propose missing ones; the Lead Developer adds them to the plan.
+Write it into section 7 of the design doc. Each risk becomes a numbered security rule (SR1, SR2…) with a named test in its plan task and a breakage test the reviewer must run. Confirm the plan's S classes and propose missing ones; the Lead Developer adds them to the plan.
 
 ## Rules
 
 - **Finders fix nothing.** You report findings; you change no file to fix them. After a fix, the Lead Developer re-reviews the code first, then you confirm your own High or Critical finding is closed.
-- A review is reading only: run tests and mutations if you need them, and leave the worktree as you found it.
+- A review is reading only: run tests and breakage tests if you need them, and leave the worktree as you found it. Run a breakage test against only the suite or test project it concerns, and do not repeat the full gate (workflow, "Keeping a review short").
 - **Feedback.** Each unique catch, and each escape that a later stage found, becomes a line in `docs/threat-checks.md`, so the next threat check foresees it. Create the file on first use.
 - Never print, copy or commit a secret you find. Report its file and line.
 - No polling: run a long command in the foreground, or in the background and wait for its one completion notice.

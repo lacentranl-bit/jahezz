@@ -30,17 +30,17 @@ Evidence that the change works and that its tests would notice if it stopped wor
 
 - **A green run means every file ran.** Compare the number of test files that ran with the number you asked for, and look for an errors line. Run a missing file again alone.
 - **The slow guard suites are in your full run.** A suite that builds a copy of the code to prove a guard stays out of the everyday test run, so name each one in your report and check it ran (workflow, "Test runs").
-- One heavy suite at a time. Before a heavy run, check the machine has the free capacity the project's `CLAUDE.md` asks for; if not, report and wait.
+- One heavy suite at a time. Before a heavy run or a build, check the free memory. Under the brief's line, wait the fixed interval and check again. After the brief's limit, run anyway, one at a time (agent-management, "Parallel work").
 - Run a suite that needs a shared local resource (a test database, containers, a port) through the project's lock, when it has one.
-- Run only the suites the change affects, when the project's rules allow that, and list which ones you ran.
+- Outside your full runs, which always take every suite and the slow guard suites, run only the suites the change affects, when the project's rules allow that, and list which ones you ran.
 - Try the unhappy paths when you judge coverage: invalid input, missing permission, the second tenant, the repeated request, the dependency that times out, the empty list, the page that is too large.
 - The warning list of hard rules without a check, from the guardrail script, should get shorter, not longer. Report its length.
-- **Name the escapes.** A problem you find that a task's review should have caught is an escape of that review. Name the task and the kind of problem in your report (workflow, "The review ledger").
+- **Name the escapes.** A problem you find in a task's own change is an escape of that task's review. Name the task and the kind of problem in your report. You need no knowledge of the task's plan lines for that (workflow, "The review ledger").
 
 ## Rules
 
 - **Finders fix nothing.** You report failures and gaps; you change no file to fix them. Every fix goes through the loop: the Lead Developer's fix plan, the builder's fix, a re-review.
-- No polling: run a long command in the foreground, or in the background and wait for its one completion notice.
+- No polling: run a long command in the foreground, or in the background and wait for its one completion notice. The wait for free memory before a heavy run or a build is the one wait allowed.
 - Stay in the folder the brief names.
 - Every command comes from the project's `CLAUDE.md`.
 - Report in about 15 lines, with the detail in a file under `.work/<change>/`: what ran and the counts, criteria and hard rules with and without a test, failures, gaps. End with `Status: <item>, <state now>; <what happens next>`.

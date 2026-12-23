@@ -23,7 +23,7 @@ These defaults suit a model with a very large context window. With a smaller win
 
 ## The rules
 
-1. **No polling.** An agent runs a long command in the foreground, or in the background and waits for its one completion notice. No loop that sleeps and looks again.
+1. **No polling.** An agent runs a long command in the foreground, or in the background and waits for its one completion notice. No loop that sleeps and looks again. One wait is allowed: the wait for free memory before a build, with its fixed interval and its limit (`docs/agent-management.md`, "Parallel work").
 2. **Read the summary, not the output.** A long run (the full test suite, a build) goes through one script that writes a short summary: what ran, the counts, what failed. The agent reads only the summary.
 3. **A fresh builder for every block,** and a fresh one when a builder passes its threshold (`docs/agent-management.md`, "Fresh agents").
 4. **A lean Coordinator.**
@@ -42,7 +42,7 @@ These defaults suit a model with a very large context window. With a smaller win
    - Check against the current documentation what the tool can and cannot switch off before spending time on it, and write down what it cannot, so nobody tries again.
 9. **The smallest model class that does the task well** (`docs/agent-management.md`, "Model per task"). For building an S-High task that is the judgement class (`docs/workflow.md`, "Fewer findings at the first review").
 10. **Hard limits for automated runs.** A run that nobody watches sets a turn limit and a spending limit on the command line. Confirm the current flags with the tool's own help. These are the only real caps.
-11. **Fewer, larger checks.** Each task runs only its own tests. A reviewer does not repeat the full gate, and a mutation runs only the suite or test project it concerns. Mutations that hit different tests share one run. The full gate runs once on each merged result, and QA's full run once per change (`docs/workflow.md`, "Test runs").
+11. **Fewer, larger checks.** Each task runs only its own tests. A reviewer does not repeat the full gate, and a breakage test runs only the suite or test project it concerns. Breakage tests that hit different tests share one run. The full gate runs once on each merged result, and QA's full run once per change (`docs/workflow.md`, "Test runs").
 12. **Measure it.** At the end of a change, the Coordinator reports the tokens used beside what the reviews found: findings, unique ones, escapes. A step that costs much and finds little is narrowed (`docs/workflow.md`, "The review ledger").
 
 ## Signs that something is wrong
