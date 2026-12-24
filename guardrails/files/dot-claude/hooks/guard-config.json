@@ -27,7 +27,11 @@
     ".claude/hooks/**",
     ".claude/settings.json",
     "scripts/guardrails.mjs",
-    ".github/workflows/guardrails.yml"
+    ".github/workflows/guardrails.yml",
+    "**/.git",
+    "**/.git/commondir",
+    "**/.git/worktrees/**",
+    "**/worktrees/*/commondir"
   ],
   "patternParts": {
     "git": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|]+)|--(?:git-dir|work-tree|namespace|exec-path|super-prefix|config-env)\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|]+)|-[^\\s;&|]*))*"

@@ -1,5 +1,12 @@
 # Changelog: way of working
 
+## 0.9.2 (2026-12-24)
+
+Follows guardrails 0.15.0, whose guard also covers git worktrees.
+
+- `docs/agent-management.md`, "Parallel work": the guard protects the guardrail files in a lane's worktree as in the checkout, and a record that allows new technology is merged before the lane uses it.
+- `docs/agent-register.md`: the page says which folders the guard covers, boundary B3 names the `.git` files and three older limits, and boundary B5 says whose tier and records count. The page is project-owned, so a project that installed it already compares its copy with the package's by hand.
+
 ## 0.9.1 (2026-12-23)
 
 Follows guardrails 0.14.0, which widens the guard.

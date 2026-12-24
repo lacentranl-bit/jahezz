@@ -31,7 +31,7 @@ Keep these exactly in this form, as list items near the top of the record.
 - `- Supersedes: 0004` (the numbers of the earlier records this one replaces as a whole, or `none`)
 - `- Amends: 0001` (the numbers of the earlier records this one changes in part, or `none`)
 
-The hook only honours `Allows:` in a record whose status is `Accepted`. In the same way, a `Component:` line counts only once the record is accepted. From then on the rules written for that component apply to the project, whatever its scale tier. Run `node scripts/guardrails.mjs build` after accepting such a record.
+The hook only honours `Allows:` in a record whose status is `Accepted`. For a dependency manifest in another git worktree, the session's project and that worktree must both allow the technology: merge a record that is accepted on one branch only, or run the session in that worktree. In the same way, a `Component:` line counts only once the record is accepted. From then on the rules written for that component apply to the project, whatever its scale tier. Run `node scripts/guardrails.mjs build` after accepting such a record.
 
 A record is in effect while it is accepted and no accepted record supersedes it. Once a superseding record is accepted, the `Allows:`, `Component:` and `Exception-to:` lines of the records it names lapse: the technology is blocked again and the component's rules no longer apply. The new record restates whatever should remain. The old record is not edited. A component that was written in the profile at setup has no record to supersede; the person who accepts its removal also takes its name off the profile's `components` line.
 

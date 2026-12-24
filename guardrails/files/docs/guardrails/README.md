@@ -33,7 +33,7 @@ Scale and assurance are separate on purpose. A product with little load and a lo
 
 ## Hard and soft
 
-- **hard (hook)**: blocked before it happens by `.claude/hooks/guard.mjs`. Works from day one.
+- **hard (hook)**: blocked before it happens by `.claude/hooks/guard.mjs`. Works from day one, and in every git worktree of the project's repository.
 - **hard (test)** and **hard (pipeline)**: enforced by a test or a pipeline step that the project has to write. Until that check exists the rule is not yet enforced. `node scripts/guardrails.mjs check` lists the ones still missing.
 - **hard, with a band**: a hard rule about a number that a tool counts on a smooth scale, where one unit over does little harm. The profile sets a target and an edge. A value above the target and up to the edge passes, and it is a soft indicator: counted, reported and followed over time, with a cap on its share of a module. Above the edge, or above the cap, the check fails like any hard rule. The package offers a band for three code size limits only (COD-01).
 - **soft (review)**: a question the reviewer answers in writing. Used where judgment is needed.
