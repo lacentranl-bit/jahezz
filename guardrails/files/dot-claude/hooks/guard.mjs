@@ -49,38 +49,60 @@ const toRelative = (base, abs) => relative(base, abs).split('\\').join('/');
 
 // A folder and every folder above it.
 function* upFrom(dir) {
-  yield dir;
-  if (dirname(dir) !== dir) yield* upFrom(dirname(dir));
+  for (let last; dir !== last; dir = dirname(dir)) {
+    yield dir;
+    last = dir;
+  }
 }
-const holdsGit = (dir) => existsSync(join(dir, '.git'));
+
+// Whether a repository or a working tree starts here. Git passes over a .git folder that holds no
+// repository, an empty one for example, so the guard does too. A .git file always counts: git stops at a
+// broken one, and so does the guard.
+function holdsGit(dir) {
+  const git = join(dir, '.git');
+  return existsSync(git) && (!statSync(git).isDirectory() || ['HEAD', 'objects'].some((part) => existsSync(join(git, part))));
+}
 
 // The git directory that every working tree of one repository shares. In a worktree, .git is a file that
 // names the worktree's own git directory, and the file "commondir" in there names the shared one.
 // Read from the files, because the guard runs before every call: it starts no git process.
-function sharedGitDir(tree) {
-  let gitDir = join(tree, '.git');
-  if (!statSync(gitDir).isDirectory()) {
-    const pointer = readFileSync(gitDir, 'utf8').match(/^gitdir: (.+)/);
-    gitDir = pointer && resolve(tree, pointer[1]);
-    if (!gitDir || !existsSync(gitDir)) throw new Error(`the .git file in ${tree} does not lead to a git directory`);
+// When .git leads to no git directory, the guard cannot tell whose files these are, and blocks the edit.
+function sharedGitDir(tree, edited) {
+  try {
+    let gitDir = join(tree, '.git');
+    if (!statSync(gitDir).isDirectory()) {
+      const pointer = readFileSync(gitDir, 'utf8').match(/^gitdir: (.+)/);
+      if (!pointer) throw new Error('no "gitdir:" line');
+      gitDir = resolve(tree, pointer[1]);
+    }
+    const common = join(gitDir, 'commondir');
+    if (existsSync(common)) gitDir = resolve(gitDir, readFileSync(common, 'utf8').trim());
+    for (const part of ['objects', 'refs']) if (!existsSync(join(gitDir, part))) throw new Error(`no ${part} in ${gitDir}`);
+    // The real path, so that letter case and links do not make one folder look like two.
+    return realpathSync.native(gitDir);
+  } catch (error) {
+    return block(
+      'GOV-05',
+      `Edits under ${edited} are blocked. ${join(tree, '.git')} leads to no git directory (${error.message}), ` +
+        'so the guard cannot tell which project they belong to. A person repairs it (git worktree repair) or removes the folder.'
+    );
   }
-  const common = join(gitDir, 'commondir');
-  // The real path, so that letter case and links do not make one folder look like two.
-  return realpathSync.native(existsSync(common) ? resolve(gitDir, readFileSync(common, 'utf8').trim()) : gitDir);
 }
 
-// Where this project lies in each other working tree of its repository that holds the file, nearest first.
+// Where this project lies in each other working tree of its repository that holds the file.
 // Every .git entry above the file counts, so one further down hides nothing. A project in a subfolder of its
-// repository lies in the same subfolder of the other trees. The walk stops at this checkout, so an ordinary
-// file in it reads nothing.
-// A working tree that cannot be determined throws, so the call is blocked, as after any other error.
+// repository lies in the same subfolder of the other trees. For a file of this checkout only the folders
+// between this checkout and the file are looked at.
 function projectInOtherTrees(abs) {
   const found = [];
-  for (const dir of upFrom(dirname(abs))) {
-    if (relative(dir, ROOT) === '') break;
+  const above = [...upFrom(dirname(abs))];
+  const here = above.findIndex((dir) => dir.length === ROOT.length && relative(dir, ROOT) === '');
+  for (const dir of above.slice(0, here < 0 ? above.length : here).reverse()) {
+    // From the outside in, and no further than the folders that exist, so a very deep new path costs nothing.
+    if (!existsSync(dir)) break;
     if (!holdsGit(dir)) continue;
     const own = [...upFrom(ROOT)].find(holdsGit);
-    if (own && sharedGitDir(dir) === sharedGitDir(own)) found.push(join(dir, relative(own, ROOT)));
+    if (own && sharedGitDir(dir, dir) === sharedGitDir(own, dir)) found.push(join(dir, relative(own, ROOT)));
   }
   return found;
 }
@@ -140,14 +162,14 @@ function restrictedTermsIn(text, config, base) {
   });
 }
 
-function checkTier(text, config, where, base) {
+function checkTier(text, config, where, base, note = '') {
   const found = restrictedTermsIn(text, config, base);
   if (found.length === 0) return;
   block(
     'SCL-03',
     `${where} introduces ${found.join(', ')}, which is above the architecture ceiling for tier ${profileTier(base)}. ` +
       `Use what the tier allows, or create a decision record with /decision that has "- Status: Accepted" ` +
-      `and "- Allows: ${found.join(', ')}", approved by a person.`
+      `and "- Allows: ${found.join(', ')}", approved by a person.${note}`
   );
 }
 
@@ -187,15 +209,19 @@ function checkFileWrite(input, config) {
   const written = [ti.content, ti.new_string, ti.new_source, ...(Array.isArray(ti.edits) ? ti.edits.map((e) => e.new_string) : [])]
     .filter(Boolean)
     .join('\n');
-  // Seen from this checkout, as always, and from every other working tree that holds the file.
-  // One view that blocks is enough.
+  // Seen from this checkout first, and then from every other working tree that holds the file.
+  // One view that blocks is enough, so nothing in another folder can allow what this project does not.
+  checkPath(ROOT, abs, written, input, config);
   const others = projectInOtherTrees(abs);
-  for (const base of [ROOT, ...others]) checkPath(base, abs, written, input, config);
+  for (const base of others) checkPath(base, abs, written, input, config);
 
-  // Technology is judged by the profile and the records of the working tree the file is in.
-  const base = others[0] || ROOT;
-  const rel = toRelative(base, abs);
-  if (matchesAny(rel, config.manifestFiles)) checkTier(written, config, rel, base);
+  const views = [ROOT, ...others];
+  if (!views.some((base) => matchesAny(toRelative(base, abs), config.manifestFiles))) return;
+  const note = others.length
+    ? ' For a file in another git worktree, the session\'s project and that worktree must both allow it: ' +
+      'merge a record that is accepted on one branch only, or run the session in that worktree.'
+    : '';
+  for (const base of views) checkTier(written, config, toRelative(base, abs), base, note);
 }
 
 function checkPath(base, abs, written, input, config) {
@@ -211,6 +237,9 @@ function checkPath(base, abs, written, input, config) {
   }
   if (!unlocked) {
     if (matchesAny(rel, config.protectedPaths)) {
+      if (/(^|\/)(\.git|commondir)(\/|$)/i.test(rel)) {
+        block('GOV-05', `${rel} tells git, and this guard, which repository a folder belongs to. Only git's own commands change it.`);
+      }
       block(
         'GOV-05',
         `${rel} is a guardrail file and is changed by a person through review. ` +

@@ -95,7 +95,7 @@ Reviews, analyses and QA change no file. A reviewer may run tests and breakage t
 
 One lane is the default: one change at a time, in the project's checkout. A second lane is worth it when two changes touch different files and the machine has the capacity.
 
-- Each lane has its own git worktree, kept for the whole change, so a builder does not wait for a fresh install. The guard protects the guardrail files in it as in the checkout, and reads the tier and the accepted records on the lane's own branch.
+- Each lane has its own git worktree, kept for the whole change, so a builder does not wait for a fresh install. The guard protects the guardrail files in it as in the checkout. New technology must be allowed by a record on the lane's branch and in the session's checkout, so such a record is merged before the lane uses it.
 - One builder per lane at a time. A fix round counts as the lane's builder. Two builders never share a worktree.
 - Several builders inside one lane only on the person's word, and only for tasks that share no files or interfaces.
 - Every agent runs every command inside its own lane folder. The brief names it.

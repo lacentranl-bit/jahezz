@@ -4,24 +4,36 @@
 
 The guard protects files in git worktrees as well. It judged every path from one folder, the session's project. So an edit of a guardrail card, the settings or the set profile, or an `Accepted` line in a decision record, was blocked in the main checkout and passed in a worktree of the same repository. One worktree per piece of work is a common way to work with agents, so this was an ordinary case.
 
-- A file in another working tree of the project's repository is judged by the same rules, relative to that working tree. That holds for a worktree beside the checkout or inside it, for the main checkout when the session runs in a worktree, for a relative path when the session's folder is in a worktree, and for a file that does not exist yet. A project in a subfolder of its repository is guarded in the same subfolder of the other trees.
-- The guard recognises the repository by the git directory its working trees share, which it reads from the `.git` files. It starts no git process.
-- The tier and the accepted records come from the working tree the edited file is in. A record accepted on a worktree's branch unlocks its technology there and nowhere else; before, the records of the session's project decided for every folder. When the profile on that branch has no tier yet, the tier of the session's project counts, and the profile stays closed.
+Newly blocked:
+
+- In another working tree of the project's repository: everything the guard blocks in the project, judged relative to that tree. That holds for a worktree beside the checkout or inside it, for the main checkout when the session runs in a worktree, for a relative path when the session's folder is in a worktree, and for a file that does not exist yet. A project in a subfolder of its repository is guarded in the same subfolder of the other trees.
+- In another working tree: technology in a manifest that the session's project allows and that tree does not. Both must allow it, by tier or by an accepted record. When the profile of that tree has no tier yet, the tier of the session's project counts there, and the profile stays closed.
+- With the file tools, in any folder: a file named `.git`, and in a git directory the file `commondir` and everything under `worktrees/`. They tell git, and the guard, which repository a folder belongs to, so an edit of them could take a worktree out of the guard's sight. Git changes them through its own commands. `.gitignore`, `.gitattributes`, `.gitmodules` and `.github/` are not affected.
+- Every edit under a folder whose `.git` leads to no git directory, inside the session's project as well: a `.git` file without a `gitdir:` line, one that names a folder that is gone or that is no git directory, a `commondir` file that is empty, missing or wrong, or a repository without its objects. Git stops at these too. The guard cannot tell which project the files belong to, so it follows its convention for a check it cannot do, and blocks. The message names the folder and what is missing.
+- When the `.git` of the session's own project is broken in one of these ways: edits in every other repository and worktree. Edits inside the project, and in folders outside any repository, are judged as before.
+
+Nothing passes now that was blocked before. The view from the session's project is always checked, and first; the other working trees can only add to it.
+
+How it works:
+
+- The guard recognises the repository by the git directory its working trees share, which it reads from the `.git` and `commondir` files. It starts no git process.
+- A record accepted on one branch only does not unlock its technology for a session that runs in another tree. Merge the record first, or run the session in that worktree. The message says so.
 - The guard's own lists always come from the `guard-config.json` beside the guard that runs, never from the copy on a worktree's branch.
-- A working tree that cannot be determined blocks the edit, as every other error of the guard does: a `.git` file above the edited file that cannot be read, or that names a git directory that is gone. A broken `.git` of the session's own project does not stop edits inside that project, because nothing has to be looked up for them.
+- A `.git` folder that holds no repository, such as an empty one, is passed over, as git does. Blocking there would stop ordinary work in every folder below a stray one.
 
 Unchanged on purpose:
 
-- The rules, the lists and the messages. Files of another repository and files outside any repository are judged as before: secret names, and manifests by the session's project.
+- Files of another repository and files outside any repository are judged as before: secret names, and manifests by the session's project.
 - An install command is judged by the session's project, whatever folder it runs in. Its text does not say reliably which folder it changes.
 
 Known limits:
 
-- As in the checkout, a shell command that writes a guardrail file, a decision record or a secret file is not checked.
+- As in the checkout, a shell command that writes a guardrail file, a decision record or a secret file is not checked, and neither is one that changes or removes a `.git` file.
 - A second clone counts as another repository. So does a submodule inside a worktree of its parent, because git gives it a git directory of its own there.
-- The path is judged as it is written. A link inside it is not followed, as before.
+- The path is judged as it is written, as before. A Windows short (8.3) name of a folder inside the tree passes, and so do other Windows spellings of the same place, such as a path that starts with `\\?\`, and a path through a link, such as a junction, to a subfolder of the tree.
+- `.claude/settings.local.json` is not on the protected list, as before.
 
-No rule added or removed; 166 rules. A project gets this only when it updates the package: as a plugin, update it; with a local install, run the installer with `--update`. `docs/decisions/README.md` is project-owned, so a project carries the new sentence on worktrees over by hand.
+No rule added or removed; 166 rules. A project gets this only when it updates the package: as a plugin, update it; with a local install, run the installer with `--update`. A project with a `guard-config.json` of its own adds the four new `protectedPaths` lines by hand. `docs/decisions/README.md` is project-owned, so a project carries the new sentence on worktrees over by hand as well.
 
 ## 0.14.0 (2026-12-23)
 

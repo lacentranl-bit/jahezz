@@ -721,6 +721,7 @@ test('a worktree whose .git file holds a relative path is recognised', () => {
   setGitFile(tree, 'gitdir: ../../app/.git/worktrees/task-1\n');
   git(tree, 'status');
   expectWrite(app, path.join(tree, CARD), 2);
+  expectWrite(app, path.join(tree, 'src', 'app.ts'), 0);
 });
 
 test('the guard needs no git program to recognise a worktree', () => {
@@ -784,41 +785,95 @@ test('a project in a subfolder of its repository is guarded at the same place in
   }
 });
 
-test('technology in a worktree is judged by the records and the tier of that worktree', () => {
-  const app = repository();
-  const [tree, plain, medium, unset] = ['task-1', 'task-2', 'task-3', 'task-4'].map((name) => beside(app, name));
-  const expectManifest = (dir, name, status, why) => {
-    const result = guardAt(app, 'Write', { file_path: path.join(dir, 'package.json'), content: `{"dependencies":{"${name}":"1.0.0"}}` });
-    assert.equal(result.status, status, `${name}: ${why}\n${result.stderr}`);
-    if (status === 2) assert.match(result.stderr, /SCL-03/);
-  };
-  record(tree, '0005', { Allows: 'kafkajs' });
-  expectManifest(tree, 'kafkajs', 0, 'accepted in this worktree');
-  expectManifest(app, 'kafkajs', 2, 'not accepted in the checkout');
-  expectManifest(plain, 'kafkajs', 2, 'not accepted in the other worktree');
-  // A path that goes through the worktree and out of it again is not in it.
-  const through = guardAt(app, 'Write', { file_path: `${tree}/../../plain/package.json`, content: '{"kafkajs":"1"}' });
-  assert.equal(through.status, 2, through.stderr);
-  record(app, '0006', { Allows: 'mongodb' });
-  expectManifest(app, 'mongodb', 0, 'accepted in the checkout');
-  expectManifest(tree, 'mongodb', 2, 'not accepted on the branch of this worktree');
+// A manifest that brings in one technology, written by a session in "dir".
+const writeManifest = (dir, file, name) => guardAt(dir, 'Write', { file_path: file, content: `{"dependencies":{"${name}":"1.0.0"}}` });
+function expectManifest(session, dir, name, status, why) {
+  const result = writeManifest(session, path.join(dir, 'package.json'), name);
+  assert.equal(result.status, status, `${name}: ${why}\n${result.stderr}`);
+  if (status === 2) assert.match(result.stderr, /SCL-03/, why);
+  return result.stderr;
+}
+function setTier(dir, tier) {
+  const file = path.join(dir, PROFILE);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^- tier: .*$/m, `- tier: ${tier}`));
+}
 
-  const setTier = (dir, tier) => {
-    const file = path.join(dir, PROFILE);
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^- tier: .*$/m, `- tier: ${tier}`));
-  };
+test('technology in a worktree must be allowed by the session project and by that worktree', () => {
+  const app = repository();
+  const [tree, medium, unset] = ['task-1', 'task-2', 'task-3'].map((name) => beside(app, name));
+  record(tree, '0005', { Allows: 'kafkajs' });
+  const why = expectManifest(app, tree, 'kafkajs', 2, 'accepted on this branch only');
+  assert.match(why, /must both allow it: merge a record that is accepted on one branch only, or run the session in that worktree/);
+  assert.doesNotMatch(expectManifest(app, app, 'kafkajs', 2, 'not accepted in the checkout'), /worktree/);
+  expectManifest(tree, tree, 'kafkajs', 0, 'accepted, and the session runs in that worktree');
+  record(app, '0005', { Allows: 'kafkajs' });
+  expectManifest(app, tree, 'kafkajs', 0, 'accepted in both');
+  record(app, '0006', { Allows: 'mongodb' });
+  expectManifest(app, app, 'mongodb', 0, 'accepted in the checkout');
+  expectManifest(app, tree, 'mongodb', 2, 'accepted in the checkout only');
+  // A path that goes through the worktree and out of it again is not in it.
+  const through = writeManifest(app, `${tree}/../../plain/package.json`, 'mongodb');
+  assert.equal(through.status, 0, through.stderr);
+
   setTier(medium, 'M');
-  expectManifest(medium, 'redis', 0, 'this worktree has tier M');
-  expectManifest(medium, 'pulsar', 2, 'above tier M');
-  expectManifest(app, 'redis', 2, 'the checkout has tier S');
+  expectManifest(app, medium, 'redis', 2, 'tier M on this branch only');
+  expectManifest(medium, medium, 'redis', 0, 'tier M, and the session runs in that worktree');
+  expectManifest(medium, app, 'redis', 2, 'tier S in the folder of the file');
   // A branch from before the tier was set: the project's own tier counts, and its profile stays closed.
   setTier(unset, '?');
-  expectManifest(unset, 'redis', 2, 'no tier on the branch, tier S in the project');
+  expectManifest(app, unset, 'mongodb', 2, 'no tier and no record on the branch');
   expectWrite(app, path.join(unset, PROFILE), 2);
   // An install command names no file, so it is judged by the session's project, whatever folder it runs in.
-  for (const [name, status] of [['kafkajs', 2], ['mongodb', 0]]) {
-    assert.equal(guardAt(app, 'Bash', { command: `npm install ${name}` }, { cwd: tree }).status, status, name);
+  for (const [name, status] of [['redis', 2], ['mongodb', 0]]) {
+    assert.equal(guardAt(app, 'Bash', { command: `npm install ${name}` }, { cwd: medium }).status, status, name);
   }
+});
+
+test('a record or a profile with a .git file beside it unlocks no technology', () => {
+  const app = repository();
+  const tree = beside(app);
+  const accepted = '# 0001\n\n- Status: Accepted\n- Allows: redis\n';
+  for (const [dir, pointer, files] of [
+    [path.join(app, 'src'), 'gitdir: ../.git\n', { 'docs/decisions/0001-x.md': accepted }],
+    [path.join(app, 'lib'), 'gitdir: ../.git\n', { [PROFILE]: '- tier: L\n' }],
+    [path.join(tree, 'web'), fs.readFileSync(path.join(tree, '.git'), 'utf8'), { 'docs/decisions/0001-x.md': accepted }],
+  ]) {
+    for (const [name, content] of Object.entries({ ...files, '.git': pointer })) {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), content);
+    }
+    expectManifest(app, dir, 'redis', 2, dir);
+  }
+});
+
+test('a manifest that only the list of the worktree names is judged by both as well', () => {
+  const app = repository();
+  const tree = beside(app);
+  const file = path.join(app, '.claude', 'hooks', 'guard-config.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), manifestFiles: ['deploy/stack.json'] }));
+  record(tree, '0005', { Allows: 'redis' });
+  assert.equal(writeManifest(app, path.join(tree, 'deploy', 'stack.json'), 'redis').status, 2);
+  assert.equal(writeManifest(app, path.join(tree, 'deploy', 'stack.json'), 'react').status, 0);
+});
+
+test('the files that lead git from a folder to its repository are not written by the file tools', () => {
+  const app = repository();
+  const tree = beside(app);
+  const main = path.join(app, '.git');
+  for (const file of [
+    path.join(tree, '.git'), path.join(app, 'src', '.git'), path.join(main, 'commondir'),
+    path.join(main, 'worktrees', 'task-1', 'commondir'), path.join(main, 'worktrees', 'task-1', 'gitdir'),
+    path.join(app, 'hub.git', 'worktrees', 'task-1', 'commondir'),
+  ]) {
+    expectWrite(app, file, 2);
+    assert.match(guardAt(app, 'Edit', { file_path: file, old_string: 'a', new_string: 'b' }).stderr, /which repository a folder belongs to/, file);
+  }
+  for (const dir of [app, tree]) {
+    for (const file of ['.gitignore', '.gitattributes', '.gitmodules', 'src/.gitkeep', '.github/workflows/ci.yml', '.github/dependabot.yml', 'src/git/worktrees/list.ts', 'src/app.ts']) {
+      expectWrite(app, path.join(dir, file), 0);
+    }
+  }
+  expectWrite(app, path.join(main, 'COMMIT_EDITMSG'), 0);
 });
 
 test('the profile in a worktree can be filled in while no tier is set', () => {
@@ -826,16 +881,84 @@ test('the profile in a worktree can be filled in while no tier is set', () => {
   expectWrite(app, path.join(beside(app), PROFILE), 0);
 });
 
-test('a working tree that cannot be determined blocks the edit, as every other error of the guard does', () => {
+test('a .git that leads to no git directory blocks the edits under its folder, and the message says so', () => {
   const app = repository();
   const tree = beside(app);
-  for (const text of ['gitdir: ../../app/.git/worktrees/gone\n', 'not a pointer\n', '']) {
+  const pointer = fs.readFileSync(path.join(tree, '.git'), 'utf8');
+  const commondir = path.join(app, '.git', 'worktrees', 'task-1', 'commondir');
+  const expectBlocked = (why) => {
+    const { status, stderr } = guardAt(app, 'Write', { file_path: path.join(tree, 'src', 'app.ts'), content: 'x' });
+    assert.equal(status, 2, `${why}\n${stderr}`);
+    assert.ok(stderr.includes(`Edits under ${tree} are blocked`), `${why}\n${stderr}`);
+    assert.doesNotMatch(stderr, /could not run|Nothing passes/, why);
+  };
+  for (const text of ['gitdir: ../../app/.git/worktrees/gone\n', 'not a pointer\n', '', `gitdir: ${path.join(app, 'docs')}\n`, `gitdir: ${path.join(app, CARD)}\n`]) {
     setGitFile(tree, text);
-    const result = guardAt(app, 'Write', { file_path: path.join(tree, 'src', 'app.ts'), content: 'x' });
-    assert.equal(result.status, 2, `${JSON.stringify(text)}\n${result.stderr}`);
-    assert.match(result.stderr, /could not run/);
+    expectBlocked(`.git: ${JSON.stringify(text)}`);
   }
-  // Inside the session's own project nothing has to be looked up, so a broken .git there changes nothing.
+  setGitFile(tree, pointer);
+  for (const text of ['', '../../../nope\n', '../../../docs\n']) {
+    fs.writeFileSync(commondir, text);
+    expectBlocked(`commondir: ${JSON.stringify(text)}`);
+  }
+  fs.rmSync(commondir);
+  expectBlocked('no commondir');
+  fs.writeFileSync(commondir, '../..\n');
+  expectWrite(app, path.join(tree, 'src', 'app.ts'), 0);
+});
+
+test('a broken .git of the session project blocks edits in other repositories only', () => {
+  const app = repository();
+  const tree = beside(app);
+  setGitFile(tree, 'gitdir: ../../app/.git/worktrees/gone\n');
   expectWrite(tree, path.join(tree, 'src', 'app.ts'), 0);
   expectWrite(tree, path.join(tree, CARD), 2);
+  expectWrite(tree, path.join(path.dirname(app), 'plain', 'app.ts'), 0);
+  const { status, stderr } = guardAt(tree, 'Write', { file_path: path.join(app, 'src', 'app.ts'), content: 'x' });
+  assert.equal(status, 2, stderr);
+  assert.ok(stderr.includes(`Edits under ${app} are blocked`) && stderr.includes(path.join(tree, '.git')), stderr);
+});
+
+test('a .git folder that holds no repository is passed over, as git does', () => {
+  const app = repository();
+  const tree = beside(app);
+  for (const [dir, child] of [[path.join(path.dirname(app), 'plain'), 'hooks'], [path.join(app, 'fixture'), ''], [path.join(tree, 'docs', 'guardrails'), ''], [path.join(tree, 'src'), 'hooks']]) {
+    fs.mkdirSync(path.join(dir, '.git', child), { recursive: true });
+    if (!dir.endsWith('guardrails')) expectWrite(app, path.join(dir, 'app.ts'), 0);
+  }
+  expectWrite(app, path.join(tree, CARD), 2);
+  // One that has lost its objects is a damaged repository.
+  const damaged = path.join(path.dirname(app), 'damaged');
+  git(path.dirname(app), 'init', '-q', damaged);
+  expectWrite(app, path.join(damaged, 'app.ts'), 0);
+  fs.rmSync(path.join(damaged, '.git', 'objects'), { recursive: true });
+  expectWrite(app, path.join(damaged, 'app.ts'), 2);
+  fs.rmSync(path.join(app, '.git', 'HEAD'));
+  expectWrite(app, path.join(tree, CARD), 2);
+});
+
+test('a very deep path is judged within the time the hook has', () => {
+  const app = repository();
+  const tree = beside(app);
+  const deep = '/a'.repeat(12000);
+  const timed = (file) =>
+    spawnSync(process.execPath, [path.join(app, '.claude', 'hooks', 'guard.mjs')], {
+      input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: file, content: 'x' }, cwd: app }),
+      encoding: 'utf8',
+      env: guardEnv(app),
+      timeout: 10000,
+    });
+  for (const [file, status] of [[`${tree}/src${deep}/x.ts`, 0], [`${app}/src${deep}/x.ts`, 0], [`${tree}/.claude/hooks${deep}/x.mjs`, 2]]) {
+    const result = timed(file);
+    assert.equal(result.status, status, `${file.slice(0, 120)}: ${result.error?.code} ${result.stderr.slice(0, 200)}`);
+    if (status === 2) assert.match(result.stderr, /is a guardrail file/);
+  }
+});
+
+test('the view from the session project comes first', () => {
+  const app = repository();
+  const dir = path.join(app, '.claude', 'hooks', 'x');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, '.git'), 'not a pointer');
+  assert.match(guardAt(app, 'Write', { file_path: path.join(dir, 'y.mjs'), content: 'x' }).stderr, /is a guardrail file/);
 });
