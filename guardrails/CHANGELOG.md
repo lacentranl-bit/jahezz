@@ -1,5 +1,28 @@
 # Changelog: guardrails
 
+## 0.15.0 (2026-12-24)
+
+The guard protects files in git worktrees as well. It judged every path from one folder, the session's project. So an edit of a guardrail card, the settings or the set profile, or an `Accepted` line in a decision record, was blocked in the main checkout and passed in a worktree of the same repository. One worktree per piece of work is a common way to work with agents, so this was an ordinary case.
+
+- A file in another working tree of the project's repository is judged by the same rules, relative to that working tree. That holds for a worktree beside the checkout or inside it, for the main checkout when the session runs in a worktree, for a relative path when the session's folder is in a worktree, and for a file that does not exist yet. A project in a subfolder of its repository is guarded in the same subfolder of the other trees.
+- The guard recognises the repository by the git directory its working trees share, which it reads from the `.git` files. It starts no git process.
+- The tier and the accepted records come from the working tree the edited file is in. A record accepted on a worktree's branch unlocks its technology there and nowhere else; before, the records of the session's project decided for every folder. When the profile on that branch has no tier yet, the tier of the session's project counts, and the profile stays closed.
+- The guard's own lists always come from the `guard-config.json` beside the guard that runs, never from the copy on a worktree's branch.
+- A working tree that cannot be determined blocks the edit, as every other error of the guard does: a `.git` file above the edited file that cannot be read, or that names a git directory that is gone. A broken `.git` of the session's own project does not stop edits inside that project, because nothing has to be looked up for them.
+
+Unchanged on purpose:
+
+- The rules, the lists and the messages. Files of another repository and files outside any repository are judged as before: secret names, and manifests by the session's project.
+- An install command is judged by the session's project, whatever folder it runs in. Its text does not say reliably which folder it changes.
+
+Known limits:
+
+- As in the checkout, a shell command that writes a guardrail file, a decision record or a secret file is not checked.
+- A second clone counts as another repository. So does a submodule inside a worktree of its parent, because git gives it a git directory of its own there.
+- The path is judged as it is written. A link inside it is not followed, as before.
+
+No rule added or removed; 166 rules. A project gets this only when it updates the package: as a plugin, update it; with a local install, run the installer with `--update`. `docs/decisions/README.md` is project-owned, so a project carries the new sentence on worktrees over by hand.
+
 ## 0.14.0 (2026-12-23)
 
 A review of the guard found that it covered less than its rules assume. This release closes those gaps. Nothing the guard or the permission rules blocked before passes now.
