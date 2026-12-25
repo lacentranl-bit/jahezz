@@ -498,6 +498,80 @@ test('the permission rules deny reading secret files on any path', () => {
   assert.deepEqual(ask, ['Bash(git push *)'], 'the ask list is as before');
 });
 
+test('the local settings file of the project is guarded as the project settings are, by every file tool', () => {
+  const dir = project();
+  for (const file of ['.claude/settings.json', '.claude/settings.local.json']) {
+    for (const [tool, input] of [
+      ['Write', { file_path: path.join(dir, file), content: '{}' }],
+      ['Edit', { file_path: path.join(dir, file), old_string: '{', new_string: '{ ' }],
+      ['NotebookEdit', { notebook_path: path.join(dir, file), new_source: '{}' }],
+    ]) {
+      const result = guard(dir, tool, input);
+      assert.equal(result.status, 2, `${tool} ${file}\n${result.stderr}`);
+      assert.match(result.stderr, /GOV-05/, `${tool} ${file}`);
+    }
+  }
+  assert.equal(guard(dir, 'Write', { file_path: path.join(dir, '.claude', 'settings.local.json'), content: '{}' }).status, 2, 'a relative path too');
+});
+
+test("Claude Code's own settings and installed plugins in the user's home folder are guarded, and other files there are not", () => {
+  const dir = project();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'guardrails-home-'));
+  const env = { HOME: home, USERPROFILE: home };
+  const guarded = ['.claude/settings.json', '.claude/settings.local.json', '.claude.json', '.claude/plugins/installed_plugins.json', '.claude/plugins/cache/market/plugin/1.0.0/agents/reviewer.md', '.claude/plugins/marketplaces/market/plugin/hooks/hooks.json'];
+  for (const file of guarded) {
+    for (const [tool, input] of [
+      ['Write', { file_path: path.join(home, file), content: '{}' }],
+      ['Edit', { file_path: path.join(home, file), old_string: '{', new_string: '{ ' }],
+    ]) {
+      const result = guardAt(dir, tool, input, { env });
+      assert.equal(result.status, 2, `${tool} ${file}\n${result.stderr}`);
+      assert.match(result.stderr, /GOV-05/, `${tool} ${file}`);
+    }
+  }
+  // The same name in another letter case is the same file on a case-insensitive disk.
+  assert.equal(guardAt(dir, 'Write', { file_path: path.join(home, '.Claude', 'Settings.json'), content: '{}' }, { env }).status, 2, 'letter case');
+  // Known-good controls: notes and projects kept under the home folder are not the guard's.
+  for (const file of ['.claude/projects/app/memory/note.md', 'notes/todo.md', '.claude/settings.json.bak']) {
+    const result = guardAt(dir, 'Write', { file_path: path.join(home, file), content: 'x' }, { env });
+    assert.equal(result.status, 0, `${file}\n${result.stderr}`);
+  }
+  // A person who started the session unlocked may change them, as with the project's guardrail files.
+  assert.equal(guardAt(dir, 'Write', { file_path: path.join(home, '.claude', 'settings.json'), content: '{}' }, { env: { ...env, GUARDRAILS_UNLOCK: '1' } }).status, 0, 'unlocked');
+});
+
+test('a shell command that switches off or removes a plugin or a marketplace is blocked, and other plugin commands pass', () => {
+  const dir = project();
+  for (const command of [
+    'claude plugin disable guardrails@market',
+    'claude plugins disable guardrails',
+    'claude plugin uninstall guardrails@market',
+    'claude plugin remove guardrails',
+    'claude plugin prune',
+    'claude plugin autoremove',
+    'claude plugin marketplace remove market',
+    'claude plugin marketplace rm market',
+    'claude --debug plugin disable guardrails',
+    'claude.exe plugin disable guardrails',
+    'echo y | claude plugin uninstall guardrails',
+  ]) {
+    for (const tool of SHELLS) {
+      const result = guard(dir, tool, { command });
+      assert.equal(result.status, 2, `${tool}: ${command}\n${result.stderr}`);
+      assert.match(result.stderr, /GOV-05/, `${tool}: ${command}`);
+    }
+  }
+  for (const command of [
+    'claude plugin list',
+    'claude plugin validate .',
+    'claude plugin update guardrails@market',
+    'claude plugin marketplace update market',
+    'claude plugin marketplace list',
+    'git commit -m "say how to disable a plugin: claude plugin disable"',
+    'grep -rn "plugin disable" docs',
+  ]) expectCommand(dir, command, 0);
+});
+
 test('setting a decision record to Accepted is blocked whatever the size of the edit', () => {
   const dir = project();
   record(dir, '0002', { Status: 'Proposed' });

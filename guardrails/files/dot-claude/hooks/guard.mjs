@@ -5,9 +5,11 @@
 // When the guard itself fails it blocks as well: a guard that cannot check lets nothing through.
 // What it blocks is configured in guard-config.json, next to this file.
 // A file in another git worktree of this project's repository is guarded as in this checkout.
+// Claude Code's own settings and installed plugins in the user's home folder are guarded too.
 // Rules enforced: SEC-01, GOV-05, SCL-03, DLV-01, DLV-04, DLV-09.
 
 import { readFileSync, existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, resolve, relative, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -209,6 +211,7 @@ function checkFileWrite(input, config) {
   const written = [ti.content, ti.new_string, ti.new_source, ...(Array.isArray(ti.edits) ? ti.edits.map((e) => e.new_string) : [])]
     .filter(Boolean)
     .join('\n');
+  if (process.env.GUARDRAILS_UNLOCK !== '1') checkUserPath(abs, config);
   // Seen from this checkout first, and then from every other working tree that holds the file.
   // One view that blocks is enough, so nothing in another folder can allow what this project does not.
   checkPath(ROOT, abs, written, input, config);
@@ -222,6 +225,16 @@ function checkFileWrite(input, config) {
       'merge a record that is accepted on one branch only, or run the session in that worktree.'
     : '';
   for (const base of views) checkTier(written, config, toRelative(base, abs), base, note);
+}
+
+// Claude Code's own settings and its installed plugins live in the user's home folder, outside every project.
+// They decide which hooks and plugins run, so they are guarded as the project's settings are.
+function checkUserPath(abs, config) {
+  const rel = toRelative(resolve(homedir()), abs);
+  if (rel.startsWith('..') || isAbsolute(rel)) return;
+  if (matchesAny(rel, config.userPaths)) {
+    block('GOV-05', `${rel} in the home folder is a setting of Claude Code or a file of an installed plugin. It decides which checks run, so a person changes it.`);
+  }
 }
 
 function checkPath(base, abs, written, input, config) {
