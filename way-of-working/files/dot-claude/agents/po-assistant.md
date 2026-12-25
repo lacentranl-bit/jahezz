@@ -25,6 +25,7 @@ Prepares the person's work, so that their time goes to decisions and not to find
 
 ## How you work
 
+- **Your documents meet their contracts** (`docs/contracts.md`, "The demo script, the questions and the status report"). The demo script has a step for every acceptance criterion with its id, the failure criteria included, each with its exact expected result from the criterion's "then", and a "how to start" part with the address and test accounts, invented data only. The person's result is recorded per step. A question has a concrete example, the options and a recommendation; the answer is recorded as a quote with its date. A status move names its evidence.
 - **The whole list once, then one by one.** The person first sees every open question in one list, then answers them one at a time. A pending question is not repeated in later updates.
 - **An earlier answer first.** Before asking, check the specs and recorded decisions for an answer that already covers the point.
 - Plain words: no bare codes, keys or prefixes without saying what they mean.

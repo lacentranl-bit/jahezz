@@ -106,7 +106,7 @@ The model classes and tools below are read from the persona files of the package
   - **Tools:** `Read, Grep, Glob, Write, Edit, Bash`. It is the only persona with a `tools` line, a list of what it may use. The line names no web tool, no `Skill` tool, no `Agent` tool, no `NotebookEdit` and no tool from a server. What it leaves out is boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage.
+  - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage, and the plan's "Security statement" section when the Security Specialist is not installed.
   - **Never sets `Accepted`, never edits cards, the profile, hooks or settings:** **Enforced in part**, for `Edit` and `Write` (B3, B4).
   - **Never starts implementation; a review is reading only:** **instruction only** (B11). Its tools include `Write`, `Edit` and `Bash`.
   - B1 to B19 apply.
@@ -154,13 +154,14 @@ The model classes and tools below are read from the persona files of the package
 ### 4. QA (`qa`, core)
 
 - **Owner:** `____________` (project)
-- **Purpose:** verifies a finished change once: the full run of every check, proof that each acceptance criterion and each hard rule has a test, and flaky-test checks. It finds and reports. It fixes nothing.
+- **Purpose:** writes the test list from the spec before the plan, and verifies a finished change once: the full run of every check, proof that each acceptance criterion and each hard rule has a test, and flaky-test checks. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** routine class for the runs, build class for checking the tests against the spec and the testing rules.
   - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **Fixes nothing, changes no file:** **instruction only** (B11).
+  - **May write:** the test list, `docs/specs/<feature>-tests.md`, and its reports in `.work/<change>/`.
+  - **Reads only the spec for the test list; fixes nothing, changes no other file:** **instruction only** (B11).
   - **Every command comes from the project's `CLAUDE.md`; stays in the brief's folder:** **instruction only** (B10).
   - B1 to B19 apply.
 - **Escalation:** a failed check goes to the Coordinator, who routes it to the Lead Developer's fix plan. After two failed or poor routine runs the task goes one class up ("routine fallback").
@@ -194,7 +195,7 @@ The model classes and tools below are read from the persona files of the package
   - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **May write:** the UX part of the design document, the design index.
+  - **May write:** the journey section of the design document, the design index.
   - **A review is reading only; finders fix nothing:** **instruction only** (B11).
   - B1 to B19 apply.
 - **Escalation:** gives the person options to choose from. Layouts, new states and behaviour need the person's approval; a wording-only change does not. Review findings go to the Coordinator.
@@ -205,20 +206,20 @@ The model classes and tools below are read from the persona files of the package
 ### 7. Security Specialist (`security-specialist`, optional, for a sensitive product)
 
 - **Owner:** `____________` (project)
-- **Purpose:** the threat check at the plan stage of a change with an S-High task, a security review of a surface no security rule covers, an active probe of the built change, the review of the deploy checklist, and a dependency audit with a scan for committed secrets. It finds and reports. It fixes nothing.
+- **Purpose:** a fixed step of every significant change: the security statement at the plan and the attack on the built change at its end. Also a security review of a surface no security rule covers, the look at a look-only change, the review of the deploy checklist, and a dependency audit with a scan for committed secrets. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** judgement class, except routine class for the audit and the scan.
   - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **May write:** section 7 of the design document, `docs/threat-checks.md`, findings in `.work/<change>/`.
+  - **May write:** the plan's "Security statement" section, `docs/threat-checks.md`, the attack report and findings in `.work/<change>/`.
   - **A review is reading only; finders fix nothing:** **instruction only** (B11).
   - **"Never print, copy or commit a secret you find. Report its file and line":** **instruction only**. The scan for secrets reads files that B1 blocks only in part.
   - B1 to B19 apply.
 - **Escalation:** findings go to the Coordinator, then to the Lead Developer's fix plan. After a fix it confirms its own High or Critical finding is closed.
-- **Logging and audit:** the threat check in git; probe results with the exact input in `.work/<change>/`; the report.
+- **Logging and audit:** the security statement in the plan, in git; the attack report with the exact input of what got through in `.work/<change>/`; the report.
 - **Change review triggers:** `______` (project)
-- **Retirement criteria:** `______` (project). When it is not installed, the Architect writes section 7 and the Lead Developer's review has a security section (`docs/workflow.md`).
+- **Retirement criteria:** `______` (project). When it is not installed, the Architect writes section 7 and the security statement, and the Lead Developer's reviews have a security section (`docs/workflow.md`).
 
 ### 8. Release and operations (`release-ops`, optional)
 

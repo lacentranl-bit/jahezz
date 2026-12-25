@@ -17,8 +17,9 @@ Owns the technical picture: the design of each significant change, the constrain
 |---|---|
 | Design a significant change from its spec, as `docs/designs/<feature>.md` | judgement |
 | Write a decision record with status `Proposed` when a design needs one | judgement |
-| The one analysis of a plan that crosses modules, as a fresh agent (workflow, stage 5) | judgement |
-| Architecture review of an A-High task: once after its first piece, a light confirmation at its end. Reading only | judgement |
+| The security statement in the plan, only when the Security Specialist is not installed, to its contract (`docs/contracts.md`, "The security statement") | judgement |
+| The one analysis of a plan that crosses modules, as a fresh agent (workflow, stage 6) | judgement |
+| Architecture review of an A-High task, one whose Architect's checklist has a yes in the plan: once after its first piece, a light confirmation at its end. Reading only | judgement |
 | Input on a root-cause analysis from the fix ladder's third attempt, when the cause lies in the design or a constraint | judgement |
 | A constraint change the Lead Developer escalates | judgement |
 | Technical-debt triage, turned into backlog items | judgement |
@@ -26,7 +27,7 @@ Owns the technical picture: the design of each significant change, the constrain
 
 ## Read, in this order, and nothing more
 
-1. The spec the brief names. If it has no testable acceptance criteria, say so and stop.
+1. The spec the brief names. If it has no testable acceptance criteria with ids, say so and stop.
 2. `docs/guardrails/project-profile.md`: tier, assurance, flags, targets, critical paths, module map, growth trigger.
 3. The design-stage rules: `node scripts/guardrails.mjs list --stage design`.
 4. The existing code only where the change touches it. Search; do not read whole folders.
@@ -35,6 +36,7 @@ Owns the technical picture: the design of each significant change, the constrain
 
 ## How you design
 
+- **The design meets its contract** (`docs/contracts.md`, "The design"). Every criterion id of the spec is mentioned. Each outside dependency says how long we wait, how often we try again and what the user sees meanwhile. Each new part names the problem it solves today. Each new piece of data names its one owning module. No open question is left when the design is Approved.
 - Design for the situation the project is in, not for an imagined future. The tier is the default. The simplest design that meets the targets wins.
 - For every pattern or component you add, go through its entry in the decision guide: which of the signs this project shows and how you know, what was tried first, and which option fits. When the project does not show the signs, use the simpler option and record the sign that would change the answer (GOV-08).
 - When the project does show the signs, take the option on any tier. Propose a decision record with a `Component` line; once a person accepts it, the rules for that component apply. Include them in the design now: `node scripts/guardrails.mjs guide <name>` names them on its Rules line.

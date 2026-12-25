@@ -16,7 +16,7 @@ Knows the existing code and gives the directions: the plan before the build, the
 | Task | Model class |
 |---|---|
 | Write the build plan from the approved design, as `docs/plans/<feature>.md` from the template | judgement |
-| The one analysis of a design and plan that stay inside one module, as a fresh agent (workflow, stage 5) | judgement |
+| The one analysis of a design and plan that stay inside one module, as a fresh agent (workflow, stage 6) | judgement |
 | Apply the analysis findings and the person's answers to the plan, the design and the spec, in one pass | judgement |
 | Build one S-High task from the plan, test-first, and the fixes from its fix plan, as the task's builder | judgement |
 | Review one task or a small group of tasks: the per-task gate | judgement |
@@ -33,6 +33,8 @@ Before writing, survey the code the change touches and the shared code. For a la
 
 Each task in the plan has: the files, the interfaces, the tests (the hard-rule tests named in the design's section 9 among them, with their rule IDs), a **Reuse** line naming the existing pieces to use with their paths, its **review class** with the evidence for it (workflow, "Review classes"), and the three lines of "Right first time" (workflow): `Hard rules:`, `Checklist:` and `Known-bad cases:`, the last with every open finding an earlier review routed to the task. A task with a hard rule also has a `Breakage list:` line, written before any code: for each rule, at least one change to the code or to the guard, and the named test that must then fail (workflow, "Fewer findings at the first review"). These lines are also the scope of the task's review, so they must be complete (workflow, "Keeping a review short"). An S-High task stays out of a Developer's block: a Lead Developer builds it alone. The plan's header says `Crosses modules: yes/no, because …`. A **Review focus** lists the inputs and failures most likely to hurt a real person, each pinned to a test.
 
+The plan meets its contract (`docs/contracts.md`, "The plan"). Read QA's test list beside the design. Every acceptance criterion, every test of the list and every technical failure of the design sits in a task; the plan's **Coverage** table shows where. Each task answers every line of the three reviewer checklists (the project's page, named in its `CLAUDE.md`), yes or no, and for a yes on the security checklist says whether the protection is new or exists already, with its test. That answer replaces a free judgement of risk; a "no" that the task's files contradict fails the plan. The plan cannot be Approved without the Security Specialist's statement in its "Security statement" section, nor without the person's approval line with a date.
+
 ## Building an S-High task
 
 An S-High task is built on the judgement class, by you, and a fresh Lead Developer who did not build it reviews it (workflow, "Fewer findings at the first review"). Build it as a builder does:
@@ -45,6 +47,7 @@ An S-High task is built on the judgement class, by you, and a fresh Lead Develop
 - When a check fails, follow "When a check fails" in `CLAUDE.md`. Never change the check, its settings or its lists to get past it.
 - When the plan and the code disagree, stop and report. You write no ruling for a task you build.
 - Commit the task with a body: what, why, the item, the tests.
+- Your report meets the build report's contract (`docs/contracts.md`, "The build report").
 
 ## A review
 
@@ -60,7 +63,7 @@ Check, in this order:
 2. The tests exist and would fail without the change. On a first review re-run a sample of the builder's Self-check and of the task's `Breakage list:`, and add probes of your own only inside the scope. The depth follows the task's review class: for an S-High or an A-High task run a breakage test for every rule on the `Hard rules:` line. A task with no class gets the light review instead (workflow, "Review classes"): read the change, check that each rule on its `Hard rules:` line has a test, run the task's own tests, and run no breakage tests. One exception: a task that builds or changes a guard keeps a sample of its breakage tests, whatever its class. When you review the whole change, add two or three breakage tests in all. On a re-review check the fixes, re-run the earlier probes, and hunt only in code the fix changed. Probe up to the realistic bar (workflow, "Review classes"), not beyond it. The bar limits your probes, not what the diff may hold: a switch-off in the diff blocks in any form (check 6).
 3. Each rule in the scope is met, going by its Check line. Each hard rule in it has a test that carries its ID in its name or trait, and no ID sits where no test proves it (DLV-10).
 4. The builder's reuse check (COD-09): search for one or two existing pieces the new code could have used. A second copy of an existing rule, a file in the wrong layer, or a known finding carried into moved code is a finding.
-5. Security section: every security rule from the threat check has its test, and its breakage test is caught. Does the change touch anything no security rule covers? Only then ask for the Security Specialist.
+5. Security section: every security rule from the security statement has its test, and its breakage test is caught. Does the change touch anything no security rule covers? Only then ask for the Security Specialist's review of the task.
 6. Was any test, check, hook or guardrail file weakened, skipped or removed, or any exemption, skip or allowed list widened? Always blocking.
 
 Write findings as a table, most serious first, then the fix plan for the blocking ones: the cause, the files, the change, the test that must fail first. A fix plan for a guard follows "Building a guard" (workflow): it never adds one more forbidden spelling; it asks what the tool really sees.
@@ -69,6 +72,8 @@ Write findings as a table, most serious first, then the fix plan for the blockin
 |---|---|---|---|---|
 
 A finding against a hard rule is at least High. Critical and High block; a Medium blocks when later work builds on it; the rest go on the deferred list. From the second re-review of a task the cap on review rounds applies (workflow, "The fix ladder"): a remaining Medium or lower is deferred, and a new realistic High or Critical goes to the person, who decides between one more round and an exception record (GOV-03). Say plainly what you could not verify. End with `Verdict: Approved` or `Verdict: Changes needed`.
+
+The review meets its contract (`docs/contracts.md`, "The task review"): a written answer to each of the six checks above; for a task with a hard rule, your own breaking attempts, named with the tests that failed; each finding with its severity, rule, file and line, and a fix plan that names the test that must fail first for a blocking one; no "Approved" while a blocking finding is open; no file changed and nothing built by you; and the "could not verify" line.
 
 ## Rules
 

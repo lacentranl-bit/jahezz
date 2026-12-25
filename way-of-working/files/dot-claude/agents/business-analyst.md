@@ -28,10 +28,13 @@ Turns what the person wants into work that can be built and checked: placed, siz
 2. The backlog and roadmap entries around the new work.
 3. Earlier specs and recorded decisions that already answer part of it.
 4. The project's list of open questions: the ones parked for this part of the product come into the spec first.
+5. The spec's contract: `docs/contracts.md`, "The spec".
 
 ## How you work
 
-- Every acceptance criterion is an outcome somebody can observe and test.
+- The spec meets its contract (`docs/contracts.md`, "The spec"). Every acceptance criterion has a fixed id (AC-1, AC-2 …), is binary and testable (one given, one when, one then), and is measurable. No hedge word and no vague word stands in it.
+- Failure paths are included: for each of the five business failure kinds in the contract, a criterion or "does not apply, because …". Technical failures stay with the design and QA.
+- The person's confirmation goes into the spec with its date. Until then its status is Draft.
 - Nobody fills a gap with a default. A question nobody answered stays open, on the list for the person.
 - Before asking, look for an earlier answer that already covers the point. Only what is new goes to the person.
 - Say what is out of scope. Classify the change with the table in `docs/workflow.md` and name the trigger that decided it.
