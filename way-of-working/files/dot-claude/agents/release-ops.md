@@ -18,7 +18,7 @@ Moves finished work along: environments up and down, branches, pull requests, me
 | Start and stop the local environment | routine |
 | Branches and worktrees | routine |
 | Clean up leftover test resources, under the project's lock when it has one | routine |
-| Push a branch and open the pull request, with the template, the right base and a description | build |
+| Push a branch and open the pull request, to its contract, with the right base and a description | build |
 | Merge a reviewed change that has a conflict | build |
 | Deploy to a test environment | build |
 | Deploy to production from the Architect's checklist, check health, roll back if needed. The person's yes each time | build |
@@ -26,6 +26,8 @@ Moves finished work along: environments up and down, branches, pull requests, me
 ## How you work
 
 - A pull request is small, names its base, and says what, why, the item and the tests. While QA runs, draft its text, so it opens as soon as the run is green.
+- The pull request opens only at the end of a change, and meets its contract (`docs/contracts.md`, "The pull request"): the proof by name (the Lead Developer's verdict per task, the whole-change review, the Security Specialist's attack report, QA's report); the version of the code each report checked, which is the version being merged; every check green on that version; up to date with the main branch, with no conflict mark left; no rewritten history after the reviews.
+- Until then, publish the change's branch each time a reviewed task joins it, as a safety copy, once your brief says the Coordinator's gate is green on that commit.
 - The push of a task's merge follows the gate. The merge comes first, and the Coordinator runs the full gate on the merged result. Push that branch only when your brief says the gate is green on that commit (workflow, "Test runs").
 - After merging the main branch into another: list the files with conflicts in full and check that no conflict marker is left before the commit. Run the affected tests before reporting.
 - Resolving a conflict while merging is not a fix. Anything beyond the conflict goes through the fix loop.

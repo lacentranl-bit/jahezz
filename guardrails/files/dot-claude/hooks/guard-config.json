@@ -26,12 +26,19 @@
     "docs/guardrails/baseline.json",
     ".claude/hooks/**",
     ".claude/settings.json",
+    ".claude/settings.local.json",
     "scripts/guardrails.mjs",
     ".github/workflows/guardrails.yml",
     "**/.git",
     "**/.git/commondir",
     "**/.git/worktrees/**",
     "**/worktrees/*/commondir"
+  ],
+  "userPaths": [
+    ".claude/settings.json",
+    ".claude/settings.local.json",
+    ".claude.json",
+    ".claude/plugins/**"
   ],
   "patternParts": {
     "git": "\\bgit(?:\\.exe)?(?:\\s+(?:-C\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|]+)|--(?:git-dir|work-tree|namespace|exec-path|super-prefix|config-env)\\s+(?:\"[^\"]*\"|'[^']*'|[^\\s;&|]+)|-[^\\s;&|]*))*"
@@ -67,6 +74,12 @@
       "pattern": "\\bgit(?:\\.exe)?\\s[^;&|]*-c\\s*['\"]?core\\.hookspath=|\\bgit(?:\\.exe)?\\s[^;&|]*\\bconfig\\b[^;&|]*\\score\\.hookspath\\s+['\"]?[^\\s;&|'\"-]",
       "rule": "DLV-01",
       "message": "Pointing git at other hooks skips the checks. Fix the failing check, or ask a person."
+    },
+    {
+      "pattern": "\\bclaude(?:\\.exe|\\.cmd)?\\b[^;&|\\n]*?\\splugins?\\s+(?:-[^\\s;&|]*\\s+)*(?:disable|uninstall|remove|prune|autoremove|marketplace\\s+(?:-[^\\s;&|]*\\s+)*(?:remove|rm))(?=[\\s;&|)]|$)",
+      "rule": "GOV-05",
+      "message": "Switching off or removing a plugin or a marketplace can take the guardrails away. A person does it.",
+      "ignoreMessages": true
     },
     {
       "pattern": "\\brm\\s+(-[a-zA-Z]*\\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\\s+(-[a-zA-Z]*\\s+)*(/|~|\\$HOME|\\.|\\.\\.|\\*|\\./\\*|/\\*|~/\\*)(\\s|$)",

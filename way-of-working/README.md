@@ -10,7 +10,8 @@ It names no product, no technology and no operating system. Every command comes 
 
 | Path under `files/` | What |
 |---|---|
-| `docs/workflow.md` | Change classes, the ten stages, right first time (the plan's lines per task, the brief, the self-check, building a guard, keeping a review short, fewer findings at the first review), review classes and the realistic bar, the fix ladder and the cap on review rounds, test runs |
+| `docs/workflow.md` | Change classes, look-only changes, the eleven stages in two phases (planning with no branch, then one branch), the security step, right first time (the plan's lines per task, the brief, the self-check, building a guard, keeping a review short, fewer findings at the first review), review classes and the realistic bar, the fix ladder and the cap on review rounds, test runs |
+| `docs/contracts.md` | The handoff contracts: what each document passed from one agent to the next must contain, each point with what fails it, and the place of the three reviewer checklists |
 | `docs/agent-management.md` | The Coordinator, model per task, the brief, the report, fresh agents, parallel work, skills, changes to the shared packages |
 | `docs/session-management.md` | Exit points, the handover, starting a session, what needs the person, unattended runs |
 | `docs/token-management.md` | The thresholds in one table, twelve token rules, signs that something is wrong |
@@ -18,7 +19,7 @@ It names no product, no technology and no operating system. Every command comes 
 | `dot-claude/agents/` | Four core personas and five optional ones (below) |
 | `dot-claude/model-classes.json` | The model for each class, per source. Project-owned once installed |
 | `dot-claude/skills/` | `/start-session`, `/design`, `/design-review`, `/guardrail-check`, `/handover` |
-| `docs/templates/` | Spec, design doc, plan, handover |
+| `docs/templates/` | Spec, design doc, test list, plan, handover |
 
 Outside `files/`, for use as a Claude Code plugin and for installing: `.claude-plugin/plugin.json` (name, version, the list of persona files, and under `metadata` what the installer needs: project-owned files, optional personas, the model class per persona), `skills/sync/` (plugin-only command that copies the project files into a project), `tools/install.mjs` (the same file as in every package), and the `CLAUDE.md` and `.gitignore` fragments.
 
@@ -29,10 +30,10 @@ Outside `files/`, for use as a Claude Code plugin and for installing: `.claude-p
 | `architect` | Core | Designs before code, owns constraints and decision records. Reads the decision guide entry before choosing a pattern or component, and says when it relies on course material or an own proposal |
 | `lead-developer` | Core | Plans, analyses, reviews, writes fix plans, makes rulings, builds the S-High tasks |
 | `developer` | Core | Builds test-first, one task at a time |
-| `qa` | Core | Verifies once at the end; finds, fixes nothing |
+| `qa` | Core | Writes the test list from the spec before the plan; verifies once at the end; finds, fixes nothing |
 | `business-analyst` | Optional | Shapes work into specs and stories |
 | `ux-designer` | Optional, for a product with an interface | Journey, screens, states, copy, UX review |
-| `security-specialist` | Optional, for a sensitive product | Threat check, security review, probing |
+| `security-specialist` | Optional, for a sensitive product | A fixed step of every significant change: the security statement at the plan, the attack at the end |
 | `release-ops` | Optional | Environments, branches, pull requests, merges, deploys |
 | `po-assistant` | Optional | Plain questions, demo script, status |
 

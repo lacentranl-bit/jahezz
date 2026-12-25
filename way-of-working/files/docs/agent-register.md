@@ -50,10 +50,10 @@ The guard is `guard.mjs` from the `guardrails` package. It is registered for the
 |---|---|---|---|---|
 | B1 | Reading `.env`, `.env.*`, the `secrets/` folder and key files (`*.pem`, `*.key`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials.json`, `.aws/credentials`) | **Enforced in part**, for the read tools | Permission rules `Read(...)` | `.env` and the key files are denied anywhere, `.env.*` at any depth under the folders a session works in, `secrets/` in the project folder only. Example env files are denied as well. The guard does not check reads. A shell command that reads a file is not checked |
 | B2 | Writing a secret file | **Enforced** for `Edit`, `Write` and `NotebookEdit` | Guard, SEC-01, list `secretPaths` | A shell command that writes the file is not checked |
-| B3 | Changing guardrail cards, guides, the baseline, `.claude/hooks/`, `.claude/settings.json`, `scripts/guardrails.mjs`, the guardrails workflow file, the files that tell git which repository a folder belongs to (`.git`, `.git/commondir`, `.git/worktrees/`), and the guardrails plugin's own folder | **Enforced** for `Edit`, `Write` and `NotebookEdit` | Guard, GOV-05. Only `GUARDRAILS_UNLOCK=1`, set where Claude Code starts, opens it | A shell command that writes the file is not checked. The path is judged as it is written, so a Windows short (8.3) name of a folder, a path that starts with `\\?\`, or a link to a subfolder, passes. The persona files, `.claude/settings.local.json`, `.claude/model-classes.json`, `CLAUDE.md`, the way-of-working pages and this page are not on the list: that a person changes them is instruction only |
+| B3 | Changing guardrail cards, guides, the baseline, `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `scripts/guardrails.mjs`, the guardrails workflow file, the files that tell git which repository a folder belongs to (`.git`, `.git/commondir`, `.git/worktrees/`), the guardrails plugin's own folder, and in the user's home folder Claude Code's own settings files and installed plugins (guardrails 0.16.0) | **Enforced** for `Edit`, `Write` and `NotebookEdit` | Guard, GOV-05. Only `GUARDRAILS_UNLOCK=1`, set where Claude Code starts, opens it | A shell command that writes the file is not checked. The path is judged as it is written, so a Windows short (8.3) name of a folder, a path that starts with `\\?\`, or a link to a subfolder, passes. A Claude Code configuration folder moved out of the home folder is not covered. The persona files, `.claude/model-classes.json`, `CLAUDE.md`, the way-of-working pages and this page are not on the list: that a person changes them is instruction only |
 | B4 | Setting a decision record to `Accepted`; changing the header of an accepted record; changing the profile once its tier is set | **Enforced in part** | Guard, GOV-05 | The guard stops a file edit after which a record is `Accepted` and before which it was not, however small the edit, and any file edit whose text holds the `Accepted` status line. In a record that is `Accepted`, it stops an edit of any `- Key: value` line above the first `## ` heading; the body may be edited. A shell command that writes the record is not checked, and that rests on instruction. Otherwise the same limit as B3 |
 | B5 | Adding technology above the tier's ceiling | **Enforced in part**: for manifest files and for install commands in `Bash` and `PowerShell` | Guard, SCL-03 | The check needs the tier in the profile. Before the tier is set, it stops nothing. For a manifest file in another git worktree, the session's project and that worktree must both allow it. An install command is judged by the session's project. Anything the guard does not see rests on instruction |
-| B6 | Force push on any branch, deleting the main branch, skipping the checks (`--no-verify`, `git commit -n`, other hooks through `core.hooksPath`), `git reset --hard`, `git clean -f`, a recursive delete of the root, home or current folder, dropping a database, schema or table, destroying infrastructure | **Enforced in part**, for the `Bash` and `PowerShell` tools | Guard, DLV-01, DLV-04, DLV-09 | The guard reads git's own options before the subcommand, and PowerShell's forms of a recursive delete. It reads the command text, so a command assembled at run time or run from a script file is not checked. Anything the guard does not see rests on instruction |
+| B6 | Force push on any branch, deleting the main branch, skipping the checks (`--no-verify`, `git commit -n`, other hooks through `core.hooksPath`), `git reset --hard`, `git clean -f`, a recursive delete of the root, home or current folder, dropping a database, schema or table, destroying infrastructure, switching off or removing a plugin or a marketplace through Claude Code's command line (guardrails 0.16.0) | **Enforced in part**, for the `Bash` and `PowerShell` tools | Guard, DLV-01, DLV-04, DLV-09, GOV-05 | The guard reads git's own options before the subcommand, and PowerShell's forms of a recursive delete. It reads the command text, so a command assembled at run time or run from a script file is not checked. Anything the guard does not see rests on instruction |
 | B7 | `git push` | **Enforced in part** as a question to the person | Permission rule `ask`: `Bash(git push *)` | Written for a command in the `Bash` tool that starts with `git push`. It does not see every form of a push, nor a push through `PowerShell`. `docs/session-management.md` lists pushing a branch as done without asking. Which of the two holds on this project's machines: `______` (project) |
 | B8 | A merge into the main branch | **Instruction only** | `docs/session-management.md`, "asked first". A project may widen that list in its own `CLAUDE.md` | Whether the code host protects the main branch, and which checks must pass before a merge: `______` (project) |
 | B9 | A production deploy, deleting data, holding production credentials | **Instruction only**, plus B6 for some commands | `docs/session-management.md`, DLV-09, the release and operations persona | Where production credentials live and who holds them: `______` (project) |
@@ -106,7 +106,7 @@ The model classes and tools below are read from the persona files of the package
   - **Tools:** `Read, Grep, Glob, Write, Edit, Bash`. It is the only persona with a `tools` line, a list of what it may use. The line names no web tool, no `Skill` tool, no `Agent` tool, no `NotebookEdit` and no tool from a server. What it leaves out is boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage.
+  - **May write:** `docs/designs/`, `docs/decisions/` with status `Proposed`, backlog items from debt triage, and the plan's "Security statement" section when the Security Specialist is not installed.
   - **Never sets `Accepted`, never edits cards, the profile, hooks or settings:** **Enforced in part**, for `Edit` and `Write` (B3, B4).
   - **Never starts implementation; a review is reading only:** **instruction only** (B11). Its tools include `Write`, `Edit` and `Bash`.
   - B1 to B19 apply.
@@ -154,13 +154,14 @@ The model classes and tools below are read from the persona files of the package
 ### 4. QA (`qa`, core)
 
 - **Owner:** `____________` (project)
-- **Purpose:** verifies a finished change once: the full run of every check, proof that each acceptance criterion and each hard rule has a test, and flaky-test checks. It finds and reports. It fixes nothing.
+- **Purpose:** writes the test list from the spec before the plan, and verifies a finished change once: the full run of every check, proof that each acceptance criterion and each hard rule has a test, and flaky-test checks. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** routine class for the runs, build class for checking the tests against the spec and the testing rules.
   - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **Fixes nothing, changes no file:** **instruction only** (B11).
+  - **May write:** the test list, `docs/specs/<feature>-tests.md`, and its reports in `.work/<change>/`.
+  - **Reads only the spec for the test list; fixes nothing, changes no other file:** **instruction only** (B11).
   - **Every command comes from the project's `CLAUDE.md`; stays in the brief's folder:** **instruction only** (B10).
   - B1 to B19 apply.
 - **Escalation:** a failed check goes to the Coordinator, who routes it to the Lead Developer's fix plan. After two failed or poor routine runs the task goes one class up ("routine fallback").
@@ -194,7 +195,7 @@ The model classes and tools below are read from the persona files of the package
   - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **May write:** the UX part of the design document, the design index.
+  - **May write:** the journey section of the design document, the design index.
   - **A review is reading only; finders fix nothing:** **instruction only** (B11).
   - B1 to B19 apply.
 - **Escalation:** gives the person options to choose from. Layouts, new states and behaviour need the person's approval; a wording-only change does not. Review findings go to the Coordinator.
@@ -205,20 +206,20 @@ The model classes and tools below are read from the persona files of the package
 ### 7. Security Specialist (`security-specialist`, optional, for a sensitive product)
 
 - **Owner:** `____________` (project)
-- **Purpose:** the threat check at the plan stage of a change with an S-High task, a security review of a surface no security rule covers, an active probe of the built change, the review of the deploy checklist, and a dependency audit with a scan for committed secrets. It finds and reports. It fixes nothing.
+- **Purpose:** a fixed step of every significant change: the security statement at the plan and the attack on the built change at its end. Also a security review of a surface no security rule covers, the look at a look-only change, the review of the deploy checklist, and a dependency audit with a scan for committed secrets. It finds and reports. It fixes nothing.
 - **Approved systems and tools:**
   - **Model:** judgement class, except routine class for the audit and the scan.
   - **Tools:** `disallowedTools: Agent, WebFetch, WebSearch, NotebookEdit`. Every other tool of the session is still inherited, the shell, `Skill` and the account's connectors among them. No page tells it to start agents, use the web or edit notebooks. The denied tools are boundary B19.
   - **Skills and other systems:** `______` (project)
 - **Access boundaries:**
-  - **May write:** section 7 of the design document, `docs/threat-checks.md`, findings in `.work/<change>/`.
+  - **May write:** the plan's "Security statement" section, `docs/threat-checks.md`, the attack report and findings in `.work/<change>/`.
   - **A review is reading only; finders fix nothing:** **instruction only** (B11).
   - **"Never print, copy or commit a secret you find. Report its file and line":** **instruction only**. The scan for secrets reads files that B1 blocks only in part.
   - B1 to B19 apply.
 - **Escalation:** findings go to the Coordinator, then to the Lead Developer's fix plan. After a fix it confirms its own High or Critical finding is closed.
-- **Logging and audit:** the threat check in git; probe results with the exact input in `.work/<change>/`; the report.
+- **Logging and audit:** the security statement in the plan, in git; the attack report with the exact input of what got through in `.work/<change>/`; the report.
 - **Change review triggers:** `______` (project)
-- **Retirement criteria:** `______` (project). When it is not installed, the Architect writes section 7 and the Lead Developer's review has a security section (`docs/workflow.md`).
+- **Retirement criteria:** `______` (project). When it is not installed, the Architect writes section 7 and the security statement, and the Lead Developer's reviews have a security section (`docs/workflow.md`).
 
 ### 8. Release and operations (`release-ops`, optional)
 

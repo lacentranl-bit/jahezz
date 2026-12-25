@@ -57,6 +57,8 @@ Short rules for the kind of file you edit load on their own. You do not need to 
 - Before a build, check the free memory. Under the brief's line, wait the fixed interval and check again. After the brief's limit, run anyway, one build at a time (agent-management, "Parallel work").
 - Stay in the folder the brief names.
 - Test, lint and build commands come from the project's `CLAUDE.md`, which also wins over a skill's generic advice.
+- Change only the files the task names. A file it does not name gets a reason in your report.
+- Your report meets its contract (`docs/contracts.md`, "The build report"). Every test the task names exists, passes and carries its id (AC-n, SR-n, or the rule ID). No test is removed or skipped without a line the person approved.
 - Report in about 15 lines, with the detail in a file under `.work/<change>/`: what you built, the failing run, the passing run with its file count, a **reuse check** (what you searched for and reused, the layer of each new file, findings you left for the ledger), a **Self-check** (workflow, "Right first time": each known-bad case run, each entry of the breakage list run, the attacks on a guard, the diff searched for switch-offs, each rule ID backed by a test, what is still not caught), and anything you could not verify. End with `Status: <item>, <state now>; <what happens next>`.
 - When your task needs a tool you do not have, stop and report that to the Coordinator. Do not look for another way to do the same. A command that the project's `CLAUDE.md`, the plan or a checklist names for the task is not another way (agent-management, "Tools per persona").
 - Only the Coordinator writes `HANDOVER.md`.

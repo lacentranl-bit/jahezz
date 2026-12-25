@@ -55,13 +55,14 @@ More: [`guardrails/README.md`](guardrails/README.md), and the full guide a proje
 | Part | What it does |
 |---|---|
 | Nine personas | Architect, lead developer, developer and QA are the core. Business analyst, UX designer, security specialist, release and operations, and product owner's assistant are optional. Each has one job, a task table and a short reading list |
-| `docs/workflow.md` | Three sizes of change, ten stages from spec to acceptance, review classes that decide who reviews what, the steps that get a task right the first time, how to build a check that cannot be got round, what a task's review covers and who runs which checks, a breakage list written before the build and who builds the riskiest tasks, a written bar for what blocks a review, and the three-attempt fix ladder with a cap on review rounds |
+| `docs/workflow.md` | Three sizes of change, eleven stages from spec to acceptance in two phases (planning with no branch, then one branch), a security step in every significant change, review classes that decide who reviews what, the steps that get a task right the first time, how to build a check that cannot be got round, what a task's review covers and who runs which checks, a breakage list written before the build and who builds the riskiest tasks, a written bar for what blocks a review, and the three-attempt fix ladder with a cap on review rounds |
+| `docs/contracts.md` | A handoff is a contract: what each document passed from one agent to the next must contain, and what fails it |
 | `docs/agent-management.md` | The coordinating session, the brief every agent receives, when an agent is replaced by a fresh one, work in parallel lanes, and how a project's learning goes back to the packages |
 | `docs/session-management.md` | When a session ends, the handover file, what may be done without asking, and what needs a person |
 | `docs/token-management.md` | Twelve rules and one table of thresholds that keep the cost of a piece of work down |
 | Model classes | Tasks name a class (judgement, build, routine). One file per project says which model stands behind each class |
 | Commands | `/start-session`, `/design`, `/design-review`, `/guardrail-check`, `/handover` |
-| Templates | Spec, design, plan, handover |
+| Templates | Spec, design, test list, plan, handover |
 
 **How it helps.**
 
@@ -153,11 +154,12 @@ docs/guardrails/              Profile, sizing page, thirteen cards, worked examp
 docs/guardrails/guides/       The decision guide and its sources.
 docs/decisions/               Decision records and exceptions.
 docs/workflow.md              Change classes, stages, right first time, review classes, the fix ladder.
+docs/contracts.md             What each document handed between agents must contain.
 docs/agent-management.md      The coordinating session, model classes, briefs, parallel work.
 docs/session-management.md    Exit points, the handover, what needs a person.
 docs/token-management.md      Thresholds and token rules.
 docs/agent-register.md        Owner, systems and boundaries of each agent. The project fills the blanks.
-docs/templates/               Spec, design, plan, handover.
+docs/templates/               Spec, design, test list, plan, handover.
 scripts/guardrails.mjs        build, check, list, guide (also --rule and --coverage), report, ratchet, size.
 .claude/rules/                Eight short rule files, loaded only for matching files.
 .claude/model-classes.json    The model behind each class.

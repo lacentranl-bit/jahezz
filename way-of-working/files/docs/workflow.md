@@ -10,7 +10,8 @@ One rule has one home. A persona file carries only the short form it needs while
 
 | Topic | Home |
 |---|---|
-| Stages, change classes, review classes, right first time, building a guard, keeping a review short, fewer findings at the first review, the review bar, the fix ladder and the cap on review rounds, test runs | This page |
+| Stages, change classes, look-only changes, the security step, review classes, right first time, building a guard, keeping a review short, fewer findings at the first review, the review bar, the fix ladder and the cap on review rounds, test runs | This page |
+| What each document handed from one agent to the next must contain: the handoff contracts, and the place of the three reviewer checklists | `docs/contracts.md` |
 | Personas, the Coordinator, dispatch, model per task, parallel work | `docs/agent-management.md` |
 | Each agent's owner, systems, boundaries and their status, records. A record, not a rule | `docs/agent-register.md` |
 | Sessions, the handover, what needs the person, unattended runs | `docs/session-management.md` |
@@ -27,10 +28,10 @@ One rule has one home. A persona file carries only the short form it needs while
 | Architect | Core persona | Designs before code, owns constraints and decision records | `docs/designs/`, `docs/decisions/` |
 | Lead Developer | Core persona | Plans, analyses, reviews, writes fix plans, makes rulings, builds the S-High tasks | `docs/plans/`, review reports, the code and tests of an S-High task |
 | Developer | Core persona | Builds test-first, one task at a time | Code and tests |
-| QA | Core persona | Verifies once, at the end. Finds, fixes nothing | Verification report |
+| QA | Core persona | Writes the test list from the spec before the plan. Verifies once, at the end. Finds, fixes nothing | The test list, the verification report |
 | Business Analyst | Optional persona | Shapes work into specs and stories | `docs/specs/`, the backlog |
 | UX Designer | Optional persona, for a product with an interface | Journey, screens, states, copy, UX review | UX part of the design doc |
-| Security Specialist | Optional persona, for sensitive products | Threat check, security review, probing | Section 7 of the design doc, findings |
+| Security Specialist | Optional persona, for sensitive products | A fixed step of every significant change: the security statement at the plan, the attack at the end ("The security step") | The security statement in the plan, the attack report, `docs/threat-checks.md` |
 | Release and operations | Optional persona | Environments, branches, pull requests, merges, deploys | Pull requests |
 | Product owner's assistant | Optional persona | Plain questions, demo script, status | Questions, status report |
 
@@ -40,7 +41,7 @@ When an optional persona is not installed, its job does not disappear:
 |---|---|
 | Business Analyst | The Coordinator writes the spec with the person |
 | UX Designer | The Architect covers states and copy in the design; the person reviews the look |
-| Security Specialist | The Architect writes section 7 of the design; the Lead Developer's review has a security section |
+| Security Specialist | The Architect writes section 7 of the design and the security statement in the plan; the Lead Developer's reviews have a security section |
 | Release and operations | The Coordinator, with the person's yes where the list in `docs/session-management.md` asks for it |
 | Product owner's assistant | The Coordinator |
 
@@ -59,7 +60,7 @@ The Coordinator classifies before anything else. When in doubt, go one class up.
 
 | Class | It is this when | Flow |
 |---|---|---|
-| Trivial | Text, styling, a configuration value, a dependency patch update, a fix inside one function with an existing test | Build, test, `/guardrail-check` |
+| Trivial | Text, styling, a configuration value, a dependency patch update, a fix inside one function with an existing test. A change to what a user interface shows follows "Look-only changes" below | Build, test, `/guardrail-check` |
 | Standard | New behaviour inside an existing module, with none of the triggers below | Short spec, build test-first, one Lead Developer review, QA verification, `/guardrail-check` |
 | Significant | Any trigger below | All the stages in step 2 |
 
@@ -72,27 +73,66 @@ Triggers that make a change significant:
 - a change to login, permissions, entitlements or anything involving money
 - a new use of an AI model in the product
 - anything that needs a new decision record
+- a line of the project's security checklist (`docs/contracts.md`, "The three reviewer checklists"): a small change that touches one becomes a significant change. A look-only change follows its own rule below
+
+The class is checked twice: at the start, and at the end against the files the change really touched. A change called trivial or standard that touched a file the project lists as a server file, or a line of the security checklist, goes back to be classified again.
+
+### Look-only changes
+
+A change that only changes the look of a user interface carries risks of its own: text a user typed can end up run as page code, and personal data can end up kept in the browser. A clean run of the normal tests does not show either. So:
+
+1. **Style only: no security step.** A change of only colours, layout or sizes, made only in the style files, has no security step. Two conditions: only style files changed, the files that hold colours, sizes and layout and nothing else; and no style file names an address of another site. It asks of the build that styles live in their own files, apart from the page code. The project names its style files. A change of wording is not style only, and neither is a layout that hides something: that is for the UX Designer's review.
+2. **Any other look-only change keeps the security step** until the project's look-only protections exist and are proven. The project names those protections, in its own page, for the dangers above. Until then the change gets the Security Specialist's look, and it does not become a significant change for that. Once they exist and are proven, the change skips the security step when all four conditions hold:
+   1. only user-interface files changed;
+   2. no server file changed;
+   3. no change to what the server offers;
+   4. no new package.
+
+A change marked "style only" or "look only" that breaks one of its conditions is classified again.
 
 ## Step 2: the stages of a significant change
 
+A significant change has two phases. Each document passes its gate only when it meets its contract (`docs/contracts.md`).
+
+**Phase 1, planning. No branch exists.** Only documents are written, as plain files in the documents folders.
+
 | Stage | Who | Output | Gate to pass |
 |---|---|---|---|
-| 1. Spec | Business Analyst with the person | `docs/specs/<feature>.md`: goal, users, acceptance criteria, out of scope | The person confirms the acceptance criteria |
-| 2. Journey | UX Designer, only when a screen or a message changes | Journey, states and copy in the design doc | The person approves layouts, new states and behaviour |
-| 3. Design | Architect | `docs/designs/<feature>.md` from the template | Every guardrail area answered: applied, not applicable, or exception |
-| 4. Plan | Lead Developer | `docs/plans/<feature>.md`: tasks with files, tests, a Reuse line, a review class, the Hard rules, Checklist and Known-bad cases lines, and the Breakage list of a task with a hard rule ("Right first time") | Each hard rule in the design has a test in a task |
-| 5. Analysis | One fresh analyst; the Security Specialist's threat check beside it when a task is S-High | One report, with every question for the person in one list | No open hard-rule finding. **The person approves the plan. No code before this** |
-| 6. Build | Developer, a fresh one per block. A Lead Developer for an S-High task ("Fewer findings at the first review") | Code and tests in small commits, with the failing run and the Self-check | The task's own tests pass, and `node scripts/guardrails.mjs check` |
-| 7. Review | Lead Developer, plus the reviewers the task's class calls for, inside the task's scope ("Keeping a review short") | Findings and the fix plan | No blocking finding left open (the fix ladder and the cap on review rounds below). Then the full gate is green on the merged result before it is pushed ("Test runs") |
-| 8. Verify | QA, once per change | Verification report | Everything ran, and everything is green |
-| 9. Merge | Release and operations opens the pull request; the person merges into the main branch | Merged change | The person's yes |
-| 10. Accept | Product owner's assistant prepares the demo script; the person tries it. When screens changed, a person also goes through the main journeys with the keyboard alone and with a screen reader (ACC-01) | Accepted item, with the manual accessibility pass recorded | The person accepts against the acceptance criteria |
+| 1. Spec | Business Analyst with the person | `docs/specs/<feature>.md`: goal, users, acceptance criteria with fixed ids, out of scope | The person confirms the acceptance criteria, with a date |
+| 2. Journey | UX Designer, only when a screen or a message changes | The journey section of the design doc: journey, states and copy | The person approves layouts, new states and behaviour, with a date, before the plan is approved |
+| 3. Design | Architect | `docs/designs/<feature>.md` from the template | Every criterion mentioned; every guardrail area answered: applied, not applicable, or exception |
+| 4. Test list | QA, from the spec and nothing else | `docs/specs/<feature>-tests.md`: at least one test per criterion | Every criterion has a test; saved before the first code |
+| 5. Plan | Lead Developer, with the Security Specialist's statement | `docs/plans/<feature>.md`: tasks with files, tests, a Reuse line, a review class, the answers of the three reviewer checklists, the Hard rules, Checklist and Known-bad cases lines, and the Breakage list of a task with a hard rule ("Right first time") | Every criterion, every test of the list and every technical failure of the design sits in a task; each hard rule in the design has a test in a task; the security statement is in the plan |
+| 6. Analysis | One fresh analyst | One report, with every question for the person in one list | No open hard-rule finding. **The person approves the plan, with a date. No branch and no code before this** |
 
-**Stage 5, one analysis.** A fresh agent that wrote neither the design nor the plan checks the spec, the design and the plan against each other, against the guardrails, and against the real code. It looks for a decision with no task, scope nobody asked for, steps that cannot work against the code, and terms named differently in different files. The analyst is the Architect when the plan's header says `Crosses modules: yes`, otherwise the Lead Developer. The findings and the person's answers are then applied in one pass. There is no second analysis round.
+**Phase 2, development. One local branch for the change.**
+
+| Stage | Who | Output | Gate to pass |
+|---|---|---|---|
+| 7. Build | Developer, a fresh one per block. A Lead Developer for an S-High task ("Fewer findings at the first review") | The branch is created after the plan is approved, and the approved documents are its first content. Each task is built in its builder's own copy (a worktree), never in the main checkout: code and tests in small commits, with the failing run and the Self-check | The task's own tests pass, and `node scripts/guardrails.mjs check` |
+| 8. Review | Lead Developer, plus the reviewers the task's class and its checklists call for, inside the task's scope ("Keeping a review short") | Findings and the fix plan | No blocking finding left open (the fix ladder and the cap on review rounds below). Then the task joins the change's branch, and the full gate is green on the merged result before it is pushed ("Test runs"). Release and operations publishes the branch each time a reviewed task joins it, as a safety copy |
+| 9. Whole change | Lead Developer (the whole-change review), Security Specialist (the attack), QA (the verification), once per change | Their three reports | No blocking finding open; everything ran, and everything is green |
+| 10. Merge | Release and operations opens the pull request, only now; the person merges into the main branch, or the Coordinator where the project's `CLAUDE.md` allows it | Merged change | The pull request meets its contract, and the person's yes or the project's written permission |
+| 11. Accept | Product owner's assistant prepares the demo script; the person tries it. When screens changed, a person also goes through the main journeys with the keyboard alone and with a screen reader (ACC-01) | Accepted item, with the manual accessibility pass recorded | The person accepts against the acceptance criteria |
+
+**No builder before an approved plan.** No builder is started for a change whose plan the person has not approved.
+
+**Stage 4, the test list.** QA writes it from the spec alone, so the tests come from what was asked and not from the code that answers it. The Coordinator's brief names the spec and nothing else. Technical failure tests come later, from the design, named by the Lead Developer in the plan.
+
+**Stage 6, one analysis.** A fresh agent that wrote neither the design nor the plan checks the spec, the design and the plan against each other, against the guardrails, and against the real code. It looks for a decision with no task, scope nobody asked for, steps that cannot work against the code, and terms named differently in different files. The analyst is the Architect when the plan's header says `Crosses modules: yes`, otherwise the Lead Developer. The findings and the person's answers are then applied in one pass. There is no second analysis round.
 
 **Nobody fills a gap with a default.** A question nobody has answered stays open until the person answers it. The person sees every open question once in one list, then answers them one at a time.
 
 **The builder never changes the design silently.** When the plan and the code disagree, the builder stops and the Lead Developer writes a ruling, with its cost if wrong. A Lead Developer who builds a task writes no ruling for it. The person sees every ruling at the end.
+
+### The security step
+
+The Security Specialist is a fixed step of every significant change, not only of one with a sensitive task.
+
+1. It runs at the plan, before the person approves it, and at the end, to attack what was built. Its two documents have contracts (`docs/contracts.md`, "The security statement" and "The attack report").
+2. The plan's security checklist tells the specialist where to look. The specialist decides how deep it goes.
+3. The specialist, not the Lead Developer, says "nothing new here".
+4. A trivial or standard change that touches a line of the security checklist becomes a significant change ("Step 1"). A look-only change follows "Look-only changes".
 
 ## Right first time
 
@@ -157,7 +197,7 @@ The steps above do not empty the first review. Most of what it still finds is of
 
 - **The breakage list comes first.** Before a task with a hard rule is built, the Lead Developer writes its `Breakage list:` line in the plan. Each entry is one change to the code or to the guard, and the named test that must then fail. Each rule has at least one entry. The builder runs every entry before hand-off and quotes each result in the Self-check. An entry whose test stays green is a gap: the builder closes it before hand-off. The review runs the list again as deep as the task's class asks ("Depth by risk" below), and may add probes of its own inside its scope ("Keeping a review short").
 - **Who builds.** An S-High task is built on the judgement class, by a Lead Developer, as the fix ladder's second attempt already is. A fresh Lead Developer who did not build it reviews it. Every other task stays with the Developer, on the build class.
-- **Depth by risk.** How deep a task's review goes follows its review class ("Review classes"). An S-High or an A-High task keeps a breakage test for each of its rules at the review. For the other classes the reviewer runs a sample of the list. A task with no class gets the light review, which runs no breakage tests. A task that builds or changes a guard keeps a sample of its breakage tests, whatever its class.
+- **Depth by risk.** Every task with a hard rule gets at least one breaking attempt by the reviewer for each rule on its `Hard rules:` line, whatever its review class, a task with no class included (`docs/contracts.md`, "The task review", point 3). Beyond that, how deep a task's review goes follows its review class ("Review classes"). A task with a class also gets the reviewer's sample of the self-check and of the breakage list, and probes up to the realistic bar. A task with no class gets the light review, which stops at those breaking attempts. A task that builds or changes a guard keeps a sample of its breakage tests, whatever its class.
 - **Measuring what a review misses.** A narrow review is right only while it misses little. A problem found later in a task's own change is an escape of that task's review, inside the review's scope or not. Two escapes of one kind widen the scope for that kind again ("The review ledger").
 - **Look it up.** A builder confirms how a library or a tool behaves in its documentation before relying on it. With no lookup tool, the report says "own knowledge" and a test confirms the behaviour.
 
@@ -167,16 +207,16 @@ The plan marks each task. The marks decide who reviews it and, for an S-High tas
 
 | Class | When | Review |
 |---|---|---|
-| **S-High** | Sign-in and sessions, access rights, tenant isolation, a migration run with elevated rights, deleting stored data, links sent in messages, data shown to another party, a new entry point | A Lead Developer builds the task. A fresh Lead Developer who did not build it reviews it, checking each security rule's test and breakage test. Security Specialist only for what the threat check did not foresee |
-| **S-Med** | A sensitive area changed behind guards that already exist | Lead Developer, with the threat check's list |
-| **A-High** | A new or changed decision record, a new library or piece of infrastructure, a change to the tenancy pattern, a shared helper, a contract other modules depend on | Architect beside the Lead Developer: once after the task's first piece, a light confirmation at its end |
+| **S-High** | Sign-in and sessions, access rights, tenant isolation, a migration run with elevated rights, deleting stored data, links sent in messages, data shown to another party, a new entry point | A Lead Developer builds the task. A fresh Lead Developer who did not build it reviews it, checking each security rule's test and breakage test. The Security Specialist's own review of the task only for what its statement did not foresee; its statement and its attack come as for every significant change ("The security step") |
+| **S-Med** | A sensitive area changed behind guards that already exist | Lead Developer, with the security statement's rules |
+| **A-High** | A yes on a line of the Architect's checklist (`docs/contracts.md`, "The three reviewer checklists") | Architect beside the Lead Developer: once after the task's first piece, a light confirmation at its end |
 | **A-Med** | An additive contract change, files another change also touches | Lead Developer checks the architecture rules |
-| UX | A task that builds a new layout, a new state or new copy | UX Designer, reading only. Smaller screen and copy changes wait for the whole-change review |
+| UX | A yes on a line of the UX Designer's checklist | UX Designer, reading only. Smaller screen and copy changes wait for the whole-change review |
 | None | Everything else | Lead Developer only, with the light review below. Two small tasks share one |
 
-A class is added only with evidence: the file, the rule or the contract that makes it so.
+A class is added only with evidence: the file, the rule or the contract that makes it so. For A-High and UX the evidence is the task's answer on the checklist.
 
-**The light review.** A task with no class gets it. The reviewer reads the change, checks that each rule on the task's `Hard rules:` line has a test, and runs the task's own tests. It runs no breakage tests. Where the task has a breakage list, the builder ran every entry. One exception: a task that builds or changes a guard keeps a sample of its breakage tests at the review, whatever its class ("Building a guard").
+**The light review.** A task with no class gets it. The reviewer reads the change, checks that each rule on the task's `Hard rules:` line has a test, runs the task's own tests, and makes at least one breaking attempt of its own for each rule on that line, named with the test that failed (`docs/contracts.md`, "The task review", point 3). It goes no further: no sample of the self-check and no probes beyond those attempts. Where the task has a breakage list, the builder ran every entry. One exception: a task that builds or changes a guard keeps a sample of its breakage tests at the review, whatever its class ("Building a guard").
 
 **What blocks, and what waits.** Critical and High findings block the task, and so does a Medium that later tasks build on, until the cap on review rounds applies. A finding against a hard guardrail is at least High. Other Mediums and the Lows go on the deferred list, are fixed in one batch before the whole-change review, and are reported to the person. A value inside a band the profile sets (COD-01) is not a finding: the reviewer reads its count and may comment, and a comment alone never makes a round. What a task's reviewer sees outside the task's scope is not a finding of that review either. It gets one line on the deferred list, with no probe, unless it is a breach of a rule that always holds in the change itself ("Keeping a review short").
 

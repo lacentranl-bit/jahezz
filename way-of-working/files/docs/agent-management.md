@@ -8,7 +8,8 @@ The Coordinator is the main session, the one the person talks to. It has no agen
 
 - classifies the change and picks the next work when a lane is free;
 - dispatches a persona for each task, with the task and the model class on the first lines of the brief;
-- waits for each agent to finish, and checks the result before accepting it;
+- waits for each agent to finish, and checks the result against its contract (`docs/contracts.md`) before accepting it;
+- starts no builder for a change whose plan the person has not approved;
 - runs the full gate once on each merged result before it is pushed, and pushes nothing red (`docs/workflow.md`, "Test runs");
 - routes results: review, UX, security and failed-check findings to the Lead Developer's fix plan; decisions to the person;
 - keeps the progress ledger in `.work/<change>/` and writes `HANDOVER.md`.
@@ -60,6 +61,8 @@ Report: about 15 lines, detail in .work/<change>/<persona>-<task>.md, status lin
 
 An agent starts with an empty context. Everything it needs is in the files the brief points to.
 
+The brief has the seven lines above, and its Read line matches the persona's contract (`docs/contracts.md`, "The brief and the handover"). The brief for QA's test list names the spec and nothing else: not the design, not the plan, not a code file. The Coordinator calls the Architect and the UX Designer for a task when the plan's checklist for them says yes, and the Security Specialist for every significant change (`docs/workflow.md`, "The security step").
+
 A build brief's Read line also names the task's `Hard rules:`, `Checklist:` and `Known-bad cases:` lines, its `Breakage list:` line when it has one, "When a check fails", and "Building a guard" when the task builds or changes a check. It says: "Before the first test, run `node scripts/guardrails.mjs list --stage code --area <areas>` and read each rule's Check line." (`docs/workflow.md`, "Right first time".)
 
 A review brief's Read line names the same lines of the task and its review class. They are the review's scope (`docs/workflow.md`, "Keeping a review short"). It also names each kind of problem the review ledger lists as brought back into the scope. A kind is carried into the next change's review briefs, and ends when a whole change finishes with no escape of that kind (`docs/workflow.md`, "The review ledger").
@@ -93,7 +96,7 @@ Reviews, analyses and QA change no file. A reviewer may run tests and breakage t
 
 ## Parallel work
 
-One lane is the default: one change at a time, in the project's checkout. A second lane is worth it when two changes touch different files and the machine has the capacity.
+One lane is the default: one change at a time. A change's branch exists only from the approval of its plan, and a builder works in its own worktree of that branch, never in the main checkout (`docs/workflow.md`, "Step 2"). A second lane is worth it when two changes touch different files and the machine has the capacity.
 
 - Each lane has its own git worktree, kept for the whole change, so a builder does not wait for a fresh install. The guard protects the guardrail files in it as in the checkout. New technology must be allowed by a record on the lane's branch and in the session's checkout, so such a record is merged before the lane uses it.
 - One builder per lane at a time. A fix round counts as the lane's builder. Two builders never share a worktree.

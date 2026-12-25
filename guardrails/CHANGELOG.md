@@ -1,5 +1,31 @@
 # Changelog: guardrails
 
+## 0.16.0 (2026-12-25)
+
+The guard protected the project's shared settings file, but not the other places where Claude Code reads its settings and plugins. An agent could change one of those with a file tool, or switch a plugin off from the shell, and the guardrails could stop running in a later session. This release guards those places too, as GOV-05 asks: "the hooks, the settings ... are changed by a person through review".
+
+Newly blocked, for `Edit`, `Write` and `NotebookEdit`, unless a person started the session with `GUARDRAILS_UNLOCK=1`:
+
+- The project's local settings file, `.claude/settings.local.json`, in the project and in every other git worktree of its repository, as `.claude/settings.json` already was.
+- In the user's home folder: Claude Code's own settings files (`.claude/settings.json`, `.claude/settings.local.json`, `.claude.json`) and everything under `.claude/plugins/`, the installed plugins and their marketplaces. Other files in the home folder pass, Claude Code's memory and project folders included.
+
+Newly blocked, in `Bash` and `PowerShell`:
+
+- Switching off, uninstalling or pruning a plugin, and removing a marketplace, through Claude Code's command line (GOV-05). Listing, validating and updating plugins and marketplaces pass. The words of a commit message are not read as such a command.
+
+Nothing passes now that was blocked before.
+
+The configuration has a new key, `userPaths`: globs relative to the home folder. A project with a `guard-config.json` of its own adds `userPaths`, the `.claude/settings.local.json` line under `protectedPaths`, and the new `bashDeny` entry by hand.
+
+Known limits, unchanged:
+
+- A shell command that writes a protected file is not checked, as before; nor is a command assembled at run time or run from a script file.
+- The path is judged as it is written, as before, in the home folder too.
+- The home folder is the one the operating system reports. A Claude Code configuration folder moved elsewhere by an environment variable is not covered.
+- The machine-level settings of Claude Code are not the guard's: only an administrator can change them, and they are the place to keep a plugin switched on whatever a user's settings say.
+
+No rule added or removed; 166 rules. A project gets this only when it updates the package: as a plugin, update it; with a local install, run the installer with `--update`. After the update, a person who wants to change their own Claude Code settings with an agent's help starts that session with `GUARDRAILS_UNLOCK=1`, as for the project's settings, or edits the file themselves.
+
 ## 0.15.0 (2026-12-24)
 
 The guard protects files in git worktrees as well. It judged every path from one folder, the session's project. So an edit of a guardrail card, the settings or the set profile, or an `Accepted` line in a decision record, was blocked in the main checkout and passed in a worktree of the same repository. One worktree per piece of work is a common way to work with agents, so this was an ordinary case.

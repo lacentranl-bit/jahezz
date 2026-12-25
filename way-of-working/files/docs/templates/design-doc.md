@@ -6,9 +6,33 @@
 - Author: architect
 - Status: Draft (then Reviewed, Approved)
 
+Contracts: `docs/contracts.md`, "The design", and "The journey, states and copy" for section 1a. Every criterion id of the spec is mentioned in this design.
+
 ## 1. What we are building
 
 Two or three sentences. What changes for the user.
+
+## 1a. Journey, states and copy
+
+Written by the UX Designer, when a screen or a message changes. Otherwise: "does not apply, because …".
+
+The journey, from the user's side, with every way people expect to do the thing.
+
+| Screen | State | Copy, in every language the product offers | Criterion it serves |
+|---|---|---|---|
+| | Empty | | |
+| | Loading | | |
+| | Error | | |
+| | Success | | |
+| | No permission | | |
+
+Each state has its copy or "does not apply, because …". Each failure criterion has an error or no-permission state. Tokens, sizes and copy are exact values: an approved design has no "to be decided".
+
+Journeys a person checks by hand with the keyboard and a screen reader before release (ACC-01):
+
+1.
+
+Approved by the person (layouts, new states and behaviour): <date>, "<their words>"
 
 ## 2. Critical paths and budgets
 
@@ -20,7 +44,7 @@ Estimated load for the next twelve months, from the profile's targets (SCL-16, t
 
 ## 3. Shape of the solution
 
-Modules touched or added, and who owns which data. A small diagram or a list is enough. Name the one write owner for each new fact (BND-02). List any new dependency between modules and confirm it follows the module map in the profile (BND-10). Say where the design departs from the layering style declared in the profile, if anywhere (BND-12, BND-13).
+Modules touched or added, and who owns which data. A small diagram or a list is enough. Name the one write owner for each new fact (BND-02): each new piece of data has one owning module, and that module is one of the project's modules. Each new part names the problem it solves today. List any new dependency between modules and confirm it follows the module map in the profile (BND-10). Say where the design departs from the layering style declared in the profile, if anywhere (BND-12, BND-13).
 
 For each pattern or component this design adds, from its entry in the decision guide (`node scripts/guardrails.mjs guide <name>`):
 
@@ -42,7 +66,7 @@ New tables and fields. Invariants, one sentence each (DAT-01). For each value sh
 
 ## 6. Dependencies and failure
 
-| Dependency | Timeout | Retry | Fallback when slow or down |
+| Dependency | Timeout: how long we wait | Retry: how often we try again | Fallback when slow or down, and what the user sees meanwhile |
 |---|---|---|---|
 | | | | |
 
@@ -95,6 +119,8 @@ The build in order, as steps that can each be merged on their own. The Lead Deve
 1.
 
 ## 11. Open questions
+
+Each with the person's answer and its date. The design is not Approved while a question here has no answer.
 
 ## Review verdict
 
