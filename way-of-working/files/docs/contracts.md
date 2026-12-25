@@ -123,7 +123,7 @@ In `.work/<change>/`, after the tasks are built and reviewed.
 
 1. A verdict: `Verdict: Approved` or `Verdict: Changes needed`. *Fails when:* the review ends without a verdict.
 2. A written answer to each of the six checks of the persona file ("Check, in this order"). *Fails when:* one of the six has no answer.
-3. The reviewer's own breaking attempts, named with the tests that failed, for a task with a hard rule. *Fails when:* a task with a hard rule has no breaking attempt by the reviewer.
+3. The reviewer's own breaking attempts, at least one for each rule on the task's `Hard rules:` line, named with the tests that failed, whatever the task's review class, a task with no class included. *Fails when:* a rule on a task's `Hard rules:` line has no breaking attempt by the reviewer.
 4. Each finding is complete: severity, rule, file and line. A blocking one has a fix plan that names the test that must fail first. *Fails when:* a blocking finding has no fix plan, or the fix plan names no test.
 5. "Approved" cannot stand with a blocking finding open. *Fails when:* the verdict is "Approved" while a blocking finding is open.
 6. The reviewer changed no file and did not build the task. *Fails when:* files were changed during the review, or the reviewer built the task.
